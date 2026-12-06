@@ -1,14 +1,18 @@
-﻿using DataAccess.Entities;
+using DataAccess.Entities;
 using DataAccess.IRepositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Models;
 using SoumerMVCView.Models;
+using SoumerMVCView.Services.Email;
+using Microsoft.Extensions.Caching.Memory;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace SoumerMVCView.Controllers.Account
 {
-    [AllowAnonymous]
+    [Authorize]
     public class AccountController : Controller
     {
         private readonly IWebHostEnvironment _webHostEnvironment;
@@ -18,20 +22,29 @@ namespace SoumerMVCView.Controllers.Account
         private readonly UserManager<User> _userManager;
         private readonly IUserRepository _userRepository;
         private readonly ILogger<AccountController> _logger;
+        private readonly IMemoryCache _memoryCache;
+        private readonly IAppEmailSender _emailSender;
 
         public AccountController(
             SignInManager<User> signInManager,
             UserManager<User> userManager,
             ILogger<AccountController> logger,
             IUserRepository userRepository,
-            IWebHostEnvironment webHostEnvironment)
+            IWebHostEnvironment webHostEnvironment,
+            IMemoryCache memoryCache,
+            IAppEmailSender emailSender)
         {
             _signInManager = signInManager;
             _userManager = userManager;
             _logger = logger;
             _userRepository = userRepository;
             _webHostEnvironment = webHostEnvironment;
+            _memoryCache = memoryCache;
+            _emailSender = emailSender;
         }
+
+        [AllowAnonymous]
+
 
         [HttpGet]
         public IActionResult Login(string returnUrl = null)
@@ -45,6 +58,9 @@ namespace SoumerMVCView.Controllers.Account
             ViewData["ReturnUrl"] = returnUrl;
             return View(new LoginViewModel { ReturnUrl = returnUrl });
         }
+
+        [AllowAnonymous]
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -127,6 +143,8 @@ namespace SoumerMVCView.Controllers.Account
         // ==========================================
         // GET: /Account/Register
         // ==========================================
+        [AllowAnonymous]
+
         [HttpGet]
         public IActionResult Register(string returnUrl = null)
         {
@@ -142,6 +160,8 @@ namespace SoumerMVCView.Controllers.Account
         // ==========================================
         // POST: /Account/Register
         // ==========================================
+        [AllowAnonymous]
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model, string returnUrl = null)
@@ -234,6 +254,176 @@ namespace SoumerMVCView.Controllers.Account
                 return View(model);
             }
         }
+
+        // ==========================================
+        // استعادة كلمة المرور عبر رمز بريد إلكتروني
+        // ==========================================
+        [AllowAnonymous]
+        [HttpGet]
+        public IActionResult ForgotPassword()
+        {
+            return View(new ForgotPasswordViewModel());
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SendPasswordResetCode(ForgotPasswordViewModel model)
+        {
+            if (string.IsNullOrWhiteSpace(model.Email) ||
+                !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(model.Email))
+            {
+                ModelState.AddModelError(nameof(model.Email), "يرجى إدخال بريد إلكتروني صحيح");
+                return View("ForgotPassword", model);
+            }
+
+            var normalizedEmail = model.Email.Trim().ToUpperInvariant();
+            var genericMessage = "إذا كان البريد مرتبطاً بحساب نشط، فسيصلك رمز التحقق خلال دقائق.";
+
+            // حدّ زمني لإعادة الإرسال: دقيقة واحدة لكل بريد.
+            var cooldownKey = $"PasswordResetCooldown:{normalizedEmail}";
+            if (_memoryCache.TryGetValue(cooldownKey, out _))
+            {
+                TempData["ResetMessage"] = "يرجى الانتظار دقيقة قبل طلب رمز جديد.";
+                return RedirectToAction(nameof(ForgotPassword));
+            }
+
+            var user = await _userManager.FindByEmailAsync(model.Email.Trim());
+            if (user == null || user.DeletedAt != null || !user.IsActive)
+            {
+                // نفس الرد لتجنب كشف وجود البريد في قاعدة البيانات.
+                TempData["ResetMessage"] = genericMessage;
+                return RedirectToAction(nameof(ForgotPassword));
+            }
+
+            var code = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
+            var codeHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(code)));
+            var cacheKey = $"PasswordResetCode:{user.Id}";
+
+            _memoryCache.Set(cacheKey, new PasswordResetCodeEntry
+            {
+                CodeHash = codeHash,
+                ExpiresAtUtc = DateTime.UtcNow.AddMinutes(10),
+                Attempts = 0
+            }, TimeSpan.FromMinutes(10));
+
+            _memoryCache.Set(cooldownKey, true, TimeSpan.FromMinutes(1));
+
+            var safeName = System.Net.WebUtility.HtmlEncode(user.FullName ?? user.UserName ?? "مستخدم سومر");
+            var html = $@"
+                <div dir='rtl' style='font-family:Arial,sans-serif;line-height:1.9;color:#263238'>
+                    <h2 style='color:#210057'>استعادة كلمة المرور - منصة سومر</h2>
+                    <p>مرحباً {safeName}،</p>
+                    <p>رمز التحقق الخاص بك هو:</p>
+                    <div style='font-size:30px;font-weight:bold;letter-spacing:8px;color:#210057;background:#f3efff;padding:14px;text-align:center;border-radius:10px'>{code}</div>
+                    <p>الرمز صالح لمدة 10 دقائق، ولا تشاركه مع أي شخص.</p>
+                    <p>إذا لم تطلب إعادة تعيين كلمة المرور، يمكنك تجاهل هذه الرسالة.</p>
+                    <hr><small>منصة سومر التعليمية</small>
+                </div>";
+
+            try
+            {
+                await _emailSender.SendAsync(user.Email, "رمز استعادة كلمة المرور - منصة سومر", html);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to send password reset code to {Email}", user.Email);
+                _memoryCache.Remove(cacheKey);
+                _memoryCache.Remove(cooldownKey);
+                TempData["ResetError"] = "تعذر إرسال البريد حالياً. يرجى المحاولة لاحقاً أو التواصل مع الدعم.";
+                return RedirectToAction(nameof(ForgotPassword));
+            }
+
+            TempData["ResetMessage"] = genericMessage;
+            return RedirectToAction(nameof(ForgotPassword));
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPasswordWithCode(ForgotPasswordViewModel model)
+        {
+            if (string.IsNullOrWhiteSpace(model.Email) ||
+                !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(model.Email))
+            {
+                ModelState.AddModelError(nameof(model.Email), "يرجى إدخال بريد إلكتروني صحيح");
+                return View("ForgotPassword", model);
+            }
+
+            if (string.IsNullOrWhiteSpace(model.Code) ||
+                !System.Text.RegularExpressions.Regex.IsMatch(model.Code, @"^\d{6}$"))
+                ModelState.AddModelError(nameof(model.Code), "رمز التحقق يجب أن يتكون من 6 أرقام");
+
+            if (string.IsNullOrWhiteSpace(model.NewPassword) || model.NewPassword.Length < 6)
+                ModelState.AddModelError(nameof(model.NewPassword), "كلمة المرور يجب ألا تقل عن 6 محارف");
+
+            if (model.NewPassword != model.ConfirmPassword)
+                ModelState.AddModelError(nameof(model.ConfirmPassword), "كلمتا المرور غير متطابقتين");
+
+            if (!ModelState.IsValid)
+                return View("ForgotPassword", model);
+
+            var user = await _userManager.FindByEmailAsync(model.Email.Trim());
+            if (user == null || user.DeletedAt != null || !user.IsActive)
+            {
+                ModelState.AddModelError(string.Empty, "رمز التحقق غير صحيح أو منتهي الصلاحية.");
+                return View("ForgotPassword", model);
+            }
+
+            var cacheKey = $"PasswordResetCode:{user.Id}";
+            if (!_memoryCache.TryGetValue<PasswordResetCodeEntry>(cacheKey, out var entry) || entry == null ||
+                entry.ExpiresAtUtc <= DateTime.UtcNow)
+            {
+                _memoryCache.Remove(cacheKey);
+                ModelState.AddModelError(string.Empty, "انتهت صلاحية رمز التحقق. اطلب رمزاً جديداً.");
+                return View("ForgotPassword", model);
+            }
+
+            if (entry.Attempts >= 5)
+            {
+                _memoryCache.Remove(cacheKey);
+                ModelState.AddModelError(string.Empty, "تجاوزت عدد المحاولات المسموح. اطلب رمزاً جديداً.");
+                return View("ForgotPassword", model);
+            }
+
+            entry.Attempts++;
+            var suppliedHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(model.Code)));
+            var expectedBytes = Convert.FromHexString(entry.CodeHash);
+            var suppliedBytes = Convert.FromHexString(suppliedHash);
+
+            if (!CryptographicOperations.FixedTimeEquals(expectedBytes, suppliedBytes))
+            {
+                _memoryCache.Set(cacheKey, entry, entry.ExpiresAtUtc - DateTime.UtcNow);
+                ModelState.AddModelError(string.Empty, "رمز التحقق غير صحيح.");
+                return View("ForgotPassword", model);
+            }
+
+            // تغيير كلمة المرور عبر Identity دون تخزين كلمة المرور يدوياً في جدول المستخدم.
+            var resetToken = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var resetResult = await _userManager.ResetPasswordAsync(user, resetToken, model.NewPassword);
+
+            if (!resetResult.Succeeded)
+            {
+                foreach (var error in resetResult.Errors)
+                    ModelState.AddModelError(string.Empty, error.Description);
+                return View("ForgotPassword", model);
+            }
+
+            _memoryCache.Remove(cacheKey);
+            _memoryCache.Remove($"PasswordResetCooldown:{model.Email.Trim().ToUpperInvariant()}");
+
+            await _signInManager.SignOutAsync();
+            TempData["ResetMessage"] = "تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        private sealed class PasswordResetCodeEntry
+        {
+            public string CodeHash { get; set; }
+            public DateTime ExpiresAtUtc { get; set; }
+            public int Attempts { get; set; }
+        }
+
         [HttpGet]
         public IActionResult Profile()
         {
@@ -286,6 +476,9 @@ namespace SoumerMVCView.Controllers.Account
             _logger.LogInformation("User logged out");
             return RedirectToAction("Index", "Home");
         }
+
+        [AllowAnonymous]
+
 
         [HttpGet]
         public IActionResult AccessDenied()

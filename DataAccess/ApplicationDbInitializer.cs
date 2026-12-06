@@ -13,7 +13,6 @@ namespace DataAccess
             //"Admin@123"
             const string fixedPasswordHash = "AQAAAAIAAYagAAAAEIJPo4WuBKtpsZhjP/uYwhUixPJs+RLJFHwMaU12CUPdcLTVbv9T0ODgOKvSMnkITg==";
 
-
             modelBuilder.Entity<IdentityRole>()
               .HasData(new List<IdentityRole>
               {
@@ -45,7 +44,8 @@ namespace DataAccess
                 LockoutEnabled = true,
                 AccessFailedCount = 0,
                 CreatedAt = fixedDate
-            },new User
+            },
+            new User
             {
                 Id = "2",
                 UserName = "Student",

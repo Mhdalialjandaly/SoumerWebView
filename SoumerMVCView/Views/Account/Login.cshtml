@@ -62,8 +62,8 @@
         }
 
         /* ==========================================
-                   منطقة الصور - 65% من الشاشة
-                   ========================================== */
+                           منطقة الصور - 65% من الشاشة
+                           ========================================== */
         .slideshow-container {
             position: relative;
             width: 100%;
@@ -182,8 +182,8 @@
             }
 
         /* ==========================================
-                   منطقة الأزرار - 35% من الشاشة
-                   ========================================== */
+                           منطقة الأزرار - 35% من الشاشة
+                           ========================================== */
         .auth-actions {
             position: relative;
             width: 100%;
@@ -285,8 +285,8 @@
         }
 
         /* ==========================================
-                   مودال تسجيل الدخول
-                   ========================================== */
+                           مودال تسجيل الدخول
+                           ========================================== */
         .modal-overlay {
             position: fixed;
             top: 0;
@@ -500,113 +500,95 @@
             }
 
         /* ==========================================
-                   حركات
-                   ========================================== */
+                           حركات
+                           ========================================== */
         @@keyframes fadeIn {
-            from
+            from {
+                opacity: 0;
+            }
 
-        {
-            opacity: 0;
-        }
-
-        to {
-            opacity: 1;
-        }
-
+            to {
+                opacity: 1;
+            }
         }
 
         @@keyframes slideUp {
-            from
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
 
-        {
-            transform: translateY(100%);
-            opacity: 0;
-        }
-
-        to {
-            transform: translateY(0);
-            opacity: 1;
-        }
-
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
         }
 
         @@keyframes zoomIn {
-            from
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
 
-        {
-            transform: scale(0.9);
-            opacity: 0;
-        }
-
-        to {
-            transform: scale(1);
-            opacity: 1;
-        }
-
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
         }
 
         /* ==========================================
-                   استجابة للشاشات
-                   ========================================== */
+                           استجابة للشاشات
+                           ========================================== */
         @@media (max-height: 600px) {
-            .slideshow-container
-
-        {
-            height: 55%;
-            height: 55dvh;
-        }
-
-        .auth-actions {
-            height: 45%;
-            height: 45dvh;
-            padding: 12px;
-            gap: 10px;
-        }
-
-        .slideshow-content .app-icon {
-            width: 50px;
-            height: 50px;
-            border-radius: 14px;
-            margin-bottom: 10px;
-        }
-
-            .slideshow-content .app-icon i {
-                font-size: 24px;
+            .slideshow-container {
+                height: 55%;
+                height: 55dvh;
             }
 
-        .slideshow-content h1 {
-            font-size: 1.5rem;
-        }
+            .auth-actions {
+                height: 45%;
+                height: 45dvh;
+                padding: 12px;
+                gap: 10px;
+            }
 
-        .btn-auth {
-            padding: 12px;
-            font-size: 0.9rem;
-        }
+            .slideshow-content .app-icon {
+                width: 50px;
+                height: 50px;
+                border-radius: 14px;
+                margin-bottom: 10px;
+            }
 
+                .slideshow-content .app-icon i {
+                    font-size: 24px;
+                }
+
+            .slideshow-content h1 {
+                font-size: 1.5rem;
+            }
+
+            .btn-auth {
+                padding: 12px;
+                font-size: 0.9rem;
+            }
         }
 
         @@media (min-height: 800px) {
-            .btn-auth
+            .btn-auth {
+                padding: 20px;
+                font-size: 1.2rem;
+            }
 
-        {
-            padding: 20px;
-            font-size: 1.2rem;
-        }
-
-        .auth-buttons {
-            gap: 16px;
-        }
-
+            .auth-buttons {
+                gap: 16px;
+            }
         }
 
         /* دعم Notch */
         @@supports (padding: max(0px)) {
-            .auth-actions
-
-        {
-            padding-bottom: max(20px, env(safe-area-inset-bottom));
-        }
-
+            .auth-actions {
+                padding-bottom: max(20px, env(safe-area-inset-bottom));
+            }
         }
     </style>
 
@@ -673,6 +655,13 @@
                 </button>
             </div>
 
+            @if (TempData["ResetMessage"] != null)
+            {
+                <div class="alert-success" style="margin:12px 0;padding:12px;border-radius:10px;background:#ecfdf5;color:#047857;text-align:center;">
+                    @TempData["ResetMessage"]
+                </div>
+            }
+
             @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
             {
                 <div class="alert-danger">
@@ -709,7 +698,7 @@
                         <input asp-for="RememberMe" type="checkbox" />
                         <span>تذكرني</span>
                     </label>
-                    <a href="#" class="forgot-link">نسيت كلمة المرور؟</a>
+                    <a asp-controller="Account" asp-action="ForgotPassword" class="forgot-link">نسيت كلمة المرور؟</a>
                 </div>
 
                 <button type="submit" class="btn-submit">
@@ -859,11 +848,11 @@
         // فتح مودال تسجيل الدخول تلقائياً إذا كان هناك خطأ
         @if (!ViewData.ModelState.IsValid)
         {
-                <text>
-                document.addEventListener('DOMContentLoaded', function() {
-                    openLoginModal();
-                });
-                </text>
+                    <text>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        openLoginModal();
+                    });
+                    </text>
         }
     </script>
 </body>
