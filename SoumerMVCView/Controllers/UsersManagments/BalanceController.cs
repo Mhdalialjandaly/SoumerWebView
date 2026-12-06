@@ -32,6 +32,8 @@ namespace SoumerMVCView.Controllers.UsersManagments
         // عرض تاريخ المعاملات
         public async Task<IActionResult> Transactions(int page = 1, int pageSize = 20)
         {
+            page = Math.Max(1, page);
+            pageSize = Math.Clamp(pageSize, 1, 100);
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(userId))
                 return RedirectToAction("Login", "Account");

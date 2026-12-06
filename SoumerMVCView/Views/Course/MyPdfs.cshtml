@@ -1,0 +1,647 @@
+﻿@model SoumerMVCView.Controllers.CoursesManagment.StudentPdfsViewModel
+@{
+    ViewData["Title"] = "ملازمي";
+}
+
+<div class="student-pdfs-page" dir="rtl">
+    <header class="student-pdfs-header">
+        <div class="student-pdfs-header-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+        <h1>الملازم</h1>
+        <span class="student-pdfs-header-spacer"></span>
+    </header>
+
+    <section class="student-pdfs-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input id="pdfSearch" type="search" placeholder="ابحث عن ملزمة أو مادة..." autocomplete="off" />
+        <button type="button" id="clearPdfSearch" aria-label="مسح البحث"><i class="fa-solid fa-xmark"></i></button>
+    </section>
+
+    <section class="student-pdfs-stats">
+        <div class="student-pdfs-stat">
+            <span class="student-pdfs-stat-icon"><i class="fa-solid fa-book"></i></span>
+            <div><strong>@Model.TotalCourses</strong><small>مواد بها ملازم</small></div>
+        </div>
+        <div class="student-pdfs-stat">
+            <span class="student-pdfs-stat-icon gold"><i class="fa-solid fa-file-pdf"></i></span>
+            <div><strong>@Model.TotalFiles</strong><small>ملزمة متاحة</small></div>
+        </div>
+    </section>
+
+    <section class="student-pdfs-filter" aria-label="تصفية الملازم">
+        <button class="student-pdfs-filter-chip active" type="button" data-filter="all">
+            <i class="fa-solid fa-layer-group"></i> الكل
+        </button>
+        @foreach (var course in Model.Courses)
+        {
+            <button class="student-pdfs-filter-chip" type="button" data-filter="@course.CourseId">
+                <i class="fa-solid fa-book-open"></i> @course.CourseName
+            </button>
+        }
+    </section>
+
+    @if (Model.Courses.Any())
+    {
+        <div class="student-pdfs-grid" id="studentPdfsGrid">
+            @foreach (var course in Model.Courses)
+            {
+                @foreach (var pdf in course.Pdfs)
+                {
+                    var size = pdf.FileSize;
+                    var sizeText = size < 1024 ? $"{size} B"
+                    : size < 1024 * 1024 ? $"{size / 1024.0:F1} KB"
+                    : $"{size / (1024.0 * 1024.0):F1} MB";
+
+                    <article class="student-pdf-card"
+                             data-course-id="@course.CourseId"
+                             data-search="@($"{pdf.Title} {pdf.Description} {course.CourseName}".ToLowerInvariant())">
+                        <div class="student-pdf-cover">
+                            <span class="student-pdf-type"><i class="fa-solid fa-file-pdf"></i> PDF</span>
+                            <div class="student-pdf-cover-art">
+                                <i class="fa-solid fa-file-pdf"></i>
+                                <strong>@pdf.Title</strong>
+                                <small>@course.CourseName</small>
+                            </div>
+                        </div>
+                        <div class="student-pdf-card-body">
+                            <span class="student-pdf-course">@course.CourseName</span>
+                            <h2>@pdf.Title</h2>
+                            @if (!string.IsNullOrWhiteSpace(pdf.Description))
+                            {
+                                <p class="student-pdf-description">@pdf.Description</p>
+                            }
+                            <div class="student-pdf-meta">
+                                <span><i class="fa-solid fa-hard-drive"></i> @sizeText</span>
+                                <span><i class="fa-regular fa-calendar"></i> @pdf.CreatedAt.ToString("yyyy/MM/dd")</span>
+                            </div>
+                            <a class="student-pdf-download" href="@Url.Action("DownloadMyPdf", "Course", new { id = pdf.Id })">
+                                <i class="fa-solid fa-download"></i> تحميل الملزمة
+                            </a>
+                        </div>
+                    </article>
+                }
+            }
+        </div>
+        <div class="student-pdfs-no-results" id="pdfNoResults" hidden>
+            <i class="fa-solid fa-folder-open"></i>
+            <strong>لا توجد ملازم مطابقة</strong>
+            <span>جرّب تغيير كلمة البحث أو اختيار مادة أخرى.</span>
+        </div>
+    }
+    else
+    {
+        <div class="student-pdfs-empty">
+            <span><i class="fa-solid fa-book-open"></i></span>
+            <h2>لا توجد ملازم متاحة حالياً</h2>
+            <p>عند تسجيلك في مادة ونشر ملفاتها ستظهر هنا تلقائياً.</p>
+            <a href="@Url.Action("Index", "Course")"><i class="fa-solid fa-compass"></i> استعراض المواد</a>
+        </div>
+    }
+</div>
+
+<style>
+    .student-pdfs-page {
+        --pdf-blue: #123f9e;
+        --pdf-blue-dark: #0d327f;
+        --pdf-gold: #e8b638;
+        --pdf-ink: #20344f;
+        --pdf-muted: #788397;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 10px 8px 36px;
+        color: var(--pdf-ink);
+        font-family: 'Tajawal','Cairo',sans-serif;
+    }
+
+    .student-pdfs-header {
+        min-height: 95px;
+        display: grid;
+        grid-template-columns: 64px 1fr 64px;
+        align-items: center;
+        text-align: center;
+        margin-bottom: 12px;
+    }
+
+        .student-pdfs-header h1 {
+            margin: 0;
+            color: #21488f;
+            font-size: 2rem;
+            font-weight: 900;
+        }
+
+    .student-pdfs-header-icon {
+        font-size: 43px;
+        color: var(--pdf-blue);
+        position: relative;
+    }
+
+        .student-pdfs-header-icon:after {
+            content: "";
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: var(--pdf-gold);
+            border-radius: 50%;
+            top: 1px;
+            right: 9px;
+        }
+
+    .student-pdfs-search {
+        height: 62px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 20px;
+        border: 1px solid #e1e5ec;
+        border-radius: 22px;
+        background: #fff;
+        box-shadow: 0 4px 13px #152b4c08;
+        margin-bottom: 18px;
+    }
+
+        .student-pdfs-search > i {
+            font-size: 22px;
+            color: #526174;
+        }
+
+        .student-pdfs-search input {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            font: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--pdf-ink);
+        }
+
+            .student-pdfs-search input::placeholder {
+                color: #999;
+                font-weight: 700;
+            }
+
+        .student-pdfs-search button {
+            border: 0;
+            background: transparent;
+            color: #8993a2;
+            font-size: 17px;
+        }
+
+    .student-pdfs-stats {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 17px;
+    }
+
+    .student-pdfs-stat {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 16px;
+        border: 1px solid #e9edf3;
+        border-radius: 17px;
+        background: #fff;
+        box-shadow: 0 3px 12px #17243b07;
+    }
+
+    .student-pdfs-stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+        display: grid;
+        place-items: center;
+        background: #edf2ff;
+        color: var(--pdf-blue);
+        font-size: 19px;
+    }
+
+        .student-pdfs-stat-icon.gold {
+            background: #fff5d9;
+            color: #c28d18;
+        }
+
+    .student-pdfs-stat div {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .student-pdfs-stat strong {
+        font-size: 1.15rem;
+        font-weight: 900;
+    }
+
+    .student-pdfs-stat small {
+        font-size: .76rem;
+        color: var(--pdf-muted);
+    }
+
+    .student-pdfs-filter {
+        display: flex;
+        gap: 9px;
+        overflow-x: auto;
+        padding: 2px 0 16px;
+        scrollbar-width: none;
+    }
+
+        .student-pdfs-filter::-webkit-scrollbar {
+            display: none;
+        }
+
+    .student-pdfs-filter-chip {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 17px;
+        border: 1px solid #e6eaf0;
+        border-radius: 25px;
+        background: #fff;
+        color: #35445a;
+        font: inherit;
+        font-size: .86rem;
+        font-weight: 800;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+        .student-pdfs-filter-chip i {
+            color: #c39a36;
+        }
+
+        .student-pdfs-filter-chip.active {
+            background: var(--pdf-blue);
+            border-color: var(--pdf-blue);
+            color: #fff;
+        }
+
+            .student-pdfs-filter-chip.active i {
+                color: #fff;
+            }
+
+    .student-pdfs-grid {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 16px;
+    }
+
+    .student-pdf-card {
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid #e5e9ef;
+        border-radius: 23px;
+        background: #fff;
+        box-shadow: 0 4px 15px #17243b0a;
+        transition: transform .18s,box-shadow .18s;
+    }
+
+        .student-pdf-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px #17243b12;
+        }
+
+    .student-pdf-cover {
+        position: relative;
+        min-height: 230px;
+        padding: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(145deg,#f8f9fb,#eef1f6);
+    }
+
+    .student-pdf-type {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        z-index: 1;
+        padding: 6px 15px;
+        border-radius: 18px;
+        background: #2eae83;
+        color: #fff;
+        font-size: .72rem;
+        font-weight: 800;
+    }
+
+    .student-pdf-cover-art {
+        width: min(72%,235px);
+        height: 205px;
+        padding: 22px 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        text-align: center;
+        border-radius: 5px 12px 12px 5px;
+        border-right: 9px solid #d5d9df;
+        background: linear-gradient(145deg,#fff 0%,#f8f4e8 70%,#e9edf5 100%);
+        box-shadow: 5px 7px 12px #182b4820,inset -4px 0 6px #00000008;
+    }
+
+        .student-pdf-cover-art > i {
+            font-size: 46px;
+            color: #d64b4b;
+        }
+
+        .student-pdf-cover-art strong {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: #213b61;
+            line-height: 1.5;
+        }
+
+        .student-pdf-cover-art small {
+            font-size: .78rem;
+            color: #64748b;
+            font-weight: 800;
+        }
+
+    .student-pdf-card-body {
+        padding: 15px 17px 17px;
+        text-align: center;
+    }
+
+    .student-pdf-course {
+        display: inline-block;
+        margin-bottom: 7px;
+        padding: 4px 10px;
+        border-radius: 15px;
+        background: #eef3ff;
+        color: var(--pdf-blue);
+        font-size: .72rem;
+        font-weight: 900;
+    }
+
+    .student-pdf-card-body h2 {
+        margin: 0 0 7px;
+        font-size: 1rem;
+        line-height: 1.5;
+        font-weight: 900;
+        color: #263b55;
+    }
+
+    .student-pdf-description {
+        margin: 0 0 9px;
+        color: var(--pdf-muted);
+        font-size: .78rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .student-pdf-meta {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        color: #778398;
+        font-size: .72rem;
+        margin: 10px 0 14px;
+    }
+
+        .student-pdf-meta i {
+            color: #c49b37;
+            margin-left: 4px;
+        }
+
+    .student-pdf-download {
+        width: 100%;
+        min-height: 47px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        border-radius: 25px;
+        background: var(--pdf-blue);
+        color: #fff;
+        text-decoration: none;
+        font-size: .94rem;
+        font-weight: 900;
+        transition: background .18s;
+    }
+
+        .student-pdf-download i {
+            color: var(--pdf-gold);
+            font-size: 1.05rem;
+        }
+
+        .student-pdf-download:hover {
+            background: var(--pdf-blue-dark);
+            color: #fff;
+        }
+
+    .student-pdfs-empty, .student-pdfs-no-results {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 45px 20px;
+        border: 1px solid #e7ebf1;
+        border-radius: 22px;
+        background: #fff;
+        text-align: center;
+        color: var(--pdf-muted);
+    }
+
+        .student-pdfs-empty > span {
+            width: 75px;
+            height: 75px;
+            display: grid;
+            place-items: center;
+            border-radius: 22px;
+            background: #edf2ff;
+            color: var(--pdf-blue);
+            font-size: 32px;
+        }
+
+        .student-pdfs-empty h2 {
+            margin: 4px 0 0;
+            color: var(--pdf-ink);
+            font-size: 1.15rem;
+            font-weight: 900;
+        }
+
+        .student-pdfs-empty p {
+            margin: 0;
+            font-size: .86rem;
+        }
+
+        .student-pdfs-empty a {
+            margin-top: 8px;
+            padding: 11px 18px;
+            border-radius: 13px;
+            background: var(--pdf-blue);
+            color: #fff;
+            text-decoration: none;
+            font-weight: 800;
+        }
+
+        .student-pdfs-no-results i {
+            font-size: 32px;
+            color: #d4a638;
+        }
+
+        .student-pdfs-no-results strong {
+            color: var(--pdf-ink);
+        }
+
+    [hidden] {
+        display: none !important;
+    }
+
+    @@media(max-width:600px) {
+        .student-pdfs-page {
+            padding: 4px 2px 30px;
+        }
+
+        .student-pdfs-header {
+            min-height: 80px;
+            grid-template-columns: 52px 1fr 52px;
+        }
+
+            .student-pdfs-header h1 {
+                font-size: 1.7rem;
+            }
+
+        .student-pdfs-header-icon {
+            font-size: 36px;
+        }
+
+        .student-pdfs-search {
+            height: 55px;
+            border-radius: 19px;
+            padding: 0 15px;
+        }
+
+        .student-pdfs-stats {
+            gap: 8px;
+        }
+
+        .student-pdfs-stat {
+            padding: 10px;
+            gap: 8px;
+        }
+
+        .student-pdfs-stat-icon {
+            width: 36px;
+            height: 36px;
+            font-size: 16px;
+        }
+
+        .student-pdfs-stat strong {
+            font-size: 1rem;
+        }
+
+        .student-pdfs-stat small {
+            font-size: .68rem;
+        }
+
+        .student-pdfs-grid {
+            gap: 10px;
+        }
+
+        .student-pdf-cover {
+            min-height: 175px;
+            padding: 9px;
+        }
+
+        .student-pdf-cover-art {
+            width: 78%;
+            height: 150px;
+            padding: 12px 8px;
+            gap: 8px;
+            border-right-width: 6px;
+        }
+
+            .student-pdf-cover-art > i {
+                font-size: 34px;
+            }
+
+            .student-pdf-cover-art strong {
+                font-size: .85rem;
+            }
+
+            .student-pdf-cover-art small {
+                font-size: .67rem;
+            }
+
+        .student-pdf-type {
+            top: 9px;
+            right: 9px;
+            padding: 4px 10px;
+            font-size: .65rem;
+        }
+
+        .student-pdf-card-body {
+            padding: 11px 10px 12px;
+        }
+
+            .student-pdf-card-body h2 {
+                font-size: .83rem;
+            }
+
+        .student-pdf-meta {
+            gap: 7px;
+            font-size: .65rem;
+        }
+
+        .student-pdf-download {
+            min-height: 41px;
+            font-size: .8rem;
+        }
+    }
+
+    @@media(max-width:370px) {
+        .student-pdfs-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .student-pdf-cover {
+            min-height: 205px;
+        }
+
+        .student-pdf-cover-art {
+            height: 175px;
+            width: 65%;
+        }
+    }
+</style>
+
+@section Scripts {
+    <script>
+        (() => {
+            const search = document.getElementById('pdfSearch');
+            const clear = document.getElementById('clearPdfSearch');
+            const cards = [...document.querySelectorAll('.student-pdf-card')];
+            const chips = [...document.querySelectorAll('.student-pdfs-filter-chip')];
+            const noResults = document.getElementById('pdfNoResults');
+            if (!search) return;
+            let selectedCourse = 'all';
+
+            function applyFilters() {
+                const query = search.value.trim().toLocaleLowerCase();
+                let visible = 0;
+                cards.forEach(card => {
+                    const matchesCourse = selectedCourse === 'all' || card.dataset.courseId === selectedCourse;
+                    const matchesSearch = !query || (card.dataset.search || '').includes(query);
+                    const show = matchesCourse && matchesSearch;
+                    card.hidden = !show;
+                    if (show) visible++;
+                });
+                if (noResults) noResults.hidden = visible > 0;
+            }
+
+            chips.forEach(chip => chip.addEventListener('click', () => {
+                chips.forEach(item => item.classList.toggle('active', item === chip));
+                selectedCourse = chip.dataset.filter;
+                applyFilters();
+            }));
+            search.addEventListener('input', applyFilters);
+            clear?.addEventListener('click', () => { search.value = ''; applyFilters(); search.focus(); });
+        })();
+    </script>
+}

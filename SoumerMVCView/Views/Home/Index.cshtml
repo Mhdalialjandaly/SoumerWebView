@@ -3,134 +3,763 @@
     ViewData["Title"] = "الرئيسية";
 }
 
-<div class="home-page">
-    <!-- ==========================================
-         السلايدر العلوي - 50% من الشاشة
-         ========================================== -->
-    <div class="hero-slider">
-        <div class="hero-slider-header">
-            <h1>
-                <span>🏆</span>
-                أفضل الأساتذة
-            </h1>
-            <span class="badge">مميزون</span>
+<div class="som-home" dir="rtl">
+    @* <section class="som-home-intro">
+        <div class="som-welcome">
+            <div class="som-user-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div>
+                <div class="som-greeting">صباح الخير، أهلاً بك <span>👋</span></div>
+                <div class="som-subgreeting">جاهز لمتابعة رحلتك التعليمية؟</div>
+            </div>
+            <button class="som-notification" type="button" aria-label="الإشعارات">
+                <i class="far fa-bell"></i>
+            </button>
         </div>
 
-        <div class="hero-slider-container" id="heroSliderContainer">
-            @if (Model.FeaturedTeachers != null && Model.FeaturedTeachers.Any())
-            {
-                var teacherIndex = 0;
-                @foreach (var teacher in Model.FeaturedTeachers.Take(6))
+        <div class="som-search">
+            <i class="fas fa-search"></i>
+            <input id="homeSearch" type="search" placeholder="ابحث عن مادة، أستاذ أو ملزمة..." autocomplete="off" />
+            <button type="button" id="clearHomeSearch" aria-label="مسح البحث"><i class="fas fa-times"></i></button>
+        </div>
+    </section> *@
+
+    <main class="som-main">
+        <section class="som-section som-grades-section" id="gradesSection">
+            <div class="som-grade-strip" id="gradesGrid">
+                @if (Model.GradesTeachers != null && Model.GradesTeachers.Any())
                 {
-                    <div class="hero-slide @(teacherIndex == 0 ? "active" : "")" data-teacher-id="@teacher.Id">
-                        <div class="hero-slide-bg">
-                            <img src="@(string.IsNullOrEmpty(teacher.Image) ? "/images/default-avatar.png" : teacher.Image)" alt="@teacher.Name">
-                        </div>
-                        <div class="hero-slide-content">
-                            <div class="hero-teacher-avatar">
-                                <img src="@(string.IsNullOrEmpty(teacher.Image) ? "/images/default-avatar.png" : teacher.Image)" alt="@teacher.Name">
-                            </div>
-                            <h2 class="hero-slide-title">@teacher.Name</h2>
-                            <p class="hero-slide-subtitle">@teacher.Subject</p>
-                            <span class="hero-slide-badge">
-                                <i class="fas fa-star"></i>
-                                أستاذ متميز
+                    var gradeIndex = 0;
+                    @foreach (var grade in Model.GradesTeachers)
+                    {
+                        var gradeTitle = string.IsNullOrWhiteSpace(grade.GradeLevel)
+                        ? $"الصف {grade.Grade} {grade.GradeName}"
+                        : $"{grade.GradeName} {grade.GradeLevel}";
+                        <button type="button"
+                                class="som-grade-card @(gradeIndex == 0 ? "selected" : "")"
+                                data-grade="@grade.Grade"
+                                data-search="@gradeTitle"
+                                onclick="showGradeTeachers(@grade.Grade)">
+                            <span class="som-grade-icon"><i class="fas fa-book-open"></i></span>
+                            <span class="som-grade-title">@gradeTitle</span>
+                            <i class="fas fa-chevron-left som-grade-arrow"></i>
+                        </button>
+                        gradeIndex++;
+                    }
+                }
+                else
+                {
+                    <div class="som-empty">لا توجد مراحل دراسية حالياً</div>
+                }
+            </div>
+        </section>
+
+        <section class="som-resume-card">
+            <div class="som-resume-top">
+                <span><i class="far fa-clock"></i> ابدأ التعلم الآن</span>
+                <span class="som-resume-mark"><i class="fas fa-graduation-cap"></i></span>
+            </div>
+            <div class="som-resume-content">
+                <div class="som-resume-art"><i class="fas fa-atom"></i><i class="fas fa-book-open"></i></div>
+                <div class="som-resume-copy">
+                    <h2>رحلتك التعليمية تبدأ بخطوة</h2>
+                    <p>اختر مرحلتك الدراسية واستكشف المواد والأساتذة المتاحين لك.</p>
+                    <button type="button" onclick="document.getElementById('gradesSection').scrollIntoView({behavior:'smooth'})">
+                        استكشف المراحل <i class="fas fa-arrow-left"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <a class="som-promo" href="#latestMaterials">
+            <div class="som-promo-symbol"><i class="fas fa-award"></i></div>
+            <div class="som-promo-copy">
+                <strong>تعلّم بذكاء</strong>
+                <span>كل ما تحتاجه من دروس وملازم في مكان واحد</span>
+            </div>
+            <i class="fas fa-arrow-left som-promo-arrow"></i>
+        </a>
+
+        <section class="som-section" id="featuredTeachersSection">
+            <div class="som-section-heading">
+                <div><i class="far fa-user"></i><h2>أبرز الأساتذة</h2></div>
+                <span class="som-section-count">@(Model.FeaturedTeachers?.Count ?? 0) أساتذة</span>
+            </div>
+
+            <div class="som-teachers-row" id="featuredTeachers">
+                @if (Model.FeaturedTeachers != null && Model.FeaturedTeachers.Any())
+                {
+                    @foreach (var teacher in Model.FeaturedTeachers.Take(6))
+                    {
+                        <button type="button" class="som-teacher-card"
+                                data-search="@($"{teacher.Name} {teacher.Subject}")"
+                                onclick="showTeacherCourses(@teacher.Id)">
+                            <span class="som-teacher-avatar">
+                                <img src="@(string.IsNullOrEmpty(teacher.Image) ? "/images/default-avatar.png" : teacher.Image)" alt="@teacher.Name" />
                             </span>
-                        </div>
-                    </div>
-                    teacherIndex++;
+                            <strong>@teacher.Name</strong>
+                            <span class="som-teacher-subject">@teacher.Subject</span>
+                            <i class="fas fa-star som-teacher-star"></i>
+                        </button>
+                    }
                 }
-            }
-            else
-            {
-                <div class="hero-slide active">
-                    <div class="hero-slide-content">
-                        <div class="hero-teacher-avatar" style="background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-graduation-cap" style="font-size: 3rem; color: #fff;"></i>
-                        </div>
-                        <h2 class="hero-slide-title">منصة سومر</h2>
-                        <p class="hero-slide-subtitle">تعلم مع أفضل الأساتذة</p>
-                    </div>
-                </div>
-            }
-        </div>
-
-        <!-- مؤشرات السلايدر -->
-        <div class="hero-slider-indicators" id="heroSliderIndicators">
-            @if (Model.FeaturedTeachers != null && Model.FeaturedTeachers.Any())
-            {
-                var indicatorIndex = 0;
-                @foreach (var teacher in Model.FeaturedTeachers.Take(6))
+                else
                 {
-                    <div class="hero-slider-indicator @(indicatorIndex == 0 ? "active" : "")" data-slide="@indicatorIndex"></div>
-                    indicatorIndex++;
+                    <div class="som-empty">لا يوجد أساتذة مميزون حالياً</div>
                 }
-            }
-        </div>
-    </div>
+            </div>
+        </section>
 
-    <!-- ==========================================
-         قسم المراحل الدراسية
-         ========================================== -->
-    <div class="grades-section" id="gradesSection">
-        <div class="grades-header">
-            <span class="grades-count">
-                @(Model.GradesTeachers?.Count ?? 0) مرحلة
-            </span>
-            <span class="grades-count">
-                @(Model.GradesTeachers?.SelectMany(e => e.Teachers).Count() ?? 0) أستاذ
-            </span>
-        </div>
-
-        <div class="grades-grid" id="gradesGrid">
-            @if (Model.GradesTeachers != null && Model.GradesTeachers.Any())
-            {
-                @foreach (var grade in Model.GradesTeachers)
+        <section class="som-section" id="latestMaterials">
+            <div class="som-section-heading">
+                <div><i class="far fa-bookmark"></i><h2>أحدث الملازم</h2></div>
+                <button type="button" class="som-view-all" onclick="document.getElementById('gradesSection').scrollIntoView({behavior:'smooth'})">
+                    عرض الكل <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+            <div class="som-books-row">
+                @if (Model.GradesTeachers != null && Model.GradesTeachers.Any())
                 {
-                    <div class="grade-card grade-@grade.Grade" data-grade="@grade.Grade" onclick="showGradeTeachers(@grade.Grade)">
-                        <div class="grade-icon">
-                            <i class="fas fa-book-open"></i>
-                        </div>
-
-                        <!-- ✅ عرض اسم المرحلة بدلاً من الرقم -->
-                        <div class="grade-number">
-                            @(string.IsNullOrWhiteSpace(grade.GradeLevel)
-                                                ? $"الصف {grade.Grade} {grade.GradeName}"
-                                                : $"الصف {grade.GradeName} {grade.GradeLevel} ")
-                </div>
-
-                        <div class="grade-level">
-                            @grade.Grade مستوى
-                        </div>
-
-                        <div class="grade-actions">
-                            <button type="button"
-                                    class="grade-action-btn"
-                                    onclick="event.stopPropagation(); showGradeTeachers(@grade.Grade)"
-                                    title="عرض الأساتذة">
-                                <i class="fas fa-chalkboard-teacher"></i>
-                                <span>@grade.Teachers.Count</span>
-                            </button>
-                            <button type="button"
-                                    class="grade-action-btn grade-action-btn-courses"
-                                    onclick="event.stopPropagation(); showGradeCourses(@grade.Grade)"
-                                    title="عرض المواد">
-                                <i class="fas fa-book"></i>
-                                <span>المواد</span>
-                            </button>
-                        </div>
-                    </div>
-                        }
-            }
-            else
-            {
-                <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #9496a5;">
-                    لا توجد مراحل دراسية حالياً
-                </div>
-            }
-        </div>
-    </div>
+                    @foreach (var grade in Model.GradesTeachers.Take(8))
+                    {
+                        <button type="button" class="som-book-card" data-search="@($"{grade.GradeName} {grade.GradeLevel}")"
+                                onclick="showGradeCourses(@grade.Grade)">
+                            <span class="som-book-cover som-book-@((grade.Grade % 5) + 1)">
+                                <i class="fas fa-book-open"></i>
+                                <strong>@grade.GradeName</strong>
+                                <small>@grade.GradeLevel</small>
+                            </span>
+                            <span class="som-book-caption">مواد المرحلة</span>
+                        </button>
+                    }
+                }
+                else
+                {
+                    <div class="som-empty">لا توجد ملازم لعرضها حالياً</div>
+                }
+            </div>
+            <p class="som-data-note">تُعرض هنا المراحل المتاحة حالياً؛ ويمكن ربط هذا القسم ببيانات الملازم الفعلية عند إضافتها إلى النموذج.</p>
+        </section>
+    </main>
 </div>
+
+<style>
+    .som-home {
+        --som-blue: #244ba7;
+        --som-blue-dark: #173b8e;
+        --som-gold: #e8b53e;
+        --som-ink: #17243b;
+        --som-muted: #777f8e;
+        --som-line: #e9edf4;
+        direction: rtl;
+        color: var(--som-ink);
+        background: #f7f8fb;
+        min-height: 100vh;
+        padding: 18px 6px 36px;
+        font-family: 'Tajawal', 'Cairo', sans-serif;
+    }
+
+    .som-home-intro, .som-main {
+        max-width: 1180px;
+        margin-inline: auto;
+    }
+
+    .som-welcome {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        margin: 4px 0 20px;
+    }
+
+    .som-user-avatar {
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #e7efff;
+        color: var(--som-blue);
+        font-size: 25px;
+        border: 3px solid #fff;
+        box-shadow: 0 3px 12px #1c3e8017;
+    }
+
+    .som-greeting {
+        font-size: 1.35rem;
+        font-weight: 900;
+        color: var(--som-ink);
+    }
+
+    .som-subgreeting {
+        color: var(--som-muted);
+        font-size: .86rem;
+        margin-top: 3px;
+    }
+
+    .som-notification {
+        margin-right: auto;
+        width: 42px;
+        height: 42px;
+        border: 0;
+        background: transparent;
+        color: var(--som-blue);
+        font-size: 23px;
+        cursor: pointer;
+    }
+
+    .som-search {
+        height: 60px;
+        background: #fff;
+        border: 1px solid var(--som-line);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 20px;
+        box-shadow: 0 5px 16px #17243b08;
+        margin-bottom: 24px;
+    }
+
+        .som-search > i {
+            color: var(--som-blue);
+            font-size: 21px;
+        }
+
+        .som-search input {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            font: inherit;
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--som-ink);
+        }
+
+            .som-search input::placeholder {
+                color: #9298a5;
+            }
+
+        .som-search button {
+            border: 0;
+            background: transparent;
+            color: #9aa1ae;
+            cursor: pointer;
+            display: none;
+            font-size: 16px;
+        }
+
+    .som-grade-strip {
+        display: flex;
+        gap: 14px;
+        overflow-x: auto;
+        padding: 2px 1px 12px;
+        scrollbar-width: thin;
+    }
+
+    .som-grade-card {
+        min-width: 190px;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 15px 14px;
+        background: #fff;
+        border: 1px solid var(--som-line);
+        border-radius: 21px;
+        box-shadow: 0 4px 12px #1a2c4a0b;
+        cursor: pointer;
+        text-align: right;
+        color: var(--som-ink);
+        font: inherit;
+        transition: .2s;
+    }
+
+        .som-grade-card:hover, .som-grade-card.selected {
+            background: var(--som-blue);
+            color: #fff;
+            border-color: var(--som-blue);
+            transform: translateY(-2px);
+        }
+
+    .som-grade-icon {
+        width: 43px;
+        height: 43px;
+        display: grid;
+        place-items: center;
+        border-radius: 13px;
+        background: #edf2ff;
+        color: var(--som-blue);
+        font-size: 23px;
+        flex-shrink: 0;
+    }
+
+    .som-grade-card.selected .som-grade-icon, .som-grade-card:hover .som-grade-icon {
+        background: #ffffff20;
+        color: #f5c34c;
+    }
+
+    .som-grade-title {
+        font-weight: 800;
+        font-size: .95rem;
+        line-height: 1.4;
+        flex: 1;
+    }
+
+    .som-grade-arrow {
+        color: #9aa3b2;
+        font-size: 12px;
+    }
+
+    .som-grade-card.selected .som-grade-arrow, .som-grade-card:hover .som-grade-arrow {
+        color: #fff;
+    }
+
+    .som-resume-card {
+        margin-top: 14px;
+        background: #fff;
+        border: 1px solid var(--som-line);
+        border-radius: 25px;
+        padding: 20px 22px;
+        box-shadow: 0 6px 20px #17243b09;
+    }
+
+    .som-resume-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: #626b7a;
+        font-size: 1rem;
+        font-weight: 800;
+        margin-bottom: 14px;
+    }
+
+        .som-resume-top > span:first-child i {
+            color: var(--som-gold);
+            font-size: 22px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+    .som-resume-mark {
+        color: var(--som-gold);
+        font-size: 25px;
+    }
+
+    .som-resume-content {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+    }
+
+    .som-resume-art {
+        width: 39%;
+        min-height: 145px;
+        border-radius: 19px;
+        background: linear-gradient(135deg,#173b79,#2b65b5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        color: #f6c44d;
+        font-size: 62px;
+        overflow: hidden;
+    }
+
+        .som-resume-art i:last-child {
+            color: #fff;
+            font-size: 52px;
+        }
+
+    .som-resume-copy {
+        flex: 1;
+    }
+
+        .som-resume-copy h2 {
+            font-size: 1.28rem;
+            font-weight: 900;
+            margin: 0 0 8px;
+        }
+
+        .som-resume-copy p {
+            color: var(--som-muted);
+            line-height: 1.8;
+            margin: 0 0 13px;
+            font-size: .92rem;
+        }
+
+        .som-resume-copy button {
+            background: var(--som-blue);
+            color: #fff;
+            border: 0;
+            border-radius: 12px;
+            padding: 10px 16px;
+            font: inherit;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+            .som-resume-copy button i {
+                margin-right: 8px;
+            }
+
+    .som-promo {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin: 20px 0 26px;
+        padding: 17px 23px;
+        border-radius: 23px;
+        background: linear-gradient(105deg,#f7c64c,#f4d77e);
+        color: #17243b;
+        text-decoration: none;
+        box-shadow: 0 5px 14px #c38d231c;
+    }
+
+    .som-promo-symbol {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #d9a62e;
+        color: #fff;
+        font-size: 37px;
+        flex-shrink: 0;
+    }
+
+    .som-promo-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+        .som-promo-copy strong {
+            font-size: 1.7rem;
+            font-weight: 900;
+        }
+
+        .som-promo-copy span {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+    .som-promo-arrow {
+        margin-right: auto;
+        font-size: 20px;
+    }
+
+    .som-section {
+        margin-top: 25px;
+    }
+
+    .som-section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+    }
+
+        .som-section-heading > div {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .som-section-heading > div > i {
+                color: var(--som-gold);
+                font-size: 23px;
+            }
+
+        .som-section-heading h2 {
+            font-size: 1.12rem;
+            font-weight: 900;
+            margin: 0;
+        }
+
+    .som-section-count, .som-view-all {
+        color: var(--som-blue);
+        font-size: .85rem;
+        font-weight: 800;
+    }
+
+    .som-view-all {
+        border: 0;
+        background: transparent;
+        font: inherit;
+        cursor: pointer;
+    }
+
+        .som-view-all i {
+            margin-right: 5px;
+        }
+
+    .som-teachers-row {
+        display: grid;
+        grid-template-columns: repeat(3,minmax(0,1fr));
+        gap: 13px;
+    }
+
+    .som-teacher-card {
+        min-width: 0;
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        background: #fff;
+        border: 1px solid var(--som-line);
+        border-radius: 20px;
+        box-shadow: 0 4px 12px #17243b09;
+        text-align: right;
+        font: inherit;
+        cursor: pointer;
+        color: var(--som-ink);
+    }
+
+    .som-teacher-avatar {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: #eaf0fb;
+        flex-shrink: 0;
+    }
+
+        .som-teacher-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .som-teacher-card strong {
+        display: block;
+        font-size: .94rem;
+        font-weight: 900;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .som-teacher-subject {
+        display: block;
+        color: #697282;
+        font-weight: 700;
+        font-size: .86rem;
+        margin-top: 5px;
+    }
+
+    .som-teacher-star {
+        position: absolute;
+        bottom: 13px;
+        left: 14px;
+        color: var(--som-gold);
+        font-size: 15px;
+    }
+
+    .som-books-row {
+        display: flex;
+        gap: 15px;
+        overflow-x: auto;
+        padding: 3px 2px 12px;
+    }
+
+    .som-book-card {
+        width: 132px;
+        flex: 0 0 132px;
+        border: 0;
+        background: transparent;
+        padding: 0;
+        text-align: center;
+        cursor: pointer;
+        font: inherit;
+    }
+
+    .som-book-cover {
+        height: 175px;
+        border-radius: 9px 9px 5px 5px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 11px;
+        color: #fff;
+        box-shadow: inset 0 0 0 4px #ffffff20,0 5px 12px #17243b20;
+        padding: 12px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .som-book-cover:before {
+            content: "";
+            position: absolute;
+            inset: 7px;
+            border: 1px solid #ffffff50;
+            border-radius: 5px;
+        }
+
+        .som-book-cover i {
+            font-size: 29px;
+            opacity: .85;
+        }
+
+        .som-book-cover strong {
+            font-size: 1rem;
+            position: relative;
+        }
+
+        .som-book-cover small {
+            font-size: .75rem;
+            position: relative;
+        }
+
+    .som-book-1 {
+        background: linear-gradient(145deg,#66508c,#392c67);
+    }
+
+    .som-book-2 {
+        background: linear-gradient(145deg,#278d8a,#12605e);
+    }
+
+    .som-book-3 {
+        background: linear-gradient(145deg,#3c67a7,#1d3e78);
+    }
+
+    .som-book-4 {
+        background: linear-gradient(145deg,#d9b879,#a8793b);
+        color: #45351e;
+    }
+
+    .som-book-5 {
+        background: linear-gradient(145deg,#6f956a,#3f6749);
+    }
+
+    .som-book-caption {
+        display: block;
+        color: #596273;
+        font-weight: 800;
+        font-size: .82rem;
+        margin-top: 8px;
+    }
+
+    .som-data-note {
+        color: #9299a5;
+        font-size: .72rem;
+        margin: 3px 0 0;
+    }
+
+    .som-empty {
+        color: #8992a1;
+        padding: 20px;
+        text-align: center;
+    }
+
+    .som-home .teachers-modal-overlay {
+        z-index: 1100;
+    }
+
+    @@media(max-width:700px) {
+        .som-home {
+            padding: 14px 6px 30px;
+        }
+
+        .som-greeting {
+            font-size: 1.08rem;
+        }
+
+        .som-subgreeting {
+            font-size: .75rem;
+        }
+
+        .som-user-avatar {
+            width: 50px;
+            height: 50px;
+        }
+
+        .som-grade-card {
+            min-width: 165px;
+            padding: 12px;
+        }
+
+        .som-resume-card {
+            padding: 16px;
+        }
+
+        .som-resume-content {
+            gap: 13px;
+        }
+
+        .som-resume-art {
+            width: 35%;
+            min-height: 125px;
+            font-size: 42px;
+            gap: 10px;
+        }
+
+            .som-resume-art i:last-child {
+                font-size: 35px;
+            }
+
+        .som-resume-copy h2 {
+            font-size: 1.05rem;
+        }
+
+        .som-resume-copy p {
+            font-size: .8rem;
+        }
+
+        .som-promo {
+            padding: 14px;
+            gap: 12px;
+        }
+
+        .som-promo-symbol {
+            width: 55px;
+            height: 55px;
+            font-size: 28px;
+        }
+
+        .som-promo-copy strong {
+            font-size: 1.35rem;
+        }
+
+        .som-promo-copy span {
+            font-size: .82rem;
+        }
+
+        .som-teachers-row {
+            display: flex;
+            overflow-x: auto;
+            padding: 2px 1px 12px;
+        }
+
+        .som-teacher-card {
+            flex: 0 0 225px;
+        }
+
+        .som-book-card {
+            width: 112px;
+            flex-basis: 112px;
+        }
+
+        .som-book-cover {
+            height: 155px;
+        }
+    }
+
+    @@media(max-width:380px) {
+        .som-resume-art {
+            display: none;
+        }
+
+        .som-promo-copy strong {
+            font-size: 1.15rem;
+        }
+    }
+</style>
+
 
 <!-- ==========================================
      مودال عرض أساتذة المرحلة
@@ -174,8 +803,8 @@
 
 <style>
     /* ==========================================
-           تنسيقات بطاقة المرحلة - دعم الاسم العربي الكامل
-           ========================================== */
+               تنسيقات بطاقة المرحلة - دعم الاسم العربي الكامل
+               ========================================== */
     .grade-number {
         font-size: 0.95rem;
         font-weight: 800;
@@ -253,8 +882,8 @@
         }
 
     /* ==========================================
-           بطاقة مادة داخل مودال المواد
-           ========================================== */
+               بطاقة مادة داخل مودال المواد
+               ========================================== */
     .grade-course-item {
         display: flex;
         align-items: center;
@@ -359,16 +988,13 @@
 
     /* استجابة للشاشات الصغيرة */
     @@media (max-width: 360px) {
-        .grade-number
+        .grade-number {
+            font-size: 0.82rem;
+        }
 
-    {
-        font-size: 0.82rem;
-    }
-
-    .grade-level {
-        font-size: 0.62rem;
-    }
-
+        .grade-level {
+            font-size: 0.62rem;
+        }
     }
 </style>
 
@@ -1126,6 +1752,27 @@
                 closeCoursesModal();
             }
         });
+
+        // البحث في عناصر الصفحة الرئيسية
+        const homeSearch = document.getElementById('homeSearch');
+        const clearHomeSearch = document.getElementById('clearHomeSearch');
+        if (homeSearch) {
+            homeSearch.addEventListener('input', function () {
+                const term = this.value.trim().toLocaleLowerCase();
+                document.querySelectorAll('.som-grade-card, .som-teacher-card, .som-book-card').forEach(item => {
+                    const content = (item.dataset.search || item.innerText || '').toLocaleLowerCase();
+                    item.style.display = !term || content.includes(term) ? '' : 'none';
+                });
+                if (clearHomeSearch) clearHomeSearch.style.display = term ? 'inline-block' : 'none';
+            });
+        }
+        if (clearHomeSearch) {
+            clearHomeSearch.addEventListener('click', function () {
+                homeSearch.value = '';
+                homeSearch.dispatchEvent(new Event('input'));
+                homeSearch.focus();
+            });
+        }
 
         // ==========================================
         // تهيئة الصفحة

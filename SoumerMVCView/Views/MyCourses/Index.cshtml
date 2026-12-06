@@ -1,191 +1,1229 @@
 ﻿@model MyCoursesViewModel
 @{
-    ViewData["Title"] = "موادي";
+    ViewData["Title"] = "دروسي";
+
+    var courseCount = Model.EnrolledCourses?.Count ?? 0;
+    var videoCount = Model.TotalVideos;
+
+    string SubjectOf(string courseName)
+    {
+        if (string.IsNullOrWhiteSpace(courseName)) return "مواد أخرى";
+        var value = courseName.Trim();
+        var subjects = new[] { "الرياضيات", "رياضيات", "الفيزياء", "فيزياء", "الكيمياء", "كيمياء", "الأحياء", "احياء", "اللغة العربية", "عربي", "الإنكليزي", "الانكليزي", "إنكليزي", "انكليزي" };
+        foreach (var subject in subjects)
+        {
+            if (value.Contains(subject, StringComparison.OrdinalIgnoreCase))
+            {
+                if (subject.Contains("رياض")) return "رياضيات";
+                if (subject.Contains("فيزياء")) return "فيزياء";
+                if (subject.Contains("كيمياء")) return "كيمياء";
+                if (subject.Contains("حياء") || subject.Contains("أحياء")) return "أحياء";
+                if (subject.Contains("عربي")) return "عربي";
+                if (subject.Contains("إنكليزي") || subject.Contains("انكليزي") || subject.Contains("الإنكليزي") || subject.Contains("الانكليزي")) return "إنكليزي";
+                return subject;
+            }
+        }
+        return "مواد أخرى";
+    }
+
+    string SubjectIcon(string subject) => subject switch
+    {
+        "رياضيات" => "fa-calculator",
+        "فيزياء" => "fa-atom",
+        "كيمياء" => "fa-flask",
+        "أحياء" => "fa-leaf",
+        "عربي" => "fa-feather",
+        "إنكليزي" => "fa-language",
+        _ => "fa-book-open"
+    };
+
+    string SubjectColor(string subject) => subject switch
+    {
+        "رياضيات" => "math",
+        "فيزياء" => "physics",
+        "كيمياء" => "chemistry",
+        "أحياء" => "biology",
+        "عربي" => "arabic",
+        "إنكليزي" => "english",
+        _ => "other"
+    };
 }
 
-<div class="my-courses-page">
-    <!-- ترويسة الصفحة -->
-    <div class="my-courses-header">
-        <h1 class="my-courses-title">
-            <span class="title-icon">📚</span>
-            موادي
-        </h1>
-        <span class="my-courses-badge">
-            @Model.TotalEnrolled مادة
-        </span>
-    </div>
-
-    <!-- بطاقات الإحصائيات -->
-    <div class="stats-container">
-        <div class="stats-card">
-            <div class="stats-icon">📖</div>
-            <div class="stats-number">@Model.TotalEnrolled</div>
-            <div class="stats-label">مادة مسجل</div>
-        </div>
-        <div class="stats-card">
-            <div class="stats-icon">💎</div>
-            <div class="stats-number">@Model.TotalSpent.ToString("N0")</div>
-            <div class="stats-label">نقطة منفقة</div>
-        </div>
-        <div class="stats-card">
-            <div class="stats-icon">🎬</div>
-            <div class="stats-number">@Model.TotalVideos</div>
-            <div class="stats-label">فيديو</div>
-        </div>
-    </div>
-
-    <!-- قسم المواد المسجل فيها -->
-    <div class="enrolled-courses-section">
-        <div class="section-header">
-            <h2 class="section-title">
-                <span>📖</span>
-                المواد المسجل فيها
-            </h2>
-            <span class="section-count">
-                @(Model.EnrolledCourses?.Count ?? 0)
+<div class="som-my-courses" dir="rtl">
+    <header class="som-study-header">
+        <div class="som-study-title">دروسي</div>
+        <div class="som-study-brand">
+            <span class="som-study-brand-text">
+                <strong>منصة سومر التعليمية</strong>
+                <small>رحلتك نحو التفوق</small>
             </span>
+            <span class="som-study-brand-icon"><i class="fa-solid fa-school"></i></span>
         </div>
+    </header>
 
+    <nav class="som-course-tabs" aria-label="تصنيف المواد">
+        <button type="button" class="som-course-tab" data-view="saved">المحفوظة</button>
+        <button type="button" class="som-course-tab" data-view="completed">المكتملة</button>
+        <button type="button" class="som-course-tab active" data-view="active">قيد المشاهدة</button>
+    </nav>
+
+    <section class="som-learning-banner">
+        <div class="som-learning-emblem"><i class="fa-solid fa-graduation-cap"></i></div>
+        <div class="som-learning-content">
+            <div class="som-learning-highlight">
+                <span class="som-flame">🔥</span>
+                <h1>واصل رحلتك التعليمية</h1>
+            </div>
+            <p>لديك <strong>@courseCount مواد</strong> متاحة لمتابعة دراستك</p>
+            <div class="som-learning-total">
+                <strong>@videoCount محاضرة</strong>
+                <span>متاحة ضمن موادك</span>
+            </div>
+            <div class="som-learning-footer">
+                <span><i class="fa-solid fa-book-open"></i> @courseCount مادة</span>
+                <span><i class="fa-solid fa-circle-play"></i> @videoCount محاضرة منشورة</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="som-subject-filter" aria-label="تصفية حسب المادة">
+        <button type="button" class="som-subject-chip active" data-subject="all">
+            <i class="fa-solid fa-grip"></i><span>الكل</span>
+        </button>
+        @if (Model.EnrolledCourses != null)
+        {
+            var subjects = Model.EnrolledCourses
+            .Where(e => e.Course != null)
+            .Select(e => SubjectOf(e.Course.Name))
+            .Distinct()
+            .ToList();
+
+            foreach (var subject in subjects)
+            {
+                <button type="button" class="som-subject-chip" data-subject="@subject">
+                    <i class="fa-solid @SubjectIcon(subject)"></i><span>@subject</span>
+                </button>
+            }
+        }
+    </section>
+
+    <section class="som-my-course-list" id="myCourseList">
         @if (Model.EnrolledCourses != null && Model.EnrolledCourses.Any())
         {
-            <div class="course-list">
-                @foreach (var enrollment in Model.EnrolledCourses)
-                {
-                    var videos = Model.CourseVideos != null && Model.CourseVideos.ContainsKey(enrollment.CourseId)
-                    ? Model.CourseVideos[enrollment.CourseId]
-                    : new List<CourseVideoDto>();
+            @foreach (var enrollment in Model.EnrolledCourses)
+            {
+                var videos = Model.CourseVideos != null && Model.CourseVideos.ContainsKey(enrollment.CourseId)
+                ? Model.CourseVideos[enrollment.CourseId]
+                : new List<CourseVideoDto>();
+                var publishedVideos = videos.Where(v => v.IsPublished).ToList();
+                var subject = SubjectOf(enrollment.Course?.Name);
+                var icon = SubjectIcon(subject);
+                var color = SubjectColor(subject);
 
-                    <div class="course-item-wrapper">
-                        <!-- استخدام details/summary بدلاً من JavaScript -->
-                        <details class="course-details">
-                            <summary class="course-item">
-                                <div class="course-icon">📘</div>
-                                <div class="course-info">
-                                    <div class="course-name">@enrollment.Course.Name</div>
-                                    <div class="course-date">
-                                        <i class="fa-regular fa-calendar"></i>
-                                        تاريخ التسجيل: @enrollment.CreatedAt.ToString("yyyy/MM/dd")
-                                    </div>
-                                </div>
-                                @if (videos.Any())
-                                {
-                                    <span class="course-videos-count">
-                                        <i class="fa-solid fa-play"></i>
-                                        @videos.Count(v => v.IsPublished) فيديو
-                                    </span>
-                                }
-                                <span class="course-price-badge">
-                                    @enrollment.Course.Price.ToString("N0") نقطة
-                                </span>
-                                <a href="/Course/Details/@enrollment.CourseId" class="course-details-btn" onclick="event.stopPropagation();">
-                                    <i class="fa-solid fa-eye"></i>
-                                    التفاصيل
-                                </a>
-                            </summary>
+                <article class="som-my-course-card"
+                         data-course-id="@enrollment.CourseId"
+                         data-subject="@subject"
+                         data-view="active">
+                    <details class="som-course-details">
+                        <summary class="som-course-summary">
+                            <span class="som-course-art @color"><i class="fa-solid @icon"></i></span>
+                            <span class="som-course-info">
+                                <strong>@enrollment.Course.Name</strong>
+                                <small><i class="fa-solid fa-user"></i> مادة تعليمية</small>
+                                <span class="som-course-lesson-count">@publishedVideos.Count محاضرة</span>
+                            </span>
+                            <span class="som-course-play"><i class="fa-solid fa-play"></i></span>
+                        </summary>
 
-                            @if (videos.Any(v => v.IsPublished))
+                        <div class="som-course-expanded">
+                            <div class="som-expanded-meta">
+                                <span><i class="fa-regular fa-calendar"></i> تاريخ التسجيل: @enrollment.CreatedAt.ToString("yyyy/MM/dd")</span>
+                                <span><i class="fa-solid fa-coins"></i> @enrollment.Course.Price.ToString("N0") نقطة</span>
+                            </div>
+                            <div class="som-expanded-heading">
+                                <strong><i class="fa-solid fa-list-ul"></i> محاضرات المادة</strong>
+                                <span>@publishedVideos.Count محاضرة منشورة</span>
+                            </div>
+
+                            @if (publishedVideos.Any())
                             {
-                                <div class="videos-dropdown-content">
-                                    <div class="videos-header">
-                                        <span>🎬 فيديوهات المادة</span>
-                                        <span>@videos.Count(v => v.IsPublished) فيديو</span>
-                                    </div>
-                                    <div class="videos-list">
-                                        @foreach (var video in videos.Where(v => v.IsPublished))
-                                        {
-                                            <div class="video-item">
-                                                <div class="video-thumbnail">
-                                                    <i class="fa-solid fa-play"></i>
-                                                    <div class="video-play-overlay">
-                                                        <i class="fa-solid fa-play"></i>
+                                <div class="som-expanded-videos">
+                                    @foreach (var video in publishedVideos)
+                                    {
+                                        <div class="som-expanded-video">
+                                            <span class="som-expanded-video-icon"><i class="fa-solid fa-circle-play"></i></span>
+                                            <span class="som-expanded-video-name">
+                                                <strong>@video.Title</strong>
+                                                <small>@(video.Duration > 0 ? $"{video.Duration} دقيقة" : "المدة غير محددة")</small>
+                                            </span>
+                                            <button type="button" class="som-preview-btn" data-bs-toggle="modal" data-bs-target="#videoModal-@video.Id">
+                                                معاينة
+                                            </button>
+                                            <a href="@Url.Action("WatchVideo", "MyCourses", new { videoId = video.Id })" class="som-watch-btn">
+                                                مشاهدة
+                                            </a>
+                                        </div>
+
+                                        <div class="modal fade som-video-modal" id="videoModal-@video.Id" tabindex="-1" aria-hidden="true">
+                                            <div class="modal-dialog modal-lg modal-dialog-centered">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title"><i class="fa-solid fa-circle-play"></i> @video.Title</h5>
+                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="إغلاق"></button>
                                                     </div>
-                                                </div>
-                                                <div class="video-info">
-                                                    <div class="video-title">@video.Title</div>
-                                                    <div class="video-duration">
-                                                        <i class="fa-regular fa-clock"></i>
-                                                        @(video.Duration > 0 ? $"{video.Duration} دقيقة" : "المدة غير محددة")
-                                                    </div>
-                                                </div>
-
-                                                <!-- زر فتح المودال باستخدام Bootstrap Modal -->
-                                                <button class="video-watch-btn" data-bs-toggle="modal" data-bs-target="#videoModal-@video.Id">
-                                                    <i class="fa-solid fa-play"></i>
-                                                    معاينة
-                                                </button>
-
-                                                <a href="@Url.Action("WatchVideo", "MyCourses", new { videoId = video.Id })"
-                                                   class="btn-fullscreen-watch">
-                                                    <i class="fa-solid fa-expand"></i>
-                                                    مشاهدة
-                                                </a>
-                                            </div>
-
-                                            <!-- مودال معاينة الفيديو لكل فيديو -->
-                                            <div class="modal fade" id="videoModal-@video.Id" tabindex="-1" aria-hidden="true">
-                                                <div class="modal-dialog modal-lg modal-dialog-centered">
-                                                    <div class="modal-content" style="border-radius: 20px; overflow: hidden;">
-                                                        <div class="modal-header" style="background: #210057; color: #fff; border: none;">
-                                                            <h5 class="modal-title">
-                                                                <i class="fa-solid fa-play-circle me-2"></i>
-                                                                @video.Title
-                                                            </h5>
-                                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                    <div class="modal-body p-0">
+                                                        <div class="ratio ratio-16x9">
+                                                            @if (!string.IsNullOrEmpty(video.EmbedUrl))
+                                                            {
+                                                                <iframe src="@video.EmbedUrl" title="@video.Title" frameborder="0"
+                                                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                                        allowfullscreen></iframe>
+                                                            }
+                                                            else
+                                                            {
+                                                                <div class="som-video-unavailable"><i class="fa-solid fa-video-slash"></i><p>رابط الفيديو غير متوفر</p></div>
+                                                            }
                                                         </div>
-                                                        <div class="modal-body p-0">
-                                                            <div class="ratio ratio-16x9">
-                                                                @if (!string.IsNullOrEmpty(video.EmbedUrl))
-                                                                {
-                                                                    <iframe src="@video.EmbedUrl"
-                                                                            title="@video.Title"
-                                                                            frameborder="0"
-                                                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                                                            allowfullscreen>
-                                                                    </iframe>
-                                                                }
-                                                                else
-                                                                {
-                                                                    <div style="background: #000; color: #fff; display: flex; align-items: center; justify-content: center; flex-direction: column;">
-                                                                        <i class="fa-solid fa-video-slash" style="font-size: 3rem; margin-bottom: 16px;"></i>
-                                                                        <p>رابط الفيديو غير متوفر</p>
-                                                                    </div>
-                                                                }
-                                                            </div>
-                                                            <div style="padding: 16px 20px;">
-                                                                @if (!string.IsNullOrEmpty(video.Description))
-                                                                {
-                                                                    <p style="color: #9496a5; margin-bottom: 12px;">@video.Description</p>
-                                                                }
-                                                                <a href="@Url.Action("WatchVideo", "MyCourses", new { videoId = video.Id })"
-                                                                   class="btn-fullscreen-watch">
-                                                                    <i class="fa-solid fa-expand"></i>
-                                                                    مشاهدة في صفحة كاملة
-                                                                </a>
-                                                            </div>
+                                                        <div class="som-modal-description">
+                                                            @if (!string.IsNullOrEmpty(video.Description))
+                                                            {
+                                                                <p>@video.Description</p>
+                                                            }
+                                                            <a href="@Url.Action("WatchVideo", "MyCourses", new { videoId = video.Id })" class="som-watch-btn">
+                                                                <i class="fa-solid fa-expand"></i> مشاهدة في صفحة كاملة
+                                                            </a>
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                        }
-                                    </div>
+                                        </div>
+                                    }
                                 </div>
                             }
-                        </details>
-                    </div>
-                }
-            </div>
+                            else
+                            {
+                                <div class="som-no-videos"><i class="fa-regular fa-folder-open"></i> لا توجد محاضرات منشورة لهذه المادة حالياً</div>
+                            }
+
+                            <div class="som-expanded-footer">
+                                <a href="/Course/Details/@enrollment.CourseId" class="som-course-details-link">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i> تفاصيل المادة
+                                </a>
+                            </div>
+                        </div>
+                    </details>
+
+                    <button type="button" class="som-save-course" aria-label="حفظ المادة" title="حفظ المادة">
+                        <i class="fa-regular fa-bookmark"></i>
+                    </button>
+                </article>
+            }
         }
         else
         {
-            <div class="empty-courses">
-                <div class="empty-courses-icon">📭</div>
-                <h3 class="empty-courses-title">لم تسجل في أي مادة بعد</h3>
-                <p class="empty-courses-text">استعرض المواد المتاحة وابدأ رحلتك التعليمية</p>
-                <a href="/Course/Index" class="browse-courses-btn">
-                    <i class="fa-solid fa-book-open"></i>
-                    استعرض المواد
-                </a>
+            <div class="som-empty-courses">
+                <span><i class="fa-solid fa-book-open"></i></span>
+                <h3>لم تسجل في أي مادة بعد</h3>
+                <p>استعرض المواد المتاحة وابدأ رحلتك التعليمية</p>
+                <a href="/Course/Index"><i class="fa-solid fa-compass"></i> استعرض المواد</a>
             </div>
         }
-    </div>
+        <div class="som-filter-empty" id="somFilterEmpty" hidden>
+            <i class="fa-regular fa-folder-open"></i>
+            <strong>لا توجد مواد ضمن هذا التصنيف</strong>
+            <span id="somFilterEmptyMessage">يمكنك اختيار تصنيف آخر لعرض موادك.</span>
+        </div>
+    </section>
 </div>
+
+<style>
+    .som-my-courses {
+        --som-blue: #123f9e;
+        --som-blue2: #2454bb;
+        --som-gold: #e9b638;
+        --som-ink: #172b4d;
+        --som-muted: #69778d;
+        --som-line: #e8edf5;
+        padding: 0 6px 35px;
+        color: var(--som-ink);
+        font-family: 'Tajawal','Cairo',sans-serif;
+    }
+
+    .som-study-header {
+        display: grid;
+        grid-template-columns: 52px 1fr auto;
+        align-items: center;
+        gap: 12px;
+        min-height: 92px;
+        padding: 8px 4px 12px;
+    }
+
+    .som-study-notifications {
+        position: relative;
+        width: 45px;
+        height: 45px;
+        border: 0;
+        background: transparent;
+        color: var(--som-blue);
+        font-size: 25px;
+        cursor: pointer;
+    }
+
+        .som-study-notifications span {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--som-gold);
+            top: 5px;
+            right: 6px;
+            border: 1px solid #fff;
+        }
+
+    .som-study-title {
+        text-align: center;
+        font-size: 2rem;
+        font-weight: 900;
+        letter-spacing: -1px;
+        color: #102d5c;
+    }
+
+    .som-study-brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+    }
+
+    .som-study-brand-text {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        white-space: nowrap;
+    }
+
+        .som-study-brand-text strong {
+            font-size: .82rem;
+            color: #9b782a;
+            font-weight: 900;
+        }
+
+        .som-study-brand-text small {
+            font-size: .72rem;
+            color: #687387;
+            text-align: center;
+        }
+
+    .som-study-brand-icon {
+        width: 48px;
+        height: 52px;
+        display: grid;
+        place-items: center;
+        color: var(--som-blue);
+        font-size: 38px;
+    }
+
+    .som-course-tabs {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+        gap: 3px;
+        padding: 4px;
+        border: 1px solid #e8edf5;
+        background: #fff;
+        border-radius: 22px;
+        box-shadow: 0 4px 14px #17243b08;
+        margin: 0 0 20px;
+    }
+
+    .som-course-tab {
+        min-height: 60px;
+        border: 0;
+        border-radius: 17px;
+        background: transparent;
+        color: var(--som-ink);
+        font: inherit;
+        font-size: 1rem;
+        font-weight: 800;
+        cursor: pointer;
+        position: relative;
+    }
+
+        .som-course-tab.active {
+            background: var(--som-blue);
+            color: #fff;
+            box-shadow: 0 4px 12px #123f9e28;
+        }
+
+            .som-course-tab.active:after {
+                content: "";
+                position: absolute;
+                bottom: 5px;
+                left: 18%;
+                right: 18%;
+                height: 3px;
+                border-radius: 4px;
+                background: var(--som-gold);
+            }
+
+    .som-learning-banner {
+        min-height: 230px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        position: relative;
+        overflow: hidden;
+        padding: 22px 26px;
+        margin-bottom: 25px;
+        border-radius: 27px;
+        color: #fff;
+        background: linear-gradient(112deg,#123b91 0%,#214db0 58%,#183f98 100%);
+        box-shadow: 0 9px 22px #143f9d24;
+    }
+
+        .som-learning-banner:before, .som-learning-banner:after {
+            content: "";
+            position: absolute;
+            border: 1px solid #ffffff15;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .som-learning-banner:before {
+            width: 230px;
+            height: 230px;
+            left: -75px;
+            top: -115px;
+        }
+
+        .som-learning-banner:after {
+            width: 170px;
+            height: 170px;
+            left: -40px;
+            bottom: -115px;
+        }
+
+    .som-learning-emblem {
+        width: 27%;
+        min-width: 110px;
+        display: grid;
+        place-items: center;
+        align-self: stretch;
+        color: #f4c54b;
+        font-size: 76px;
+        text-shadow: 0 7px 22px #071d523f;
+    }
+
+    .som-learning-content {
+        flex: 1;
+        min-width: 0;
+        position: relative;
+        z-index: 1;
+    }
+
+    .som-learning-highlight {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .som-flame {
+        font-size: 31px;
+    }
+
+    .som-learning-highlight h1 {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 900;
+        line-height: 1.3;
+    }
+
+    .som-learning-content > p {
+        font-size: 1rem;
+        margin: 10px 0 18px;
+        color: #f0f4ff;
+    }
+
+        .som-learning-content > p strong {
+            color: #ffd66b;
+        }
+
+    .som-learning-total {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+        .som-learning-total strong {
+            font-size: 1.25rem;
+            font-weight: 900;
+        }
+
+        .som-learning-total span {
+            font-size: .8rem;
+            color: #dce7ff;
+        }
+
+    .som-learning-track {
+        height: 12px;
+        border-radius: 20px;
+        background: #fff;
+        overflow: hidden;
+        box-shadow: inset 0 1px 3px #0b245a44;
+    }
+
+        .som-learning-track span {
+            display: block;
+            height: 100%;
+            border-radius: 20px;
+            background: #35c991;
+        }
+
+    .som-learning-footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 15px;
+        color: #e8efff;
+        font-size: .8rem;
+    }
+
+        .som-learning-footer i {
+            color: #f4c54b;
+            margin-left: 5px;
+        }
+
+    .som-subject-filter {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        overflow-x: auto;
+        padding: 2px 0 14px;
+        margin-bottom: 7px;
+        scrollbar-width: none;
+    }
+
+        .som-subject-filter::-webkit-scrollbar {
+            display: none;
+        }
+
+    .som-subject-chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        flex: 0 0 auto;
+        padding: 10px 15px;
+        border: 1px solid #edf0f5;
+        border-radius: 30px;
+        background: #fff;
+        color: #15396f;
+        font: inherit;
+        font-size: .86rem;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 3px 9px #17243b06;
+        transition: .18s;
+    }
+
+        .som-subject-chip i {
+            font-size: 17px;
+            color: var(--som-blue);
+        }
+
+        .som-subject-chip.active {
+            background: var(--som-blue);
+            border-color: var(--som-blue);
+            color: #fff;
+        }
+
+            .som-subject-chip.active i {
+                color: #fff;
+            }
+
+    .som-my-course-list {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+    }
+
+    .som-my-course-card {
+        position: relative;
+        background: #fff;
+        border: 1px solid #e9edf4;
+        border-radius: 23px;
+        box-shadow: 0 4px 13px #17243b0a;
+        overflow: hidden;
+        padding-left: 52px;
+    }
+
+    .som-course-details {
+        width: 100%;
+    }
+
+    .som-course-summary {
+        min-height: 142px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 15px 20px;
+        list-style: none;
+        cursor: pointer;
+    }
+
+        .som-course-summary::-webkit-details-marker {
+            display: none;
+        }
+
+    .som-course-art {
+        width: 115px;
+        height: 115px;
+        flex: 0 0 115px;
+        border-radius: 20px;
+        display: grid;
+        place-items: center;
+        font-size: 52px;
+    }
+
+        .som-course-art.math {
+            background: #e8eefb;
+            color: #2d75bd;
+        }
+
+        .som-course-art.physics {
+            background: #eee9fb;
+            color: #234c9a;
+        }
+
+        .som-course-art.chemistry {
+            background: #e2f6ef;
+            color: #269d79;
+        }
+
+        .som-course-art.biology {
+            background: #e4f4e9;
+            color: #438e62;
+        }
+
+        .som-course-art.arabic {
+            background: #fff4d9;
+            color: #b18a35;
+        }
+
+        .som-course-art.english {
+            background: #e5f1fc;
+            color: #3975b7;
+        }
+
+        .som-course-art.other {
+            background: #edf2ff;
+            color: var(--som-blue);
+        }
+
+    .som-course-info {
+        min-width: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+        .som-course-info > strong {
+            font-size: 1.18rem;
+            line-height: 1.45;
+            font-weight: 900;
+            color: #172b4d;
+        }
+
+        .som-course-info > small {
+            font-size: .9rem;
+            color: #45536a;
+        }
+
+            .som-course-info > small i {
+                color: var(--som-gold);
+                margin-left: 5px;
+            }
+
+    .som-course-lesson-count {
+        font-size: .86rem;
+        color: #253a5a;
+        font-weight: 700;
+    }
+
+    .som-course-play {
+        width: 78px;
+        height: 78px;
+        flex: 0 0 78px;
+        border: 4px solid #f1ca59;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--som-blue);
+        color: #fff;
+        font-size: 28px;
+        box-shadow: 0 3px 8px #123f9e25;
+    }
+
+        .som-course-play i {
+            margin-right: 4px;
+        }
+
+    .som-save-course {
+        position: absolute;
+        left: 12px;
+        top: 12px;
+        width: 33px;
+        height: 33px;
+        border: 0;
+        border-radius: 50%;
+        background: #f3f6fc;
+        color: #7a879a;
+        font-size: 15px;
+        cursor: pointer;
+        z-index: 2;
+    }
+
+        .som-save-course.saved {
+            background: #fff5d9;
+            color: #c18c13;
+        }
+
+    .som-course-expanded {
+        padding: 0 20px 17px;
+        background: #fbfcff;
+        border-top: 1px solid #edf0f5;
+    }
+
+    .som-expanded-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 13px 0;
+        color: #6b778b;
+        font-size: .78rem;
+    }
+
+        .som-expanded-meta i {
+            color: var(--som-gold);
+            margin-left: 5px;
+        }
+
+    .som-expanded-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 11px 0;
+        border-top: 1px solid #edf0f5;
+        font-size: .88rem;
+    }
+
+        .som-expanded-heading strong {
+            font-weight: 900;
+            color: var(--som-blue);
+        }
+
+            .som-expanded-heading strong i {
+                margin-left: 6px;
+            }
+
+        .som-expanded-heading span {
+            color: var(--som-muted);
+            font-size: .76rem;
+        }
+
+    .som-expanded-videos {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .som-expanded-video {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        background: #fff;
+        border: 1px solid #e9edf4;
+        border-radius: 13px;
+    }
+
+    .som-expanded-video-icon {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border-radius: 11px;
+        background: #edf2ff;
+        color: var(--som-blue);
+    }
+
+    .som-expanded-video-name {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+        .som-expanded-video-name strong {
+            font-size: .84rem;
+            font-weight: 900;
+        }
+
+        .som-expanded-video-name small {
+            font-size: .72rem;
+            color: var(--som-muted);
+        }
+
+    .som-preview-btn, .som-watch-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 12px;
+        border: 0;
+        border-radius: 10px;
+        font: inherit;
+        font-size: .76rem;
+        font-weight: 900;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .som-preview-btn {
+        background: #edf2ff;
+        color: var(--som-blue);
+    }
+
+    .som-watch-btn {
+        background: var(--som-blue);
+        color: #fff;
+    }
+
+        .som-watch-btn:hover {
+            background: #0d327f;
+            color: #fff;
+        }
+
+    .som-expanded-footer {
+        display: flex;
+        justify-content: flex-start;
+        margin-top: 12px;
+    }
+
+    .som-course-details-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--som-blue);
+        font-size: .8rem;
+        font-weight: 900;
+        text-decoration: none;
+    }
+
+    .som-no-videos {
+        padding: 16px;
+        text-align: center;
+        color: var(--som-muted);
+        font-size: .85rem;
+    }
+
+    .som-filter-empty, .som-empty-courses {
+        padding: 35px 18px;
+        text-align: center;
+        background: #fff;
+        border: 1px solid var(--som-line);
+        border-radius: 20px;
+        color: var(--som-muted);
+    }
+
+        .som-filter-empty i {
+            display: block;
+            font-size: 28px;
+            color: var(--som-gold);
+            margin-bottom: 10px;
+        }
+
+        .som-filter-empty strong, .som-filter-empty span {
+            display: block;
+        }
+
+        .som-filter-empty strong {
+            color: var(--som-ink);
+            margin-bottom: 5px;
+        }
+
+        .som-empty-courses > span {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 13px;
+            display: grid;
+            place-items: center;
+            border-radius: 20px;
+            background: #edf2ff;
+            color: var(--som-blue);
+            font-size: 28px;
+        }
+
+        .som-empty-courses h3 {
+            font-weight: 900;
+            font-size: 1.1rem;
+        }
+
+        .som-empty-courses p {
+            color: var(--som-muted);
+            font-size: .87rem;
+        }
+
+        .som-empty-courses a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            padding: 11px 17px;
+            border-radius: 12px;
+            background: var(--som-blue);
+            color: #fff;
+            text-decoration: none;
+            font-weight: 800;
+        }
+
+    .som-video-modal .modal-content {
+        border: 0;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .som-video-modal .modal-header {
+        background: var(--som-blue);
+        color: #fff;
+        border: 0;
+        padding: 16px 20px;
+    }
+
+    .som-video-modal .modal-title {
+        font-size: 1rem;
+        font-weight: 900;
+    }
+
+    .som-video-unavailable {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #101827;
+        color: #fff;
+    }
+
+        .som-video-unavailable i {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+    .som-modal-description {
+        padding: 16px 20px;
+    }
+
+        .som-modal-description p {
+            color: var(--som-muted);
+            margin-bottom: 13px;
+        }
+
+    @@media(max-width:700px) {
+        .som-my-courses {
+            padding: 0 2px 28px;
+        }
+
+        .som-study-header {
+            grid-template-columns: 42px 1fr auto;
+            min-height: 77px;
+            gap: 7px;
+            padding: 4px 1px 10px;
+        }
+
+        .som-study-title {
+            font-size: 1.65rem;
+        }
+
+        .som-study-brand {
+            gap: 5px;
+        }
+
+        .som-study-brand-icon {
+            width: 35px;
+            height: 40px;
+            font-size: 30px;
+        }
+
+        .som-study-brand-text strong {
+            font-size: .68rem;
+        }
+
+        .som-study-brand-text small {
+            font-size: .62rem;
+        }
+
+        .som-study-notifications {
+            width: 38px;
+            height: 38px;
+            font-size: 22px;
+        }
+
+        .som-course-tabs {
+            margin-bottom: 14px;
+        }
+
+        .som-course-tab {
+            min-height: 52px;
+            font-size: .9rem;
+        }
+
+        .som-learning-banner {
+            min-height: 190px;
+            padding: 17px 15px;
+            gap: 8px;
+            border-radius: 21px;
+            margin-bottom: 18px;
+        }
+
+        .som-learning-emblem {
+            min-width: 65px;
+            width: 22%;
+            font-size: 49px;
+        }
+
+        .som-learning-highlight h1 {
+            font-size: 1.35rem;
+        }
+
+        .som-flame {
+            font-size: 24px;
+        }
+
+        .som-learning-content > p {
+            font-size: .83rem;
+            margin: 8px 0 13px;
+        }
+
+        .som-learning-total strong {
+            font-size: 1.05rem;
+        }
+
+        .som-learning-footer {
+            font-size: .68rem;
+            flex-wrap: wrap;
+            margin-top: 11px;
+        }
+
+        .som-subject-filter {
+            gap: 7px;
+            padding-bottom: 11px;
+        }
+
+        .som-subject-chip {
+            padding: 9px 12px;
+            font-size: .78rem;
+        }
+
+        .som-course-summary {
+            min-height: 116px;
+            padding: 12px;
+            gap: 11px;
+        }
+
+        .som-my-course-card {
+            padding-left: 37px;
+            border-radius: 19px;
+        }
+
+        .som-course-art {
+            width: 82px;
+            height: 82px;
+            flex-basis: 82px;
+            border-radius: 16px;
+            font-size: 38px;
+        }
+
+        .som-course-info > strong {
+            font-size: .91rem;
+        }
+
+        .som-course-info > small {
+            font-size: .75rem;
+        }
+
+        .som-course-lesson-count {
+            font-size: .75rem;
+        }
+
+        .som-course-play {
+            width: 57px;
+            height: 57px;
+            flex-basis: 57px;
+            border-width: 3px;
+            font-size: 21px;
+        }
+
+        .som-save-course {
+            left: 6px;
+            top: 7px;
+            width: 27px;
+            height: 27px;
+            font-size: 12px;
+        }
+
+        .som-course-expanded {
+            padding: 0 12px 13px;
+        }
+
+        .som-expanded-video {
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .som-expanded-video-name {
+            flex-basis: calc(100% - 50px);
+        }
+
+        .som-expanded-video .som-preview-btn {
+            margin-right: 45px;
+        }
+
+        .som-expanded-video .som-preview-btn, .som-expanded-video .som-watch-btn {
+            flex: 1;
+        }
+    }
+
+    @@media(max-width:390px) {
+        .som-learning-emblem {
+            display: none;
+        }
+
+        .som-learning-highlight h1 {
+            font-size: 1.25rem;
+        }
+
+        .som-course-art {
+            width: 68px;
+            height: 68px;
+            flex-basis: 68px;
+            font-size: 32px;
+        }
+
+        .som-course-play {
+            width: 49px;
+            height: 49px;
+            flex-basis: 49px;
+            font-size: 18px;
+        }
+
+        .som-course-info > strong {
+            font-size: .83rem;
+        }
+
+        .som-course-summary {
+            gap: 8px;
+        }
+    }
+</style>
+
+<script>
+    (function () {
+        const root = document.querySelector('.som-my-courses');
+        if (!root) return;
+
+        const cards = Array.from(root.querySelectorAll('.som-my-course-card'));
+        const tabs = Array.from(root.querySelectorAll('.som-course-tab'));
+        const chips = Array.from(root.querySelectorAll('.som-subject-chip'));
+        const empty = root.querySelector('#somFilterEmpty');
+        let activeView = 'active';
+        let activeSubject = 'all';
+        const storageKey = 'somer-saved-courses';
+
+        function getSaved() {
+            try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); }
+            catch { return []; }
+        }
+
+        function setSaved(ids) {
+            try { localStorage.setItem(storageKey, JSON.stringify(ids)); } catch { }
+        }
+
+        function syncSavedButtons() {
+            const saved = getSaved().map(String);
+            cards.forEach(card => {
+                const button = card.querySelector('.som-save-course');
+                const isSaved = saved.includes(String(card.dataset.courseId));
+                button.classList.toggle('saved', isSaved);
+                button.innerHTML = isSaved
+                    ? '<i class="fa-solid fa-bookmark"></i>'
+                    : '<i class="fa-regular fa-bookmark"></i>';
+                button.setAttribute('aria-label', isSaved ? 'إزالة من المحفوظة' : 'حفظ المادة');
+                card.dataset.saved = isSaved ? 'true' : 'false';
+            });
+        }
+
+        function applyFilters() {
+            let visible = 0;
+            cards.forEach(card => {
+                const matchesSubject = activeSubject === 'all' || card.dataset.subject === activeSubject;
+                const matchesView = activeView === 'active'
+                    || (activeView === 'saved' && card.dataset.saved === 'true');
+                const show = matchesSubject && matchesView;
+                card.hidden = !show;
+                if (show) visible++;
+            });
+            if (empty) {
+                empty.hidden = visible !== 0;
+                const message = empty.querySelector('#somFilterEmptyMessage');
+                const heading = empty.querySelector('strong');
+                if (activeView === 'completed') {
+                    if (heading) heading.textContent = 'لا تتوفر بيانات إكمال المواد بعد';
+                    if (message) message.textContent = 'حالة إكمال المحاضرات غير مسجلة حالياً في النظام.';
+                } else if (activeView === 'saved') {
+                    if (heading) heading.textContent = 'لم تحفظ أي مادة بعد';
+                    if (message) message.textContent = 'استخدم علامة الحفظ بجانب المادة لإضافتها إلى هذه القائمة.';
+                } else {
+                    if (heading) heading.textContent = 'لا توجد مواد ضمن هذا التصنيف';
+                    if (message) message.textContent = 'يمكنك اختيار تصنيف آخر لعرض موادك.';
+                }
+            }
+        }
+
+        tabs.forEach(tab => tab.addEventListener('click', () => {
+            tabs.forEach(item => item.classList.toggle('active', item === tab));
+            activeView = tab.dataset.view;
+            applyFilters();
+        }));
+
+        chips.forEach(chip => chip.addEventListener('click', () => {
+            chips.forEach(item => item.classList.toggle('active', item === chip));
+            activeSubject = chip.dataset.subject;
+            applyFilters();
+        }));
+
+        cards.forEach(card => {
+            card.querySelector('.som-save-course')?.addEventListener('click', event => {
+                event.stopPropagation();
+                const id = String(card.dataset.courseId);
+                const saved = getSaved().map(String);
+                const next = saved.includes(id) ? saved.filter(item => item !== id) : [...saved, id];
+                setSaved(next);
+                syncSavedButtons();
+                applyFilters();
+            });
+        });
+
+        const notifyButton = root.querySelector('#myCoursesNotification');
+        notifyButton?.addEventListener('click', () => {
+            const globalButton = document.getElementById('somerNotificationBtn');
+            if (globalButton) globalButton.click();
+            else alert('لا توجد إشعارات جديدة حالياً');
+        });
+
+        syncSavedButtons();
+        applyFilters();
+    })();
+</script>

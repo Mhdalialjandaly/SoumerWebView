@@ -1,187 +1,184 @@
 ﻿@model BalanceViewModel
 @{
-    ViewData["Title"] = "جميع المعاملات";
+    ViewData["Title"] = "سجل المعاملات";
 }
 
-<div class="container-fluid mt-4" dir="rtl">
-    <!-- Header with Balance Summary -->
-    <div class="transactions-header">
-        <div class="header-left">
-            <h1 class="transactions-title">📊 سجل المعاملات</h1>
-            <p class="transactions-subtitle">تتبع جميع عمليات النقاط الخاصة بك</p>
-        </div>
-        <div class="header-right">
-            <div class="current-balance-card">
-                <div class="balance-label">الرصيد الحالي</div>
-                <div class="balance-amount-large-v2">@Model.CurrentBalance.ToString("N0") <span>نقطة</span></div>
-            </div>
-        </div>
-    </div>
+<div class="points-history-page" dir="rtl">
+    <header class="history-header">
+        <a href="@Url.Action("Index", "Balance")" class="history-back"><i class="fa-solid fa-arrow-right"></i></a>
+        <div><span>محفظتك التعليمية</span><h1>سجل المعاملات</h1><p>تتبع جميع عمليات النقاط الخاصة بك</p></div>
+        <div class="history-header-icon"><i class="fa-solid fa-receipt"></i></div>
+    </header>
 
-    <!-- Stats Summary -->
-    <div class="transactions-stats">
-        <div class="stat-item">
-            <div class="stat-icon">📈</div>
-            <div class="stat-info">
-                <div class="stat-value">@Model.RecentTransactions?.Count(t => t.TransactionType == TransactionType.Credit) ?? 0</div>
-                <div class="stat-label">عمليات إيداع</div>
-            </div>
-        </div>
-        <div class="stat-item">
-            <div class="stat-icon">📉</div>
-            <div class="stat-info">
-                <div class="stat-value">@Model.RecentTransactions?.Count(t => t.TransactionType == TransactionType.Debit) ?? 0</div>
-                <div class="stat-label">عمليات خصم</div>
-            </div>
-        </div>
-        <div class="stat-item">
-            <div class="stat-icon">💰</div>
-            <div class="stat-info">
-                <div class="stat-value">@(Model.RecentTransactions?.Sum(t => t.TransactionType == TransactionType.Credit ? t.Amount : -t.Amount) ?? 0)</div>
-                <div class="stat-label">صافي الحركة</div>
-            </div>
-        </div>
-    </div>
+    <section class="history-balance-card">
+        <span><i class="fa-solid fa-wallet"></i> الرصيد الحالي</span>
+        <strong>@Model.CurrentBalance.ToString("N0") <small>نقطة</small></strong>
+    </section>
 
-    <!-- Transactions Table -->
-    <div class="transactions-table-wrapper">
-        <div class="table-header">
-            <div class="table-title">
-                <span class="title-icon">📋</span>
-                <span>قائمة المعاملات</span>
-            </div>
-            <div class="table-info">
-                إجمالي @(Model.RecentTransactions?.Count() ?? 0) معاملة
-            </div>
+    @{
+        var creditCount = Model.RecentTransactions?.Count(t => t.TransactionType == TransactionType.Credit) ?? 0;
+        var debitCount = Model.RecentTransactions?.Count(t => t.TransactionType == TransactionType.Debit) ?? 0;
+        var netMovement = Model.RecentTransactions?.Sum(t => t.TransactionType == TransactionType.Credit ? t.Amount : -t.Amount) ?? 0;
+    }
+    <section class="history-stats">
+        <div class="history-stat">
+            <span class="history-stat-icon credit-stat"><i class="fa-solid fa-arrow-down"></i></span>
+            <strong>@creditCount</strong><small>عمليات إضافة</small>
+        </div>
+        <div class="history-stat">
+            <span class="history-stat-icon debit-stat"><i class="fa-solid fa-arrow-up"></i></span>
+            <strong>@debitCount</strong><small>عمليات خصم</small>
+        </div>
+        <div class="history-stat">
+            <span class="history-stat-icon net-stat"><i class="fa-solid fa-scale-balanced"></i></span>
+            <strong class="@(netMovement >= 0 ? "net-positive" : "net-negative")">@netMovement.ToString("N0")</strong><small>صافي الحركة</small>
+        </div>
+    </section>
+
+    <section class="history-list-card">
+        <div class="history-list-heading">
+            <div><h2>قائمة المعاملات</h2><p>الصفحة @Model.CurrentPage من @Math.Max(Model.TotalPages, 1)</p></div>
+            <span class="history-count">@((Model.RecentTransactions?.Count() ?? 0)) عملية</span>
         </div>
 
-        <div class="transactions-table-responsive">
-            <table class="transactions-table">
-                <thead>
-                    <tr>
-                        <th>التاريخ</th>
-                        <th>النوع</th>
-                        <th>المبلغ</th>
-                        <th>الوصف</th>
-                    </tr>
-                </thead>
+        <div class="history-table-wrap">
+            <table class="history-table">
+                <thead><tr><th>التاريخ</th><th>النوع</th><th>المبلغ</th><th>الوصف</th></tr></thead>
                 <tbody>
-                    @if (Model.RecentTransactions != null && Model.RecentTransactions.Any())
+                @if (Model.RecentTransactions != null && Model.RecentTransactions.Any())
+                {
+                    foreach (var transaction in Model.RecentTransactions)
                     {
-                        foreach (var transaction in Model.RecentTransactions)
-                        {
-                            <tr class="transaction-row">
-                                <td class="transaction-date">
-                                    <div class="date-day">@transaction.CreatedAt.ToString("dd/MM/yyyy")</div>
-                                    <div class="date-time">@transaction.CreatedAt.ToString("HH:mm")</div>
-                                </td>
-                                <td>
-                                    @if (transaction.TransactionType == TransactionType.Credit)
-                                    {
-                                        <span class="badge-credit">
-                                            <span class="badge-icon">➕</span>
-                                            إضافة
-                                        </span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge-debit">
-                                            <span class="badge-icon">➖</span>
-                                            خصم
-                                        </span>
-                                    }
-                                </td>
-                                <td class="transaction-amount @(transaction.TransactionType == TransactionType.Credit ? "amount-positive" : "amount-negative")">
-                                    @(transaction.TransactionType == TransactionType.Credit ? "+" : "-") @transaction.Amount.ToString("N0")
-                                </td>
-                                <td class="transaction-description">
-                                    @if (!string.IsNullOrEmpty(transaction.Description))
-                                    {
-                                        <div class="desc-text">@transaction.Description</div>
-                                    }
-                                    else
-                                    {
-                                        <span class="desc-empty">-</span>
-                                    }
-                                </td>
-                            </tr>
-                        }
-                    }
-                    else
-                    {
+                        var isCredit = transaction.TransactionType == TransactionType.Credit;
                         <tr>
-                            <td colspan="4" class="empty-table">
-                                <div class="empty-transactions-state">
-                                    <div class="empty-icon">📭</div>
-                                    <p>لا توجد معاملات حتى الآن</p>
-                                    <small>قم بالتسجيل في مواد أو قم بشراء نقاط لتبدأ</small>
-                                </div>
-                            </td>
+                            <td><strong>@transaction.CreatedAt.ToString("dd/MM/yyyy")</strong><small>@transaction.CreatedAt.ToString("HH:mm")</small></td>
+                            <td><span class="history-type @(isCredit ? "type-credit" : "type-debit")"><i class="fa-solid @(isCredit ? "fa-plus" : "fa-minus")"></i>@(isCredit ? "إضافة" : "خصم")</span></td>
+                            <td><strong class="history-amount @(isCredit ? "net-positive" : "net-negative")">@(isCredit ? "+" : "−")@transaction.Amount.ToString("N0")</strong></td>
+                            <td class="history-description">@(string.IsNullOrWhiteSpace(transaction.Description) ? "—" : transaction.Description)</td>
                         </tr>
                     }
+                }
+                else
+                {
+                    <tr><td colspan="4">
+                        <div class="history-empty"><i class="fa-regular fa-folder-open"></i><strong>لا توجد معاملات حتى الآن</strong><span>ستظهر هنا كل عمليات إضافة وخصم النقاط</span></div>
+                    </td></tr>
+                }
                 </tbody>
             </table>
         </div>
 
         @if (Model.TotalPages > 1)
         {
-            <div class="pagination-wrapper">
-                <div class="pagination-info">
-                    عرض صفحة @Model.CurrentPage من @Model.TotalPages
-                </div>
-                <div class="pagination-controls">
-                    @if (Model.CurrentPage > 1)
+            <nav class="history-pagination" aria-label="التنقل بين الصفحات">
+                @if (Model.CurrentPage > 1)
+                {
+                    <a href="@Url.Action("Transactions", new { page = Model.CurrentPage - 1 })"><i class="fa-solid fa-chevron-right"></i> السابقة</a>
+                }
+                <div class="history-page-numbers">
+                    @for (int i = 1; i <= Model.TotalPages; i++)
                     {
-                        <a href="/Balance/Transactions?page=@(Model.CurrentPage - 1)" class="page-btn prev">
-                            <span>→</span> السابقة
-                        </a>
-                    }
-
-                    <div class="page-numbers">
-                        @for (int i = 1; i <= Model.TotalPages; i++)
+                        if (i == Model.CurrentPage)
                         {
-                            if (i == Model.CurrentPage)
-                            {
-                                <span class="page-number active">@i</span>
-                            }
-                            else if (Math.Abs(i - Model.CurrentPage) <= 2 || i == 1 || i == Model.TotalPages)
-                            {
-                                <a href="/Balance/Transactions?page=@i" class="page-number">@i</a>
-                            }
-                            else if (Math.Abs(i - Model.CurrentPage) == 3)
-                            {
-                                <span class="page-dots">...</span>
-                            }
+                            <span class="active">@i</span>
                         }
-                    </div>
-
-                    @if (Model.CurrentPage < Model.TotalPages)
-                    {
-                        <a href="/Balance/Transactions?page=@(Model.CurrentPage + 1)" class="page-btn next">
-                            التالية <span>←</span>
-                        </a>
+                        else if (Math.Abs(i - Model.CurrentPage) <= 2 || i == 1 || i == Model.TotalPages)
+                        {
+                            <a href="@Url.Action("Transactions", new { page = i })">@i</a>
+                        }
+                        else if (Math.Abs(i - Model.CurrentPage) == 3)
+                        {
+                            <span class="history-dots">…</span>
+                        }
                     }
                 </div>
-            </div>
+                @if (Model.CurrentPage < Model.TotalPages)
+                {
+                    <a href="@Url.Action("Transactions", new { page = Model.CurrentPage + 1 })">التالية <i class="fa-solid fa-chevron-left"></i></a>
+                }
+            </nav>
         }
-    </div>
+    </section>
 
-    <div class="back-action">
-        <a href="/Balance/Index" class="back-link">
-            <span>←</span> العودة لصفحة الرصيد
-        </a>
+    <div class="history-bottom-action">
+        <a href="@Url.Action("Index", "Balance")"><i class="fa-solid fa-arrow-right"></i> العودة إلى نقاطي</a>
     </div>
 </div>
 
+<style>
+    .points-history-page {
+        --h-blue:#123f9e;--h-ink:#111b43;--h-muted:#7b8798;--h-border:#e8edf4;
+        max-width:1050px;margin:0 auto;padding:18px 14px 40px;color:var(--h-ink);
+        font-family:'Tajawal','Cairo',sans-serif;
+    }
+    .history-header {display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+    .history-back {width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--h-border);border-radius:13px;color:var(--h-blue);text-decoration:none;background:#fff;}
+    .history-header>div:nth-child(2) {flex:1;}
+    .history-header>div:nth-child(2)>span {color:var(--h-blue);font-size:.73rem;font-weight:900;}
+    .history-header h1 {margin:3px 0;font-size:1.65rem;font-weight:900;}
+    .history-header p {margin:0;color:var(--h-muted);font-size:.8rem;}
+    .history-header-icon {width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#edf3ff;color:var(--h-blue);font-size:21px;}
+    .history-balance-card {display:flex;flex-direction:column;gap:8px;padding:20px 23px;border-radius:20px;background:linear-gradient(115deg,#0d327f,#2863c0);color:#fff;box-shadow:0 10px 24px #123f9e20;}
+    .history-balance-card>span {font-size:.83rem;color:#dce7ff;}
+    .history-balance-card>span i {margin-left:7px;color:#f1ce70;}
+    .history-balance-card>strong {font-size:2rem;font-weight:900;}
+    .history-balance-card small {font-size:.85rem;}
+    .history-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0;}
+    .history-stat {display:grid;grid-template-columns:43px 1fr;grid-template-rows:auto auto;column-gap:11px;align-items:center;padding:14px;border:1px solid var(--h-border);border-radius:17px;background:#fff;}
+    .history-stat-icon {grid-row:1/3;width:42px;height:42px;display:grid;place-items:center;border-radius:13px;}
+    .credit-stat {background:#e8f8f1;color:#15966c;}.debit-stat {background:#fff0ee;color:#dc6259;}.net-stat {background:#edf3ff;color:var(--h-blue);}
+    .history-stat strong {font-size:1.05rem;font-weight:900;}
+    .history-stat small {color:var(--h-muted);font-size:.7rem;}
+    .net-positive {color:#15966c!important;}.net-negative {color:#dc6259!important;}
+    .history-list-card {overflow:hidden;border:1px solid var(--h-border);border-radius:20px;background:#fff;box-shadow:0 4px 16px #17243b08;}
+    .history-list-heading {display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid #eff2f6;}
+    .history-list-heading h2 {margin:0 0 4px;font-size:1rem;font-weight:900;}
+    .history-list-heading p {margin:0;color:var(--h-muted);font-size:.72rem;}
+    .history-count {padding:7px 11px;border-radius:20px;background:#f1f5fb;color:var(--h-blue);font-size:.72rem;font-weight:900;}
+    .history-table-wrap {overflow-x:auto;}
+    .history-table {width:100%;border-collapse:collapse;text-align:right;}
+    .history-table th {padding:13px 17px;background:#f8faff;color:#6d7a90;font-size:.75rem;font-weight:900;white-space:nowrap;}
+    .history-table td {padding:14px 17px;border-top:1px solid #eff2f6;font-size:.8rem;vertical-align:middle;}
+    .history-table td:first-child strong,.history-table td:first-child small {display:block;}
+    .history-table td:first-child strong {font-size:.78rem;}
+    .history-table td:first-child small {margin-top:4px;color:var(--h-muted);font-size:.7rem;}
+    .history-type {display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:20px;font-size:.72rem;font-weight:900;white-space:nowrap;}
+    .type-credit {background:#e8f8f1;color:#15966c;}.type-debit {background:#fff0ee;color:#dc6259;}
+    .history-amount {font-size:.85rem;font-weight:900;white-space:nowrap;}
+    .history-description {max-width:330px;color:#5d687b;line-height:1.6;}
+    .history-empty {display:flex;flex-direction:column;align-items:center;gap:8px;padding:35px 12px;text-align:center;}
+    .history-empty i {font-size:32px;color:#93a0b2;}
+    .history-empty strong {font-size:.9rem;}
+    .history-empty span {font-size:.75rem;color:var(--h-muted);}
+    .history-pagination {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-top:1px solid #eff2f6;}
+    .history-pagination>a {display:inline-flex;align-items:center;gap:7px;color:var(--h-blue);font-size:.75rem;font-weight:900;text-decoration:none;white-space:nowrap;}
+    .history-page-numbers {display:flex;align-items:center;gap:5px;}
+    .history-page-numbers a,.history-page-numbers span:not(.history-dots) {width:31px;height:31px;display:grid;place-items:center;border:1px solid var(--h-border);border-radius:9px;color:#56647b;font-size:.75rem;text-decoration:none;}
+    .history-page-numbers .active {border-color:var(--h-blue)!important;background:var(--h-blue);color:#fff!important;}
+    .history-dots {padding:0 3px;color:var(--h-muted);}
+    .history-bottom-action {display:flex;justify-content:center;margin-top:17px;}
+    .history-bottom-action a {display:inline-flex;align-items:center;gap:8px;padding:11px 17px;border:1px solid #dce5f4;border-radius:13px;color:var(--h-blue);font-size:.8rem;font-weight:900;text-decoration:none;background:#fff;}
+    @@media(max-width:650px) {
+        .points-history-page {padding:10px 10px 30px;}
+        .history-header h1 {font-size:1.4rem;}
+        .history-stats {gap:7px;}
+        .history-stat {grid-template-columns:34px 1fr;column-gap:7px;padding:10px 8px;}
+        .history-stat-icon {width:33px;height:33px;border-radius:10px;font-size:.8rem;}
+        .history-stat strong {font-size:.9rem;}
+        .history-stat small {font-size:.62rem;}
+        .history-table {min-width:640px;}
+        .history-list-heading {padding:15px;}
+        .history-pagination {flex-wrap:wrap;justify-content:center;}
+        .history-pagination>a {margin:0 5px;}
+    }
+</style>
+
 @section Scripts {
-    <script>
-        // Add animation to transaction rows on load
-        document.addEventListener('DOMContentLoaded', function() {
-            const rows = document.querySelectorAll('.transaction-row');
-            rows.forEach((row, index) => {
-                row.style.animationDelay = `${index * 0.05}s`;
-                row.classList.add('animate-in');
-            });
-        });
-    </script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.history-table tbody tr').forEach((row, index) => {
+        row.style.animationDelay = `${index * 45}ms`;
+    });
+});
+</script>
 }

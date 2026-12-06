@@ -40,7 +40,7 @@ namespace SoumerMVCView.Controllers.CoursesManagment
             _coursePdfRepository = coursePdfRepository;
             _webHostEnvironment = webHostEnvironment;
         }
-     
+
 
         // عرض جميع المواد
         public async Task<IActionResult> Index()
@@ -77,7 +77,7 @@ namespace SoumerMVCView.Controllers.CoursesManagment
 
             // جلب الأساتذة المرتبطين بالمادة
             var teacherCourses = await _teacherCourseRepository
-                .GetByKey(tc => tc.CourseId == id,"Teacher","Courses");
+                .GetByKey(tc => tc.CourseId == id, "Teacher", "Courses");
 
             var teachers = teacherCourses?
                 .Where(tc => tc.Teacher != null)
@@ -645,6 +645,95 @@ namespace SoumerMVCView.Controllers.CoursesManagment
         }
 
         // ==========================================
+        // GET: /Course/MyPdfs
+        // جميع ملفات PDF المنشورة للمواد المسجل بها الطالب
+        // ==========================================
+        [HttpGet]
+        public async Task<IActionResult> MyPdfs()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                return RedirectToAction("Login", "Account", new
+                {
+                    returnUrl = Url.Action(nameof(MyPdfs), "Course")
+                });
+
+            var enrollments = await _courseService.GetUserEnrolledCourses(userId);
+            var model = new StudentPdfsViewModel();
+
+            foreach (var enrollment in enrollments)
+            {
+                if (enrollment.Course == null)
+                    continue;
+
+                var pdfs = (await _coursePdfRepository.GetByKey(p =>
+                        p.CourseId == enrollment.CourseId &&
+                        p.DeletedAt == null &&
+                        p.IsPublished))
+                    .OrderBy(p => p.Order)
+                    .ToList();
+
+                if (!pdfs.Any())
+                    continue;
+
+                model.Courses.Add(new StudentCoursePdfsViewModel
+                {
+                    CourseId = enrollment.CourseId,
+                    CourseName = enrollment.Course.Name ?? "مادة تعليمية",
+                    Pdfs = pdfs
+                });
+
+                model.TotalFiles += pdfs.Count;
+            }
+
+            model.TotalCourses = model.Courses.Count;
+            return View("MyPdfs", model);
+        }
+
+        // ==========================================
+        // GET: /Course/DownloadMyPdf/{id}
+        // تحميل ملف من مكتبة ملازمي: يتطلب اشتراكاً بالمادة
+        // ==========================================
+        [HttpGet]
+        public async Task<IActionResult> DownloadMyPdf(int id)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                return RedirectToAction("Login", "Account", new
+                {
+                    returnUrl = Url.Action(nameof(MyPdfs), "Course")
+                });
+
+            var pdf = await _coursePdfRepository.GetById(id);
+            if (pdf == null || pdf.DeletedAt != null || !pdf.IsPublished)
+                return NotFound();
+
+            var isEnrolled = await _courseService.IsUserEnrolled(pdf.CourseId, userId);
+            if (!isEnrolled)
+                return Forbid();
+
+            if (string.IsNullOrWhiteSpace(pdf.FilePath))
+                return NotFound("مسار الملف غير متوفر");
+
+            var webRoot = _webHostEnvironment.WebRootPath;
+            var fullPath = Path.GetFullPath(Path.Combine(webRoot, pdf.FilePath.TrimStart('/', '\\')));
+            var rootPath = Path.GetFullPath(webRoot) + Path.DirectorySeparatorChar;
+
+            // منع أي مسار ملف يخرج عن مجلد wwwroot.
+            if (!fullPath.StartsWith(rootPath, StringComparison.OrdinalIgnoreCase))
+                return Forbid();
+
+            if (!System.IO.File.Exists(fullPath))
+                return NotFound("الملف غير موجود على الخادم");
+
+            var downloadName = string.IsNullOrWhiteSpace(pdf.OriginalFileName)
+                ? Path.GetFileName(fullPath)
+                : pdf.OriginalFileName;
+
+            return PhysicalFile(fullPath, "application/pdf", downloadName);
+        }
+
+        // ==========================================
         // GET: /Course/DownloadPdf/{id}
         // تحميل ملف PDF
         // ==========================================
@@ -678,5 +767,19 @@ namespace SoumerMVCView.Controllers.CoursesManagment
 
             return PhysicalFile(fullPath, contentType, downloadName);
         }
+    }
+
+    public class StudentPdfsViewModel
+    {
+        public List<StudentCoursePdfsViewModel> Courses { get; set; } = new();
+        public int TotalCourses { get; set; }
+        public int TotalFiles { get; set; }
+    }
+
+    public class StudentCoursePdfsViewModel
+    {
+        public int CourseId { get; set; }
+        public string CourseName { get; set; } = string.Empty;
+        public List<CoursePdfDto> Pdfs { get; set; } = new();
     }
 }

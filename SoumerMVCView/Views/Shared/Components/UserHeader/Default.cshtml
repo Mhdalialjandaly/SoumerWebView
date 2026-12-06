@@ -2,114 +2,140 @@
 
 @if (!string.IsNullOrEmpty(Model.UserId))
 {
-    <div class="user-info">
-        <button class="icon-btn" id="userMenuBtn" aria-label="قائمة المستخدم" type="button">
-            <span class="user-avatar">
+    <div class="somer-user-header">
+        <div class="somer-user-menu-wrap">
+            <button class="somer-user-avatar-button" id="userMenuBtn" type="button"
+                    aria-label="فتح قائمة المستخدم" aria-expanded="false">
                 @if (!string.IsNullOrEmpty(Model.AvatarUrl))
                 {
                     <img src="@Model.AvatarUrl" alt="@Model.DisplayName"
-                         onerror="this.onerror=null; this.parentElement.innerHTML='<span class=&quot;avatar-initial&quot;>@Model.Initial</span>';" />
+                         onerror="this.onerror=null;this.parentElement.innerHTML='<span class=&quot;avatar-initial&quot;>@Model.Initial</span>';" />
                 }
                 else
                 {
                     <span class="avatar-initial">@Model.Initial</span>
                 }
-            </span>
-            <span class="user-name">@Model.DisplayName</span>
-            <span class="dropdown-arrow" id="dropdownArrow">
-                <i class="fa-solid fa-chevron-down"></i>
-            </span>
-        </button>
-        <div id="userDropdown" class="dropdown-menu">
-            <!-- معلومات المستخدم -->
-            <div class="dropdown-user-info">
-                <div class="dropdown-user-avatar">
-                    @if (!string.IsNullOrEmpty(Model.AvatarUrl))
-                    {
-                        <img src="@Model.AvatarUrl" alt="@Model.DisplayName"
-                             onerror="this.onerror=null; this.parentElement.innerHTML='<span class=&quot;avatar-initial&quot;>@Model.Initial</span>';" />
-                    }
-                    else
-                    {
-                        <span class="avatar-initial">@Model.Initial</span>
-                    }
+            </button>
+
+            <div id="userDropdown" class="somer-user-dropdown">
+                <div class="dropdown-user-info">
+                    <div class="dropdown-user-avatar">
+                        @if (!string.IsNullOrEmpty(Model.AvatarUrl))
+                        {
+                            <img src="@Model.AvatarUrl" alt="@Model.DisplayName"
+                                 onerror="this.onerror=null;this.parentElement.innerHTML='<span class=&quot;avatar-initial&quot;>@Model.Initial</span>';" />
+                        }
+                        else
+                        {
+                            <span class="avatar-initial">@Model.Initial</span>
+                        }
+                    </div>
+                    <div class="dropdown-user-details">
+                        <strong>@Model.DisplayName</strong>
+                        @if (!string.IsNullOrEmpty(Model.Email))
+                        {
+                            <small>@Model.Email</small>
+                        }
+                    </div>
                 </div>
-                <div class="dropdown-user-details">
-                    <strong>@Model.DisplayName</strong>
-                    @if (!string.IsNullOrEmpty(Model.Email))
-                    {
-                        <small>@Model.Email</small>
-                    }
+                <div class="dropdown-divider"></div>
+                <a asp-controller="Account" asp-action="Profile" class="dropdown-item">
+                    <i class="fa-regular fa-id-card"></i><span>ملفي الشخصي</span>
+                </a>
+                <a asp-controller="Account" asp-action="Settings" class="dropdown-item">
+                    <i class="fa-solid fa-gear"></i><span>الإعدادات</span>
+                </a>
+                <div class="dropdown-divider"></div>
+                <form asp-controller="Account" asp-action="Logout" method="post" id="logoutForm">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="dropdown-item logout-item">
+                        <i class="fa-solid fa-right-from-bracket"></i><span>تسجيل خروج</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="somer-greeting-block">
+            <h1 class="somer-greeting-title">صباح الخير، <span class="greeting-name">@Model.DisplayName</span> 👋</h1>
+            <span class="somer-greeting-subtitle">نتمنى لك يوماً مليئاً بالإنجاز والتعلّم</span>
+        </div>
+
+        <div class="somer-header-actions">
+            <div class="somer-notification-wrap">
+                <button class="somer-header-action" id="somerNotificationBtn" type="button"
+                        aria-label="الإشعارات" aria-expanded="false">
+                    <i class="fa-regular fa-bell"></i>
+                </button>
+                <div class="somer-notification-panel" id="somerNotificationPanel">
+                    <i class="fa-regular fa-bell"></i>
+                    <strong>الإشعارات</strong>
+                    <div>لا توجد إشعارات معروضة حالياً</div>
                 </div>
             </div>
-            <div class="dropdown-divider"></div>
-            <a asp-controller="Account" asp-action="Profile" class="dropdown-item">
-                <i class="fa-regular fa-id-card"></i>
-                <span>ملفي الشخصي</span>
+            <a class="somer-header-action" asp-controller="Account" asp-action="Settings"
+               aria-label="الإعدادات" title="الإعدادات">
+                <i class="fa-solid fa-gear"></i>
             </a>
-            <a asp-controller="Account" asp-action="Settings" class="dropdown-item">
-                <i class="fa-regular fa-gear"></i>
-                <span>الإعدادات</span>
-            </a>
-            <div class="dropdown-divider"></div>
-            <form asp-controller="Account" asp-action="Logout" method="post" id="logoutForm">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="dropdown-item logout-item">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>تسجيل خروج</span>
-                </button>
-            </form>
         </div>
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const userMenuBtn = document.getElementById('userMenuBtn');
+        function initializeSomerUserHeader() {
+            const menuButton = document.getElementById('userMenuBtn');
             const userDropdown = document.getElementById('userDropdown');
-            const dropdownArrow = document.getElementById('dropdownArrow');
-            let isDropdownOpen = false;
+            const notificationButton = document.getElementById('somerNotificationBtn');
+            const notificationPanel = document.getElementById('somerNotificationPanel');
 
-            // فتح/إغلاق القائمة المنسدلة
-            userMenuBtn.addEventListener('click', function(e) {
-                e.stopPropagation();
-                isDropdownOpen = !isDropdownOpen;
-                userDropdown.classList.toggle('show', isDropdownOpen);
-                dropdownArrow.classList.toggle('rotate', isDropdownOpen);
+            function closeMenus() {
+                userDropdown?.classList.remove('show');
+                notificationPanel?.classList.remove('show');
+                menuButton?.setAttribute('aria-expanded', 'false');
+                notificationButton?.setAttribute('aria-expanded', 'false');
+            }
+
+            menuButton?.addEventListener('click', function (event) {
+                event.stopPropagation();
+                const shouldOpen = !userDropdown.classList.contains('show');
+                closeMenus();
+                userDropdown.classList.toggle('show', shouldOpen);
+                menuButton.setAttribute('aria-expanded', String(shouldOpen));
             });
 
-            // إغلاق القائمة عند النقر خارجها
-            document.addEventListener('click', function(e) {
-                if (!userMenuBtn.contains(e.target) && !userDropdown.contains(e.target)) {
-                    isDropdownOpen = false;
-                    userDropdown.classList.remove('show');
-                    dropdownArrow.classList.remove('rotate');
+            notificationButton?.addEventListener('click', function (event) {
+                event.stopPropagation();
+                const shouldOpen = !notificationPanel.classList.contains('show');
+                closeMenus();
+                notificationPanel.classList.toggle('show', shouldOpen);
+                notificationButton.setAttribute('aria-expanded', String(shouldOpen));
+            });
+
+            document.addEventListener('click', function (event) {
+                if (!event.target.closest('.somer-user-menu-wrap') &&
+                    !event.target.closest('.somer-notification-wrap')) {
+                    closeMenus();
                 }
             });
 
-            // إغلاق القائمة عند الضغط على Escape
-            document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape' && isDropdownOpen) {
-                    isDropdownOpen = false;
-                    userDropdown.classList.remove('show');
-                    dropdownArrow.classList.remove('rotate');
-                }
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') closeMenus();
             });
-
-            // إغلاق القائمة عند تغيير حجم الشاشة
-            window.addEventListener('resize', function() {
-                if (window.innerWidth > 768 && isDropdownOpen) {
-                    isDropdownOpen = false;
-                    userDropdown.classList.remove('show');
-                    dropdownArrow.classList.remove('rotate');
-                }
-            });
-        });
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeSomerUserHeader, { once: true });
+        } else {
+            initializeSomerUserHeader();
+        }
     </script>
 }
 else
 {
-    <button class="icon-btn login-btn" id="loginBtn" type="button" onclick="window.location.href='/Account/Login'">
-        <i class="fa-solid fa-right-to-bracket"></i>
-        <span>دخول</span>
-    </button>
+    <div class="somer-user-header">
+        <div class="somer-greeting-block">
+            <h1 class="somer-greeting-title">أهلاً بك في سومر 👋</h1>
+            <span class="somer-greeting-subtitle">منصتك التعليمية في مكان واحد</span>
+        </div>
+        <a class="somer-header-action somer-login-header" href="/Account/Login" aria-label="تسجيل الدخول">
+            <i class="fa-solid fa-right-to-bracket"></i>
+        </a>
+    </div>
 }

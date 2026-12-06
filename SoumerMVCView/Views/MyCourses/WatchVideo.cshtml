@@ -5,99 +5,400 @@
 }
 
 
-<div class="video-watch-page">
-    <!-- رأس الصفحة -->
-    <div class="video-watch-header">
-        <a href="/MyCourses/Index" class="back-btn">
-            <i class="fa-solid fa-arrow-right"></i>
+<div class="som-watch-page" dir="rtl">
+    <div class="som-watch-heading">
+        <a href="@Url.Action("Index", "MyCourses")" class="som-back-link">
+            <i class="fa-solid fa-arrow-right"></i><span>العودة إلى موادي</span>
         </a>
-        <div class="video-watch-header-info">
-            <div class="video-watch-course-name">@Model.CourseName</div>
-            <h1 class="video-watch-title">@Model.Title</h1>
+        <div class="som-watch-heading-copy">
+            <span class="som-watch-course"><i class="fa-solid fa-book-open"></i> @Model.CourseName</span>
+            <h1>@Model.Title</h1>
         </div>
     </div>
 
-    <div class="video-watch-content">
-        <!-- المشغل والمعلومات -->
-        <div class="video-watch-main">
-            <!-- مشغل الفيديو -->
-            <div class="video-player-wrapper">
-                @if (!string.IsNullOrEmpty(Model.EmbedUrl))
-                {
-                    <iframe src="@Model.EmbedUrl"
-                            title="@Model.Title"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowfullscreen>
-                    </iframe>
-                }
-                else
-                {
-                    <div style="color: #fff; text-align: center; padding: 40px;">
-                        <i class="fa-solid fa-video-slash" style="font-size: 3rem; margin-bottom: 16px;"></i>
-                        <p>رابط الفيديو غير متوفر</p>
-                    </div>
-                }
-            </div>
+    <div class="som-watch-layout">
+        <main class="som-watch-main">
+            <section class="som-player-card">
+                <div class="som-player-frame">
+                    @if (!string.IsNullOrEmpty(Model.EmbedUrl))
+                    {
+                        <iframe src="@Model.EmbedUrl" title="@Model.Title" frameborder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen></iframe>
+                    }
+                    else
+                    {
+                        <div class="som-player-unavailable">
+                            <i class="fa-solid fa-video-slash"></i>
+                            <p>رابط الفيديو غير متوفر</p>
+                        </div>
+                    }
+                </div>
+            </section>
 
-            <!-- معلومات الفيديو -->
-            <div class="video-details-card">
-                <h2 class="video-details-title">@Model.Title</h2>
-                <div class="video-details-meta">
-                    <span class="video-meta-item">
-                        <i class="fa-regular fa-clock"></i>
-                        @(Model.Duration > 0 ? $"{Model.Duration} دقيقة" : "المدة غير محددة")
-                    </span>
-                    <span class="video-meta-item">
-                        <i class="fa-regular fa-calendar"></i>
-                        @Model.CreatedAt.ToString("yyyy/MM/dd")
-                    </span>
+            <section class="som-watch-details">
+                <h2>@Model.Title</h2>
+                <div class="som-watch-meta">
+                    <span><i class="fa-regular fa-clock"></i> @(Model.Duration > 0 ? $"{Model.Duration} دقيقة" : "المدة غير محددة")</span>
+                    <span><i class="fa-regular fa-calendar"></i> @Model.CreatedAt.ToString("yyyy/MM/dd")</span>
                     @if (Model.IsFree)
                     {
-                        <span class="video-meta-item" style="color: #10b981;">
-                            <i class="fa-solid fa-gift"></i>
-                            فيديو مجاني
-                        </span>
+                        <span class="som-free-label"><i class="fa-solid fa-gift"></i> فيديو مجاني</span>
                     }
                 </div>
                 @if (!string.IsNullOrEmpty(Model.Description))
                 {
-                    <p class="video-details-description">@Model.Description</p>
+                    <p class="som-watch-description">@Model.Description</p>
                 }
-            </div>
-        </div>
+            </section>
+        </main>
 
-        <!-- قائمة الفيديوهات -->
         @if (Model.RelatedVideos != null && Model.RelatedVideos.Any())
         {
-            <div class="video-playlist">
-                <div class="video-playlist-header">
-                    <i class="fa-solid fa-list"></i>
-                    فيديوهات المادة
+            <aside class="som-playlist">
+                <div class="som-playlist-heading">
+                    <span><i class="fa-solid fa-list-ul"></i> قائمة المحاضرات</span>
+                    <small>@Model.RelatedVideos.Count فيديو</small>
                 </div>
-                @foreach (var video in Model.RelatedVideos)
-                {
-                    <a href="@Url.Action("WatchVideo", "MyCourses", new { videoId = video.Id })"
-                       class="video-playlist-item @(video.Id == Model.Id ? "active" : "")"
-                       style="text-decoration: none; display: flex;">
-                        <div class="video-playlist-thumbnail">
-                            <i class="fa-solid fa-play"></i>
-                        </div>
-                        <div class="video-playlist-info">
-                            <div class="video-playlist-title">@video.Title</div>
-                            <div class="video-playlist-duration">
-                                @(video.Duration > 0 ? $"{video.Duration} دقيقة" : "")
-                            </div>
-                        </div>
-                        @if (video.Id == Model.Id)
-                        {
-                            <div class="video-playing-indicator">
-                                <i class="fa-solid fa-volume-high"></i>
-                            </div>
-                        }
-                    </a>
-                }
-            </div>
+                <div class="som-playlist-items">
+                    @foreach (var video in Model.RelatedVideos)
+                    {
+                        <a href="@Url.Action("WatchVideo", "MyCourses", new { videoId = video.Id })"
+                           class="som-playlist-item @(video.Id == Model.Id ? "active" : "")">
+                            <span class="som-playlist-play"><i class="fa-solid fa-play"></i></span>
+                            <span class="som-playlist-copy">
+                                <strong>@video.Title</strong>
+                                <small>@(video.Duration > 0 ? $"{video.Duration} دقيقة" : " ")</small>
+                            </span>
+                            @if (video.Id == Model.Id)
+                            {
+                                <span class="som-now-playing"><i class="fa-solid fa-volume-high"></i></span>
+                            }
+                        </a>
+                    }
+                </div>
+            </aside>
         }
     </div>
 </div>
+
+<style>
+    .som-watch-page {
+        --som-blue: #244ba7;
+        --som-blue-dark: #173b8e;
+        --som-gold: #e8b53e;
+        --som-ink: #17243b;
+        --som-muted: #788191;
+        --som-line: #e8edf5;
+        padding: 23px 8px 40px;
+        color: var(--som-ink);
+        font-family: 'Tajawal','Cairo',sans-serif;
+    }
+
+    .som-watch-heading {
+        display: flex;
+        align-items: flex-start;
+        gap: 18px;
+        margin-bottom: 20px;
+    }
+
+    .som-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 13px;
+        border: 1px solid var(--som-line);
+        border-radius: 12px;
+        background: #fff;
+        color: var(--som-blue);
+        font-size: .82rem;
+        font-weight: 900;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+        .som-back-link:hover {
+            background: #edf2ff;
+            color: var(--som-blue-dark);
+        }
+
+    .som-watch-heading-copy {
+        min-width: 0;
+    }
+
+    .som-watch-course {
+        display: block;
+        color: var(--som-muted);
+        font-size: .82rem;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+
+        .som-watch-course i {
+            color: var(--som-gold);
+            margin-left: 5px;
+        }
+
+    .som-watch-heading h1 {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 900;
+        overflow-wrap: anywhere;
+    }
+
+    .som-watch-layout {
+        display: grid;
+        grid-template-columns: minmax(0,1fr) 330px;
+        gap: 18px;
+        align-items: start;
+    }
+
+    .som-watch-main {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .som-player-card {
+        padding: 9px;
+        background: #101827;
+        border-radius: 21px;
+        box-shadow: 0 8px 25px #17243b1c;
+    }
+
+    .som-player-frame {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16/9;
+        overflow: hidden;
+        border-radius: 14px;
+        background: #05080e;
+    }
+
+        .som-player-frame iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+    .som-player-unavailable {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+    }
+
+        .som-player-unavailable i {
+            font-size: 3rem;
+            color: #e8b53e;
+            margin-bottom: 12px;
+        }
+
+    .som-watch-details {
+        padding: 21px;
+        background: #fff;
+        border: 1px solid var(--som-line);
+        border-radius: 20px;
+        box-shadow: 0 5px 18px #17243b08;
+    }
+
+        .som-watch-details h2 {
+            margin: 0 0 13px;
+            font-size: 1.15rem;
+            font-weight: 900;
+        }
+
+    .som-watch-meta {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+        .som-watch-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 11px;
+            border-radius: 30px;
+            background: #f3f5f9;
+            color: #657083;
+            font-size: .77rem;
+            font-weight: 800;
+        }
+
+            .som-watch-meta span i {
+                color: var(--som-blue);
+            }
+
+        .som-watch-meta .som-free-label {
+            background: #eaf8f0;
+            color: #16824c;
+        }
+
+            .som-watch-meta .som-free-label i {
+                color: #16824c;
+            }
+
+    .som-watch-description {
+        color: #687386;
+        line-height: 1.9;
+        margin: 15px 0 0;
+        font-size: .9rem;
+    }
+
+    .som-playlist {
+        background: #fff;
+        border: 1px solid var(--som-line);
+        border-radius: 20px;
+        padding: 16px;
+        box-shadow: 0 5px 18px #17243b08;
+    }
+
+    .som-playlist-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 2px 2px 14px;
+        border-bottom: 1px solid var(--som-line);
+        font-weight: 900;
+    }
+
+        .som-playlist-heading span {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .som-playlist-heading i {
+            color: var(--som-gold);
+            font-size: 18px;
+        }
+
+        .som-playlist-heading small {
+            color: var(--som-muted);
+            font-size: .74rem;
+        }
+
+    .som-playlist-items {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        padding-top: 11px;
+        max-height: 620px;
+        overflow-y: auto;
+    }
+
+    .som-playlist-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        border: 1px solid transparent;
+        border-radius: 13px;
+        color: var(--som-ink);
+        text-decoration: none;
+    }
+
+        .som-playlist-item:hover {
+            background: #f6f8fc;
+            color: var(--som-blue);
+        }
+
+        .som-playlist-item.active {
+            background: #edf2ff;
+            border-color: #dbe5ff;
+            color: var(--som-blue);
+        }
+
+    .som-playlist-play {
+        width: 38px;
+        height: 36px;
+        flex: 0 0 38px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: #edf2ff;
+        color: var(--som-blue);
+        font-size: 13px;
+    }
+
+    .som-playlist-item.active .som-playlist-play {
+        background: var(--som-blue);
+        color: #fff;
+    }
+
+    .som-playlist-copy {
+        min-width: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+        .som-playlist-copy strong {
+            font-size: .82rem;
+            font-weight: 900;
+            line-height: 1.5;
+        }
+
+        .som-playlist-copy small {
+            color: var(--som-muted);
+            font-size: .7rem;
+        }
+
+    .som-now-playing {
+        color: var(--som-gold);
+        font-size: 13px;
+    }
+
+    @@media(max-width:900px) {
+        .som-watch-layout {
+            grid-template-columns: minmax(0,1fr);
+        }
+
+        .som-playlist-items {
+            max-height: 360px;
+        }
+    }
+
+    @@media(max-width:600px) {
+        .som-watch-page {
+            padding: 17px 3px 30px;
+        }
+
+        .som-watch-heading {
+            flex-direction: column;
+            gap: 12px;
+        }
+
+            .som-watch-heading h1 {
+                font-size: 1.12rem;
+            }
+
+        .som-player-card {
+            padding: 5px;
+            border-radius: 15px;
+        }
+
+        .som-player-frame {
+            border-radius: 11px;
+        }
+
+        .som-watch-details {
+            padding: 16px;
+            border-radius: 16px;
+        }
+
+        .som-playlist {
+            padding: 13px;
+            border-radius: 16px;
+        }
+    }
+</style>
