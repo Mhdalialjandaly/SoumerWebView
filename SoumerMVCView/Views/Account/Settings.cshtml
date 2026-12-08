@@ -977,4 +977,61 @@
         }
     `;
     document.head.appendChild(styleSheet);
+
+        // ==========================================
+    // ربط إعدادات المظهر بالثيم الحقيقي
+    // ==========================================
+    document.addEventListener('DOMContentLoaded', function () {
+        const THEME_KEY = 'somer-theme';
+        const html = document.documentElement;
+        const darkToggle = document.getElementById('darkModeToggle');
+
+        // مزامنة الـ checkbox مع الحالة الحالية
+        if (darkToggle) {
+            darkToggle.checked = (html.getAttribute('data-theme') === 'dark');
+            darkToggle.addEventListener('change', function () {
+                const theme = this.checked ? 'dark' : 'light';
+                // نستخدم الدالة العامة من _Layout
+                if (typeof window.toggleTheme === 'function' && theme !== html.getAttribute('data-theme')) {
+                    window.toggleTheme();
+                } else {
+                    html.setAttribute('data-theme', theme);
+                    localStorage.setItem(THEME_KEY, theme);
+                }
+            });
+        }
+
+        // مزامنة أزرار الألوان (color themes) مع الثيم
+        const colorThemes = document.querySelectorAll('.color-theme');
+        colorThemes.forEach(themeEl => {
+            themeEl.addEventListener('click', () => {
+                const color = themeEl.getAttribute('data-color');
+                applyColorTheme(color);
+                localStorage.setItem('somer-color', color);
+            });
+        });
+
+        // استعادة اللون المحفوظ
+        const savedColor = localStorage.getItem('somer-color');
+        if (savedColor) {
+            const el = document.querySelector(`.color-theme[data-color="${savedColor}"]`);
+            if (el) el.classList.add('selected');
+            applyColorTheme(savedColor);
+        }
+    });
+
+    // تطبيق لون أساسي مخصص
+    function applyColorTheme(color) {
+        const themes = {
+            blue:   ['#2563eb', '#1e40af'],
+            purple: ['#7c3aed', '#5b21b6'],
+            green:  ['#059669', '#047857'],
+            orange: ['#ea580c', '#c2410c'],
+            red:    ['#dc2626', '#b91c1c'],
+            pink:   ['#ec4899', '#db2777']
+        };
+        const [primary, dark] = themes[color] || themes.blue;
+        document.documentElement.style.setProperty('--somer-primary', primary);
+        document.documentElement.style.setProperty('--somer-primary-dark', dark);
+    }
 </script>

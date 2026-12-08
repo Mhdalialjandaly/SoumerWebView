@@ -13,6 +13,7 @@ namespace Models
         public string UserName { get; set; }
         public string FullName { get; set; }
         public string AvatarUrl { get; set; }
+        public string PreferredTheme { get; set; }
         public string Email { get; set; }
         public string Description { get; set; }
         public bool IsActive { get; set; }

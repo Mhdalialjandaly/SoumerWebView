@@ -588,5 +588,27 @@ namespace SoumerMVCView.Controllers.Account
                 return Json(new { success = false, message = "حدث خطأ" });
             }
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveTheme([FromBody] ThemePreference model)
+        {
+            if (model == null || (model.Theme != "dark" && model.Theme != "light"))
+                return BadRequest();
+
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Unauthorized();
+
+            // افترض أن لديك حقل Theme في User entity
+            user.PreferredTheme = model.Theme;
+            await _userManager.UpdateAsync(user);
+
+            return Ok();
+        }
+
+        public class ThemePreference
+        {
+            public string Theme { get; set; } = "light";
+        }
     }
 }

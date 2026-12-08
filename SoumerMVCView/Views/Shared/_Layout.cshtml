@@ -434,6 +434,204 @@
                     font-size: 20px;
                 }
         }
+
+        /* ==========================================
+           الوضع الفاتح (الافتراضي)
+           ========================================== */
+        :root,
+        [data-theme="light"] {
+            --somer-primary: #244ba7;
+            --somer-primary-dark: #173b8e;
+            --somer-gold: #e8b53e;
+            --somer-ink: #17243b;
+            --somer-muted: #788191;
+            --somer-bg: #f7f8fb;
+            --somer-surface: #ffffff;
+            --somer-surface-2: #f8f9fc;
+            --somer-border: #e9edf4;
+            --somer-text: #17243b;
+            --somer-text-muted: #788191;
+            --somer-shadow: rgba(23,36,59,.09);
+            --somer-input-bg: #ffffff;
+        }
+
+        /* ==========================================
+           الوضع المظلم
+           ========================================== */
+        [data-theme="dark"] {
+            --somer-primary: #5b8def;
+            --somer-primary-dark: #3f6fd1;
+            --somer-gold: #f0c14b;
+            --somer-ink: #e8edf5;
+            --somer-muted: #9aa3b2;
+            --somer-bg: #0f1419;
+            --somer-surface: #1a212b;
+            --somer-surface-2: #232b38;
+            --somer-border: #2d3748;
+            --somer-text: #e8edf5;
+            --somer-text-muted: #9aa3b2;
+            --somer-shadow: rgba(0,0,0,.4);
+            --somer-input-bg: #232b38;
+            color-scheme: dark;
+        }
+
+        /* ==========================================
+           تطبيق المتغيرات على العناصر الأساسية
+           ========================================== */
+        html, body {
+            background: var(--somer-bg) !important;
+            color: var(--somer-text) !important;
+            transition: background-color .25s ease, color .25s ease;
+        }
+
+        .somer-app-header {
+            background: var(--somer-surface) !important;
+            border-bottom-color: var(--somer-border) !important;
+            box-shadow: 0 3px 16px var(--somer-shadow) !important;
+        }
+
+        .somer-page-content {
+            background: var(--somer-bg);
+        }
+
+        /* البطاقات والأسطح */
+        .som-grade-card,
+        .som-resume-card,
+        .som-teacher-card,
+        .som-promo,
+        .som-home .som-section,
+        .mobile-card,
+        .settings-card,
+        .teachers-modal,
+        .somer-user-dropdown,
+        .somer-notification-panel {
+            background: var(--somer-surface) !important;
+            color: var(--somer-text) !important;
+            border-color: var(--somer-border) !important;
+        }
+
+        /* الحقول */
+        input, select, textarea,
+        .form-control,
+        .settings-select,
+        .mobile-input,
+        .mobile-select {
+            background: var(--somer-input-bg) !important;
+            color: var(--somer-text) !important;
+            border-color: var(--somer-border) !important;
+        }
+
+            input::placeholder,
+            textarea::placeholder {
+                color: var(--somer-text-muted) !important;
+            }
+
+        /* النصوص الثانوية */
+        .som-subgreeting,
+        .som-teacher-subject,
+        .som-data-note,
+        .som-empty,
+        .setting-info p,
+        .mobile-setting-item p,
+        .session-location {
+            color: var(--somer-text-muted) !important;
+        }
+
+        .som-greeting,
+        .som-grade-title,
+        .som-section-heading h2,
+        .som-teacher-card strong,
+        .mobile-card h3,
+        .setting-info label,
+        .mobile-setting-item label,
+        .settings-header h1 {
+            color: var(--somer-text) !important;
+        }
+
+        /* شريط التنقل السفلي */
+        .somer-bottom-navigation {
+            background: var(--somer-surface) !important;
+            border-color: var(--somer-border) !important;
+        }
+
+        .somer-nav-link {
+            color: var(--somer-text-muted) !important;
+        }
+
+            .somer-nav-link.active {
+                color: var(--somer-primary) !important;
+            }
+
+        /* البطاقات الملونة بالوضع المظلم */
+        [data-theme="dark"] .som-resume-card {
+            background: linear-gradient(145deg, #1a2a4a, #1e3355) !important;
+        }
+
+        [data-theme="dark"] .som-promo {
+            background: linear-gradient(105deg, #3d2f10, #4a3a15) !important;
+            color: var(--somer-gold) !important;
+        }
+
+        [data-theme="dark"] .som-book-cover {
+            box-shadow: inset 0 0 0 4px rgba(255,255,255,.08), 0 5px 12px rgba(0,0,0,.5) !important;
+        }
+
+        [data-theme="dark"] .som-grade-card.selected,
+        [data-theme="dark"] .som-grade-card:hover {
+            background: var(--somer-primary) !important;
+        }
+
+        /* المودالات */
+        [data-theme="dark"] .teachers-modal-overlay {
+            background: rgba(0,0,0,.7) !important;
+        }
+
+        [data-theme="dark"] .teachers-modal-header {
+            border-bottom-color: var(--somer-border) !important;
+        }
+
+        [data-theme="dark"] .teacher-list-item,
+        [data-theme="dark"] .grade-course-item {
+            background: var(--somer-surface-2) !important;
+            border-color: var(--somer-border) !important;
+        }
+
+        [data-theme="dark"] .teacher-list-name,
+        [data-theme="dark"] .grade-course-name {
+            color: var(--somer-text) !important;
+        }
+
+        /* SweetAlert2 في الوضع المظلم */
+        [data-theme="dark"] .swal2-popup {
+            background: var(--somer-surface) !important;
+            color: var(--somer-text) !important;
+        }
+
+        /* الفوتر */
+        .footer {
+            background: var(--somer-surface) !important;
+            color: var(--somer-text-muted) !important;
+            border-top-color: var(--somer-border) !important;
+        }
+
+        /* شريط التمرير */
+        [data-theme="dark"] ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        [data-theme="dark"] ::-webkit-scrollbar-track {
+            background: var(--somer-bg);
+        }
+
+        [data-theme="dark"] ::-webkit-scrollbar-thumb {
+            background: #3a4554;
+            border-radius: 5px;
+        }
+
+            [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+                background: #4a5568;
+            }
     </style>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -498,6 +696,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
 
     <script src="~/js/site.js"></script>
+    <script src="~/js/darkmodetoggle.js"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

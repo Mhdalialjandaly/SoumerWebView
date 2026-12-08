@@ -709,3 +709,61 @@ function initModals() {
         }
     });
 }
+
+(function () {
+    // القائمة تعتمد على عنصر HTML details، لذلك لا تحتاج JavaScript لتفتح.
+    // هذا الجزء مخصص لإغلاقها عند النقر خارجها أو الضغط على Escape.
+    function initSomerHeaderMenus() {
+        const menu = document.querySelector('.somer-user-menu-wrap');
+        const notificationButton = document.getElementById('somerNotificationBtn');
+        const notificationPanel = document.getElementById('somerNotificationPanel');
+
+        document.addEventListener('click', function (event) {
+            if (menu && !menu.contains(event.target)) menu.removeAttribute('open');
+            if (notificationPanel && notificationButton &&
+                !event.target.closest('.somer-notification-wrap')) {
+                notificationPanel.classList.remove('show');
+                notificationButton.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        menu?.addEventListener('toggle', function () {
+            if (menu.open && notificationPanel && notificationButton) {
+                notificationPanel.classList.remove('show');
+                notificationButton.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        notificationButton?.addEventListener('click', function (event) {
+            event.stopPropagation();
+            const open = !notificationPanel.classList.contains('show');
+            menu?.removeAttribute('open');
+            notificationPanel.classList.toggle('show', open);
+            notificationButton.setAttribute('aria-expanded', String(open));
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                menu?.removeAttribute('open');
+                if (notificationPanel) notificationPanel.classList.remove('show');
+                notificationButton?.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
+
+    window.confirmSomerLogout = function (event) {
+        if (!window.confirm('هل أنت متأكد من تسجيل الخروج من حسابك؟')) {
+            event.preventDefault();
+            return false;
+        }
+        return true;
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initSomerHeaderMenus, { once: true });
+    } else {
+        initSomerHeaderMenus();
+    }
+})();
+
+
