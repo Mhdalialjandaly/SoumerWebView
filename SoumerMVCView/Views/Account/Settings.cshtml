@@ -2,484 +2,742 @@
     ViewData["Title"] = "الإعدادات";
 }
 
-<div class="settings-container mobile-settings">
-    <div class="settings-header">
-        <h1>⚙️ الإعدادات</h1>
-        <p>قم بتخصيص تجربتك في أكاديمية المعرفة</p>
-    </div>
-
-    <div class="settings-content mobile-layout">
-        <!-- شريط تنقل أفقي للتبويبات -->
-        <div class="mobile-tabs-nav">
-            <button class="mobile-tab-btn active" data-tab="general">
-                <span>⚙️</span>
-                <span>عام</span>
-            </button>
-            <button class="mobile-tab-btn" data-tab="notifications">
-                <span>🔔</span>
-                <span>الإشعارات</span>
-            </button>
-            <button class="mobile-tab-btn" data-tab="privacy">
-                <span>🔒</span>
-                <span>الخصوصية</span>
-            </button>
-            <button class="mobile-tab-btn" data-tab="appearance">
-                <span>🎨</span>
-                <span>المظهر</span>
-            </button>
-            <button class="mobile-tab-btn" data-tab="language">
-                <span>🌐</span>
-                <span>اللغة</span>
-            </button>
-            <button class="mobile-tab-btn" data-tab="security">
-                <span>🛡️</span>
-                <span>الأمان</span>
-            </button>
+<div class="settings-page" dir="rtl">
+    <!-- ==========================================
+         الهيدر
+         ========================================== -->
+    <header class="settings-hero">
+        <div class="hero-icon">
+            <i class="fa-solid fa-sliders"></i>
         </div>
+        <div class="hero-text">
+            <span class="hero-eyebrow">تخصيص التجربة</span>
+            <h1>الإعدادات</h1>
+            <p>تحكم كامل في تجربتك على منصة أكاديمية المعرفة</p>
+        </div>
+    </header>
 
-        <div class="settings-main mobile-content">
-            <!-- تبويب عام -->
-            <div class="settings-tab active" id="general-tab">
-                <div class="settings-card mobile-card">
-                    <h3>الإعدادات العامة</h3>
-                    <div class="setting-item mobile-setting-item">
-                        <div class="setting-info">
-                            <label>الوضع الليلي</label>
-                            <p>قم بتفعيل الوضع الليلي لتقليل إجهاد العين</p>
-                        </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="darkModeToggle">
-                            <span class="toggle-slider"></span>
-                        </label>
+    <!-- ==========================================
+         الأقسام القابلة للطي
+         ========================================== -->
+    <div class="settings-accordion">
+
+        <!-- ======= عام ======= -->
+        <details class="settings-section" open>
+            <summary class="section-header">
+                <span class="section-icon general-icon"><i class="fa-solid fa-sliders"></i></span>
+                <span class="section-text">
+                    <strong>الإعدادات العامة</strong>
+                    <small>الوضع الليلي، الصوت، والحفظ التلقائي</small>
+                </span>
+                <span class="section-chevron"><i class="fa-solid fa-chevron-down"></i></span>
+            </summary>
+            <div class="section-content">
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <label>الوضع الليلي</label>
+                        <p>قم بتفعيل الوضع الليلي لتقليل إجهاد العين</p>
                     </div>
-                    <div class="setting-item mobile-setting-item">
-                        <div class="setting-info">
-                            <label>تشغيل الصوت تلقائياً</label>
-                            <p>تشغيل الصوت في مقاطع الفيديو تلقائياً</p>
-                        </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="autoPlayToggle">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="setting-item mobile-setting-item">
-                        <div class="setting-info">
-                            <label>حفظ التقدم تلقائياً</label>
-                            <p>حفظ تقدمك في المواد تلقائياً</p>
-                        </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="autoSaveToggle" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="darkModeToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
                 </div>
 
-                <div class="settings-card mobile-card">
-                    <h3>تفضيلات العرض</h3>
-                    <div class="setting-item mobile-setting-item">
-                        <div class="setting-info">
-                            <label>عدد العناصر في الصفحة</label>
-                            <p>اختر عدد العناصر التي تظهر في الصفحة الواحدة</p>
-                        </div>
-                        <select id="itemsPerPage" class="settings-select mobile-select">
-                            <option value="12">12 عنصر</option>
-                            <option value="24" selected>24 عنصر</option>
-                            <option value="48">48 عنصر</option>
-                            <option value="96">96 عنصر</option>
-                        </select>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <label>تشغيل الصوت تلقائياً</label>
+                        <p>تشغيل الصوت في مقاطع الفيديو تلقائياً</p>
                     </div>
-                    <div class="setting-item mobile-setting-item">
-                        <div class="setting-info">
-                            <label>ترتيب المواد</label>
-                            <p>اختر الترتيب الافتراضي للمواد</p>
-                        </div>
-                        <select id="courseOrder" class="settings-select mobile-select">
-                            <option value="newest" selected>الأحدث أولاً</option>
-                            <option value="oldest">الأقدم أولاً</option>
-                            <option value="popular">الأكثر شعبية</option>
-                            <option value="rating">الأعلى تقييماً</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <!-- تبويب الإشعارات -->
-            <div class="settings-tab" id="notifications-tab">
-                <div class="settings-card mobile-card">
-                    <h3>إشعارات البريد الإلكتروني</h3>
-                    <div class="setting-item mobile-setting-item">
-                        <div class="setting-info">
-                            <label>إشعارات المواد الجديدة</label>
-                            <p>استلم إشعارات عند إضافة مواد جديدة</p>
-                        </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="newCoursesNotify" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="setting-item mobile-setting-item">
-                        <div class="setting-info">
-                            <label>تحديثات المواد</label>
-                            <p>استلم إشعارات عند تحديث المواد المسجل فيها</p>
-                        </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="courseUpdatesNotify" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="setting-item mobile-setting-item">
-                        <div class="setting-info">
-                            <label>عروض وتخفيضات</label>
-                            <p>استلم عروض وتخفيضات حصرية</p>
-                        </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="offersNotify">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="autoPlayToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
                 </div>
 
-                <div class="settings-card mobile-card">
-                    <h3>إشعارات التطبيق</h3>
-                    <div class="setting-item mobile-setting-item">
-                        <div class="setting-info">
-                            <label>إشعارات المتصفح</label>
-                            <p>استلم إشعارات فورية في المتصفح</p>
-                        </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="browserNotify" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <label>حفظ التقدم تلقائياً</label>
+                        <p>حفظ تقدمك في المواد تلقائياً</p>
                     </div>
-                    <div class="setting-item mobile-setting-item">
-                        <div class="setting-info">
-                            <label>إشعارات الإنجازات</label>
-                            <p>استلم إشعارات عند تحقيق إنجازات جديدة</p>
-                        </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="achievementsNotify" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="autoSaveToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <label>عدد العناصر في الصفحة</label>
+                        <p>اختر عدد العناصر التي تظهر في الصفحة الواحدة</p>
                     </div>
+                    <select id="itemsPerPage" class="settings-select">
+                        <option value="12">12 عنصر</option>
+                        <option value="24" selected>24 عنصر</option>
+                        <option value="48">48 عنصر</option>
+                        <option value="96">96 عنصر</option>
+                    </select>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <label>ترتيب المواد</label>
+                        <p>اختر الترتيب الافتراضي للمواد</p>
+                    </div>
+                    <select id="courseOrder" class="settings-select">
+                        <option value="newest" selected>الأحدث أولاً</option>
+                        <option value="oldest">الأقدم أولاً</option>
+                        <option value="popular">الأكثر شعبية</option>
+                        <option value="rating">الأعلى تقييماً</option>
+                    </select>
                 </div>
             </div>
+        </details>
 
-            <!-- تبويب الخصوصية -->
-            <div class="settings-tab" id="privacy-tab">
-                <div class="settings-card mobile-card">
-                    <h3>الخصوصية</h3>
-                    <div class="setting-item mobile-setting-item">
-                        <div class="setting-info">
-                            <label>إظهار الملف الشخصي للآخرين</label>
-                            <p>السماح للآخرين برؤية ملفك الشخصي</p>
-                        </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="showProfileToggle" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
+        <!-- ======= الإشعارات ======= -->
+        <details class="settings-section">
+            <summary class="section-header">
+                <span class="section-icon notifications-icon"><i class="fa-solid fa-bell"></i></span>
+                <span class="section-text">
+                    <strong>الإشعارات</strong>
+                    <small>تحكم في ما يصلك من تنبيهات</small>
+                </span>
+                <span class="section-chevron"><i class="fa-solid fa-chevron-down"></i></span>
+            </summary>
+            <div class="section-content">
+                <div class="subsection-label">إشعارات البريد الإلكتروني</div>
+
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <label>إشعارات المواد الجديدة</label>
+                        <p>استلم إشعارات عند إضافة مواد جديدة</p>
                     </div>
-                    <div class="setting-item mobile-setting-item">
-                        <div class="setting-info">
-                            <label>إظهار التقدم في المواد</label>
-                            <p>السماح للآخرين برؤية تقدمك في المواد</p>
-                        </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="showProgressToggle">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="setting-item mobile-setting-item">
-                        <div class="setting-info">
-                            <label>إظهار الإنجازات</label>
-                            <p>السماح للآخرين برؤية إنجازاتك</p>
-                        </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="showAchievementsToggle" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="newCoursesNotify" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
                 </div>
 
-                <div class="settings-card danger-zone mobile-card">
-                    <h3>منطقة الخطر</h3>
-                    <div class="setting-item mobile-setting-item">
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <label>تحديثات المواد</label>
+                        <p>استلم إشعارات عند تحديث المواد المسجل فيها</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="courseUpdatesNotify" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <label>عروض وتخفيضات</label>
+                        <p>استلم عروض وتخفيضات حصرية</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="offersNotify">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="subsection-label">إشعارات التطبيق</div>
+
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <label>إشعارات المتصفح</label>
+                        <p>استلم إشعارات فورية في المتصفح</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="browserNotify" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <label>إشعارات الإنجازات</label>
+                        <p>استلم إشعارات عند تحقيق إنجازات جديدة</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="achievementsNotify" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </details>
+
+        <!-- ======= الخصوصية ======= -->
+        <details class="settings-section">
+            <summary class="section-header">
+                <span class="section-icon privacy-icon"><i class="fa-solid fa-shield-halved"></i></span>
+                <span class="section-text">
+                    <strong>الخصوصية</strong>
+                    <small>من يرى بياناتك وتقدمك</small>
+                </span>
+                <span class="section-chevron"><i class="fa-solid fa-chevron-down"></i></span>
+            </summary>
+            <div class="section-content">
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <label>إظهار الملف الشخصي للآخرين</label>
+                        <p>السماح للآخرين برؤية ملفك الشخصي</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="showProfileToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <label>إظهار التقدم في المواد</label>
+                        <p>السماح للآخرين برؤية تقدمك في المواد</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="showProgressToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <label>إظهار الإنجازات</label>
+                        <p>السماح للآخرين برؤية إنجازاتك</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="showAchievementsToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="danger-zone">
+                    <div class="danger-zone-header">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>منطقة الخطر</span>
+                    </div>
+
+                    <div class="setting-item">
                         <div class="setting-info">
                             <label>تصدير البيانات</label>
                             <p>قم بتصدير جميع بياناتك الشخصية</p>
                         </div>
-                        <button class="danger-btn mobile-btn" onclick="exportData()">
-                            📥 تصدير البيانات
+                        <button type="button" class="btn-soft" onclick="exportData()">
+                            <i class="fa-solid fa-download"></i> تصدير
                         </button>
                     </div>
-                    <div class="setting-item mobile-setting-item">
+
+                    <div class="setting-item">
                         <div class="setting-info">
                             <label>حذف الحساب</label>
-                            <p>حذف حسابك بشكل دائم - هذا الإجراء لا يمكن التراجع عنه</p>
+                            <p>حذف حسابك بشكل دائم - لا يمكن التراجع</p>
                         </div>
-                        <button class="danger-btn delete mobile-btn" onclick="deleteAccount()">
-                            🗑️ حذف الحساب
+                        <button type="button" class="btn-danger" onclick="deleteAccount()">
+                            <i class="fa-solid fa-trash"></i> حذف
                         </button>
                     </div>
                 </div>
             </div>
+        </details>
 
-            <!-- تبويب المظهر -->
-            <div class="settings-tab" id="appearance-tab">
-                <div class="settings-card mobile-card">
-                    <h3>الألوان</h3>
-                    <div class="color-themes mobile-colors">
-                        <div class="color-theme" data-color="blue" style="background: linear-gradient(135deg, #2563eb, #1e40af)"></div>
-                        <div class="color-theme" data-color="purple" style="background: linear-gradient(135deg, #7c3aed, #5b21b6)"></div>
-                        <div class="color-theme" data-color="green" style="background: linear-gradient(135deg, #059669, #047857)"></div>
-                        <div class="color-theme" data-color="orange" style="background: linear-gradient(135deg, #ea580c, #c2410c)"></div>
-                        <div class="color-theme" data-color="red" style="background: linear-gradient(135deg, #dc2626, #b91c1c)"></div>
-                        <div class="color-theme" data-color="pink" style="background: linear-gradient(135deg, #ec4899, #db2777)"></div>
-                    </div>
+        <!-- ======= المظهر ======= -->
+        <details class="settings-section">
+            <summary class="section-header">
+                <span class="section-icon appearance-icon"><i class="fa-solid fa-palette"></i></span>
+                <span class="section-text">
+                    <strong>المظهر</strong>
+                    <small>الألوان وحجم الخط</small>
+                </span>
+                <span class="section-chevron"><i class="fa-solid fa-chevron-down"></i></span>
+            </summary>
+            <div class="section-content">
+                <div class="subsection-label">ألوان الثيم</div>
+                <div class="color-themes">
+                    <div class="color-theme" data-color="blue" style="background: linear-gradient(135deg, #244ba7, #173b8e)"></div>
+                    <div class="color-theme" data-color="purple" style="background: linear-gradient(135deg, #7c3aed, #5b21b6)"></div>
+                    <div class="color-theme" data-color="green" style="background: linear-gradient(135deg, #059669, #047857)"></div>
+                    <div class="color-theme" data-color="orange" style="background: linear-gradient(135deg, #ea580c, #c2410c)"></div>
+                    <div class="color-theme" data-color="red" style="background: linear-gradient(135deg, #dc2626, #b91c1c)"></div>
+                    <div class="color-theme" data-color="pink" style="background: linear-gradient(135deg, #ec4899, #db2777)"></div>
                 </div>
 
-                <div class="settings-card mobile-card">
-                    <h3>حجم الخط</h3>
-                    <div class="font-size-options mobile-font-sizes">
-                        <button class="font-size-option" data-size="small">صغير</button>
-                        <button class="font-size-option active" data-size="medium">متوسط</button>
-                        <button class="font-size-option" data-size="large">كبير</button>
-                        <button class="font-size-option" data-size="xlarge">كبير جداً</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- تبويب اللغة -->
-            <div class="settings-tab" id="language-tab">
-                <div class="settings-card mobile-card">
-                    <h3>اختر اللغة</h3>
-                    <div class="language-options mobile-languages">
-                        <button class="language-option active" data-lang="ar">
-                            <span>🇸🇦</span>
-                            العربية
-                        </button>
-                        <button class="language-option" data-lang="en">
-                            <span>🇬🇧</span>
-                            English
-                        </button>
-                        <button class="language-option" data-lang="fr">
-                            <span>🇫🇷</span>
-                            Français
-                        </button>
-                    </div>
+                <div class="subsection-label">حجم الخط</div>
+                <div class="font-size-options">
+                    <button type="button" class="font-size-option" data-size="small">صغير</button>
+                    <button type="button" class="font-size-option active" data-size="medium">متوسط</button>
+                    <button type="button" class="font-size-option" data-size="large">كبير</button>
+                    <button type="button" class="font-size-option" data-size="xlarge">كبير جداً</button>
                 </div>
             </div>
+        </details>
 
-            <!-- تبويب الأمان -->
-            <div class="settings-tab" id="security-tab">
-                <div class="settings-card mobile-card">
-                    <h3>تغيير كلمة المرور</h3>
-                    <div class="password-form mobile-form">
-                        <div class="form-group">
-                            <label>كلمة المرور الحالية</label>
-                            <input type="password" class="form-control mobile-input" id="currentPassword" placeholder="••••••••">
-                        </div>
-                        <div class="form-group">
-                            <label>كلمة المرور الجديدة</label>
-                            <input type="password" class="form-control mobile-input" id="newPassword" placeholder="••••••••">
-                        </div>
-                        <div class="form-group">
-                            <label>تأكيد كلمة المرور الجديدة</label>
-                            <input type="password" class="form-control mobile-input" id="confirmPassword" placeholder="••••••••">
-                        </div>
-                        <button class="save-settings-btn mobile-full-btn" onclick="changePassword()">
-                            تغيير كلمة المرور
-                        </button>
-                    </div>
-                </div>
-
-                <div class="settings-card mobile-card">
-                    <h3>جلسات الدخول النشطة</h3>
-                    <div class="sessions-list mobile-sessions">
-                        <div class="session-item mobile-session-item">
-                            <div class="session-info">
-                                <span class="session-device">💻 Windows - Chrome</span>
-                                <span class="session-location">📍 الرياض، السعودية</span>
-                            </div>
-                            <span class="session-active">نشط الآن</span>
-                        </div>
-                        <div class="session-item mobile-session-item">
-                            <div class="session-info">
-                                <span class="session-device">📱 iPhone - Safari</span>
-                                <span class="session-location">📍 جدة، السعودية</span>
-                            </div>
-                            <button class="session-logout mobile-small-btn" onclick="logoutSession(this)">تسجيل خروج</button>
-                        </div>
-                    </div>
-                    <button class="logout-all-btn mobile-full-btn" onclick="logoutAllSessions()">
-                        تسجيل خروج من جميع الأجهزة
+        <!-- ======= اللغة ======= -->
+        <details class="settings-section">
+            <summary class="section-header">
+                <span class="section-icon language-icon"><i class="fa-solid fa-globe"></i></span>
+                <span class="section-text">
+                    <strong>اللغة</strong>
+                    <small>اختر لغة واجهة التطبيق</small>
+                </span>
+                <span class="section-chevron"><i class="fa-solid fa-chevron-down"></i></span>
+            </summary>
+            <div class="section-content">
+                <div class="language-options">
+                    <button type="button" class="language-option active" data-lang="ar">
+                        <span class="lang-flag">🇸🇦</span>
+                        <span class="lang-name">العربية</span>
+                        <i class="fa-solid fa-check lang-check"></i>
+                    </button>
+                    <button type="button" class="language-option" data-lang="en">
+                        <span class="lang-flag">🇬🇧</span>
+                        <span class="lang-name">English</span>
+                        <i class="fa-solid fa-check lang-check"></i>
+                    </button>
+                    <button type="button" class="language-option" data-lang="fr">
+                        <span class="lang-flag">🇫🇷</span>
+                        <span class="lang-name">Français</span>
+                        <i class="fa-solid fa-check lang-check"></i>
                     </button>
                 </div>
             </div>
+        </details>
 
-            <div class="settings-actions mobile-actions">
-                <button class="save-all-btn mobile-full-btn" onclick="saveAllSettings()">
-                    💾 حفظ جميع الإعدادات
-                </button>
-                <button class="reset-btn mobile-full-btn" onclick="resetSettings()">
-                    ↩️ إعادة تعيين
+        <!-- ======= الأمان ======= -->
+        <details class="settings-section">
+            <summary class="section-header">
+                <span class="section-icon security-icon"><i class="fa-solid fa-lock"></i></span>
+                <span class="section-text">
+                    <strong>الأمان</strong>
+                    <small>كلمة المرور وجلسات الدخول</small>
+                </span>
+                <span class="section-chevron"><i class="fa-solid fa-chevron-down"></i></span>
+            </summary>
+            <div class="section-content">
+                <div class="subsection-label">تغيير كلمة المرور</div>
+                <div class="password-form">
+                    <div class="form-group">
+                        <label for="currentPassword">كلمة المرور الحالية</label>
+                        <input type="password" id="currentPassword" class="settings-input" placeholder="••••••••" autocomplete="current-password">
+                    </div>
+                    <div class="form-group">
+                        <label for="newPassword">كلمة المرور الجديدة</label>
+                        <input type="password" id="newPassword" class="settings-input" placeholder="••••••••" autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">تأكيد كلمة المرور الجديدة</label>
+                        <input type="password" id="confirmPassword" class="settings-input" placeholder="••••••••" autocomplete="new-password">
+                    </div>
+                    <button type="button" class="btn-primary btn-full" onclick="changePassword()">
+                        <i class="fa-solid fa-key"></i> تغيير كلمة المرور
+                    </button>
+                </div>
+
+                <div class="subsection-label">جلسات الدخول النشطة</div>
+                <div class="sessions-list">
+                    <div class="session-item">
+                        <div class="session-icon session-icon-current">
+                            <i class="fa-solid fa-desktop"></i>
+                        </div>
+                        <div class="session-info">
+                            <strong>Windows - Chrome</strong>
+                            <small><i class="fa-solid fa-location-dot"></i> الرياض، السعودية</small>
+                        </div>
+                        <span class="session-active">نشط الآن</span>
+                    </div>
+                    <div class="session-item">
+                        <div class="session-icon">
+                            <i class="fa-solid fa-mobile-screen"></i>
+                        </div>
+                        <div class="session-info">
+                            <strong>iPhone - Safari</strong>
+                            <small><i class="fa-solid fa-location-dot"></i> جدة، السعودية</small>
+                        </div>
+                        <button type="button" class="btn-soft btn-small" onclick="logoutSession(this)">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="button" class="btn-soft btn-full" onclick="logoutAllSessions()">
+                    <i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج من جميع الأجهزة
                 </button>
             </div>
-        </div>
+        </details>
+    </div>
+
+    <!-- ==========================================
+         الإجراءات النهائية
+         ========================================== -->
+    <div class="settings-actions">
+        <button type="button" class="btn-save" onclick="saveAllSettings()">
+            <i class="fa-solid fa-check"></i> حفظ جميع الإعدادات
+        </button>
+        <button type="button" class="btn-reset" onclick="resetSettings()">
+            <i class="fa-solid fa-rotate-left"></i> إعادة تعيين
+        </button>
     </div>
 </div>
 
 <style>
-    /* تنسيقات خاصة بالهواتف المحمولة */
-    .mobile-settings {
-        width: 100%;
-        min-height: 100vh;
-        background: #f8fafc;
-        padding: 0;
-        margin: 0;
-        box-sizing: border-box;
+    /* ==========================================
+           صفحة الإعدادات - متوافقة مع الوضعين
+           ========================================== */
+    .settings-page {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 16px 14px 40px;
+        color: var(--somer-text);
+        font-family: 'Tajawal', 'Cairo', sans-serif;
     }
 
-        .mobile-settings .settings-header {
-            background: linear-gradient(135deg, #2563eb, #1e40af);
-            color: white;
-            padding: 20px 15px;
-            text-align: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    /* ---------- الهيدر ---------- */
+    .settings-hero {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 20px;
+        margin-bottom: 20px;
+        background: linear-gradient(120deg, var(--somer-primary-dark) 0%, var(--somer-primary) 100%);
+        border-radius: 24px;
+        color: #fff;
+        box-shadow: 0 10px 28px rgba(36, 75, 167, .22);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .settings-hero::before {
+            content: "";
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-radius: 50%;
+            top: -120px;
+            left: -60px;
+            pointer-events: none;
         }
 
-            .mobile-settings .settings-header h1 {
-                margin: 0 0 8px 0;
-                font-size: 24px;
-                font-weight: 700;
-            }
+        .settings-hero::after {
+            content: "";
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-radius: 50%;
+            bottom: -80px;
+            left: 40px;
+            pointer-events: none;
+        }
 
-            .mobile-settings .settings-header p {
-                margin: 0;
-                font-size: 14px;
-                opacity: 0.9;
-            }
+    [data-theme="dark"] .settings-hero {
+        background: linear-gradient(120deg, #1a2a4a 0%, #1e3355 100%);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, .5);
+    }
 
-    .mobile-layout {
+    .hero-icon {
+        width: 56px;
+        height: 56px;
+        flex: 0 0 56px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, .18);
+        border: 1px solid rgba(255, 255, 255, .22);
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+        position: relative;
+        z-index: 1;
+        backdrop-filter: blur(6px);
+    }
+
+    .hero-text {
+        position: relative;
+        z-index: 1;
+        min-width: 0;
+    }
+
+    .hero-eyebrow {
+        display: inline-block;
+        font-size: .72rem;
+        font-weight: 800;
+        letter-spacing: .4px;
+        color: rgba(255, 255, 255, .85);
+        margin-bottom: 2px;
+    }
+
+    .hero-text h1 {
+        margin: 0 0 4px;
+        font-size: 1.55rem;
+        font-weight: 900;
+        line-height: 1.2;
+    }
+
+    .hero-text p {
+        margin: 0;
+        font-size: .82rem;
+        color: rgba(255, 255, 255, .85);
+        line-height: 1.5;
+    }
+
+    /* ---------- الحاوية الرئيسية للأقسام ---------- */
+    .settings-accordion {
         display: flex;
         flex-direction: column;
-        width: 100%;
-        min-height: calc(100vh - 80px);
+        gap: 12px;
     }
 
-    /* شريط التنقل الأفقي */
-    .mobile-tabs-nav {
+    /* ---------- كل قسم ---------- */
+    .settings-section {
+        background: var(--somer-surface);
+        border: 1px solid var(--somer-border);
+        border-radius: 20px;
+        box-shadow: 0 3px 12px var(--somer-shadow);
+        overflow: hidden;
+        transition: border-color .25s ease, box-shadow .25s ease, background .3s ease;
+    }
+
+        .settings-section:hover {
+            border-color: var(--somer-primary);
+            box-shadow: 0 6px 20px var(--somer-shadow-lg);
+        }
+
+        .settings-section[open] {
+            border-color: var(--somer-primary);
+            box-shadow: 0 6px 20px var(--somer-shadow-lg);
+        }
+
+    /* ---------- رأس القسم (summary) ---------- */
+    .section-header {
         display: flex;
-        overflow-x: auto;
-        background: white;
-        padding: 10px;
-        gap: 8px;
-        position: sticky;
-        top: 80px;
-        z-index: 90;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 18px;
+        cursor: pointer;
+        list-style: none;
+        user-select: none;
+        transition: background .2s ease;
+        -webkit-tap-highlight-color: transparent;
     }
 
-        .mobile-tabs-nav::-webkit-scrollbar {
+        .section-header::-webkit-details-marker {
             display: none;
         }
 
-    .mobile-tab-btn {
+        .section-header::marker {
+            content: "";
+        }
+
+        .section-header:hover {
+            background: var(--somer-surface-2);
+        }
+
+    .settings-section[open] .section-header {
+        background: var(--somer-surface-2);
+        border-bottom: 1px solid var(--somer-border);
+    }
+
+    /* ---------- أيقونة القسم ---------- */
+    .section-icon {
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+        transition: transform .25s ease;
+    }
+
+    .settings-section[open] .section-icon {
+        transform: scale(1.08);
+    }
+
+    .general-icon {
+        background: var(--somer-primary-light);
+        color: var(--somer-primary);
+    }
+
+    .notifications-icon {
+        background: rgba(232, 181, 62, .16);
+        color: var(--somer-gold);
+    }
+
+    .privacy-icon {
+        background: rgba(21, 150, 108, .15);
+        color: #15966c;
+    }
+
+    [data-theme="dark"] .privacy-icon {
+        background: rgba(52, 211, 153, .15);
+        color: #34d399;
+    }
+
+    .appearance-icon {
+        background: rgba(139, 92, 246, .15);
+        color: #7c3aed;
+    }
+
+    [data-theme="dark"] .appearance-icon {
+        background: rgba(167, 139, 250, .18);
+        color: #a78bfa;
+    }
+
+    .language-icon {
+        background: rgba(59, 130, 246, .15);
+        color: #3b82f6;
+    }
+
+    [data-theme="dark"] .language-icon {
+        background: rgba(96, 165, 250, .18);
+        color: #60a5fa;
+    }
+
+    .security-icon {
+        background: rgba(220, 38, 38, .12);
+        color: #dc2626;
+    }
+
+    [data-theme="dark"] .security-icon {
+        background: rgba(248, 113, 113, .18);
+        color: #f87171;
+    }
+
+    /* ---------- نص القسم ---------- */
+    .section-text {
+        flex: 1;
+        min-width: 0;
         display: flex;
         flex-direction: column;
-        align-items: center;
-        min-width: 70px;
-        padding: 10px 15px;
-        background: #f1f5f9;
-        border: none;
-        border-radius: 12px;
-        cursor: pointer;
-        transition: all 0.3s;
+        gap: 3px;
+    }
+
+        .section-text strong {
+            font-size: .98rem;
+            font-weight: 900;
+            color: var(--somer-text);
+            line-height: 1.3;
+        }
+
+        .section-text small {
+            font-size: .74rem;
+            color: var(--somer-text-muted);
+            line-height: 1.4;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+    /* ---------- سهم القسم ---------- */
+    .section-chevron {
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--somer-surface);
+        color: var(--somer-text-muted);
         font-size: 12px;
-        font-weight: 500;
-        color: #475569;
-        white-space: nowrap;
+        transition: transform .3s ease, background .2s, color .2s;
     }
 
-        .mobile-tab-btn span:first-child {
-            font-size: 20px;
-            margin-bottom: 4px;
-        }
-
-        .mobile-tab-btn.active {
-            background: #2563eb;
-            color: white;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-        }
-
-    .mobile-content {
-        flex: 1;
-        padding: 15px;
-        width: 100%;
-        box-sizing: border-box;
+    .section-header:hover .section-chevron {
+        color: var(--somer-primary);
     }
 
-    .mobile-card {
-        background: white;
-        border-radius: 16px;
-        padding: 20px;
-        margin-bottom: 15px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    .settings-section[open] .section-chevron {
+        transform: rotate(180deg);
+        background: var(--somer-primary);
+        color: #fff;
     }
 
-        .mobile-card h3 {
-            margin: 0 0 20px 0;
-            font-size: 18px;
-            font-weight: 600;
-            color: #1e293b;
-            padding-bottom: 12px;
-            border-bottom: 2px solid #e2e8f0;
+    /* ---------- محتوى القسم ---------- */
+    .section-content {
+        padding: 16px 18px 18px;
+        animation: sectionContentOpen .3s ease-out;
+    }
+
+    @@keyframes sectionContentOpen {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    /* ---------- عنوان فرعي داخل القسم ---------- */
+    .subsection-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 14px 0 8px;
+        padding-right: 4px;
+        font-size: .78rem;
+        font-weight: 900;
+        color: var(--somer-primary);
+        text-transform: uppercase;
+        letter-spacing: .3px;
+    }
+
+        .subsection-label:first-child {
+            margin-top: 0;
         }
 
-    .mobile-setting-item {
+        .subsection-label::before {
+            content: "";
+            width: 4px;
+            height: 14px;
+            border-radius: 3px;
+            background: var(--somer-primary);
+        }
+
+    /* ---------- عنصر إعداد ---------- */
+    .setting-item {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 15px 0;
-        border-bottom: 1px solid #f1f5f9;
-        gap: 12px;
-        flex-wrap: wrap;
+        gap: 14px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--somer-border);
     }
 
-        .mobile-setting-item:last-child {
+        .setting-item:last-child {
             border-bottom: none;
+            padding-bottom: 0;
         }
 
-        .mobile-setting-item .setting-info {
-            flex: 1;
-            min-width: 200px;
-        }
+    .setting-info {
+        flex: 1;
+        min-width: 0;
+    }
 
-        .mobile-setting-item label {
-            font-weight: 600;
-            font-size: 16px;
-            color: #1e293b;
+        .setting-info label {
             display: block;
-            margin-bottom: 4px;
+            font-size: .9rem;
+            font-weight: 800;
+            color: var(--somer-text);
+            margin-bottom: 3px;
+            cursor: pointer;
         }
 
-        .mobile-setting-item p {
-            font-size: 13px;
-            color: #64748b;
+        .setting-info p {
             margin: 0;
-            line-height: 1.4;
+            font-size: .74rem;
+            color: var(--somer-text-muted);
+            line-height: 1.5;
         }
 
-    /* تحسين المفاتيح التبديلية */
+    /* ---------- مفتاح التبديل ---------- */
     .toggle-switch {
         position: relative;
         display: inline-block;
         width: 50px;
         height: 28px;
+        flex-shrink: 0;
     }
 
         .toggle-switch input {
@@ -491,547 +749,890 @@
     .toggle-slider {
         position: absolute;
         cursor: pointer;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background-color: #cbd5e1;
-        transition: .4s;
+        inset: 0;
+        background: #cbd5e1;
         border-radius: 34px;
+        transition: background .3s ease;
     }
 
-        .toggle-slider:before {
-            position: absolute;
-            content: "";
-            height: 22px;
-            width: 22px;
-            left: 3px;
-            bottom: 3px;
-            background-color: white;
-            transition: .4s;
-            border-radius: 50%;
-        }
-
-    input:checked + .toggle-slider {
-        background-color: #2563eb;
+    [data-theme="dark"] .toggle-slider {
+        background: #4a5568;
     }
 
-        input:checked + .toggle-slider:before {
+    .toggle-slider::before {
+        content: "";
+        position: absolute;
+        height: 22px;
+        width: 22px;
+        left: 3px;
+        bottom: 3px;
+        background: #fff;
+        border-radius: 50%;
+        transition: transform .3s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, .2);
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+        background: var(--somer-primary);
+    }
+
+        .toggle-switch input:checked + .toggle-slider::before {
             transform: translateX(22px);
         }
 
-    .mobile-select {
-        width: 120px;
-        padding: 10px;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        background: #f8fafc;
-        font-size: 14px;
-        color: #1e293b;
+    /* ---------- القوائم المنسدلة ---------- */
+    .settings-select {
+        min-width: 140px;
+        padding: 10px 14px;
+        border: 1px solid var(--somer-border);
+        border-radius: 12px;
+        background-color: var(--somer-surface-2);
+        color: var(--somer-text);
+        font-family: inherit;
+        font-size: .82rem;
+        font-weight: 700;
         cursor: pointer;
         appearance: none;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23475569' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23788191' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
         background-repeat: no-repeat;
-        background-position: left 10px center;
+        background-position: left 12px center;
+        padding-left: 34px;
+        transition: border-color .2s, box-shadow .2s;
     }
 
-    .mobile-btn {
-        padding: 10px 20px;
-        border-radius: 10px;
-        font-size: 14px;
-        font-weight: 500;
-        white-space: nowrap;
+        .settings-select:focus {
+            outline: none;
+            border-color: var(--somer-primary);
+            box-shadow: 0 0 0 3px rgba(36, 75, 167, .12);
+        }
+
+    [data-theme="dark"] .settings-select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239aa3b2' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    }
+
+    /* ---------- منطقة الخطر ---------- */
+    .danger-zone {
+        margin-top: 16px;
+        padding: 14px;
+        border: 1.5px solid rgba(220, 38, 38, .3);
+        border-radius: 16px;
+        background: rgba(220, 38, 38, .04);
+    }
+
+    [data-theme="dark"] .danger-zone {
+        background: rgba(220, 38, 38, .08);
+        border-color: rgba(248, 113, 113, .35);
+    }
+
+    .danger-zone-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(220, 38, 38, .2);
+        font-size: .82rem;
+        font-weight: 900;
+        color: #dc2626;
+    }
+
+    [data-theme="dark"] .danger-zone-header {
+        color: #f87171;
+        border-bottom-color: rgba(248, 113, 113, .2);
+    }
+
+    .danger-zone .setting-item {
+        border-bottom-color: rgba(220, 38, 38, .15);
+    }
+
+    [data-theme="dark"] .danger-zone .setting-item {
+        border-bottom-color: rgba(248, 113, 113, .18);
+    }
+
+    /* ---------- أزرار ---------- */
+    .btn-primary,
+    .btn-soft,
+    .btn-danger,
+    .btn-save,
+    .btn-reset {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 20px;
+        border-radius: 13px;
+        font-family: inherit;
+        font-size: .85rem;
+        font-weight: 900;
         border: none;
         cursor: pointer;
-        transition: all 0.3s;
+        transition: all .2s ease;
+        white-space: nowrap;
     }
 
-    .mobile-full-btn {
+    .btn-primary {
+        background: var(--somer-primary);
+        color: #fff;
+    }
+
+        .btn-primary:hover {
+            background: var(--somer-primary-dark);
+            transform: translateY(-1px);
+        }
+
+    .btn-soft {
+        background: var(--somer-surface-2);
+        color: var(--somer-text);
+        border: 1px solid var(--somer-border);
+    }
+
+        .btn-soft:hover {
+            background: var(--somer-primary-light);
+            color: var(--somer-primary);
+            border-color: var(--somer-primary);
+        }
+
+    .btn-danger {
+        background: rgba(220, 38, 38, .12);
+        color: #dc2626;
+        border: 1px solid rgba(220, 38, 38, .25);
+    }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            color: #fff;
+            border-color: #dc2626;
+        }
+
+    [data-theme="dark"] .btn-danger {
+        background: rgba(248, 113, 113, .15);
+        color: #f87171;
+    }
+
+        [data-theme="dark"] .btn-danger:hover {
+            background: #dc2626;
+            color: #fff;
+        }
+
+    .btn-small {
+        padding: 9px 14px;
+        font-size: .78rem;
+    }
+
+    .btn-full {
         width: 100%;
         padding: 14px;
-        border-radius: 12px;
-        font-size: 16px;
-        font-weight: 600;
-        margin-top: 10px;
-        border: none;
-        cursor: pointer;
-        transition: all 0.3s;
+        margin-top: 12px;
     }
 
-    .mobile-colors {
+    /* ---------- الألوان ---------- */
+    .color-themes {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 15px;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 10px;
+        margin-bottom: 16px;
     }
 
     .color-theme {
+        position: relative;
         width: 100%;
         aspect-ratio: 1;
         border-radius: 50%;
         cursor: pointer;
-        transition: all 0.3s;
+        transition: all .25s ease;
         border: 3px solid transparent;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, .12);
     }
 
-        .color-theme.selected {
-            border-color: #1e293b;
+        .color-theme:hover {
             transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, .2);
         }
 
-    .mobile-font-sizes {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
+        .color-theme.selected {
+            border-color: var(--somer-text);
+            transform: scale(1.12);
+        }
+
+            .color-theme.selected::after {
+                content: "✓";
+                position: absolute;
+                inset: 0;
+                display: grid;
+                place-items: center;
+                color: #fff;
+                font-size: 20px;
+                font-weight: 900;
+                text-shadow: 0 2px 4px rgba(0, 0, 0, .5);
+            }
+
+    /* ---------- حجم الخط ---------- */
+    .font-size-options {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
     }
 
     .font-size-option {
-        flex: 1;
-        min-width: calc(50% - 5px);
-        padding: 12px;
-        border: 2px solid #e2e8f0;
-        border-radius: 10px;
-        background: white;
+        padding: 12px 8px;
+        border: 1.5px solid var(--somer-border);
+        border-radius: 12px;
+        background: var(--somer-surface-2);
+        color: var(--somer-text);
+        font-family: inherit;
+        font-size: .82rem;
+        font-weight: 800;
         cursor: pointer;
-        transition: all 0.3s;
-        font-size: 14px;
-        font-weight: 500;
+        transition: all .2s ease;
     }
 
-        .font-size-option.active {
-            background: #2563eb;
-            color: white;
-            border-color: #2563eb;
+        .font-size-option:hover {
+            border-color: var(--somer-primary);
+            color: var(--somer-primary);
         }
 
-    .mobile-languages {
+        .font-size-option.active {
+            background: var(--somer-primary);
+            color: #fff;
+            border-color: var(--somer-primary);
+            box-shadow: 0 4px 12px rgba(36, 75, 167, .28);
+        }
+
+    /* ---------- اللغات ---------- */
+    .language-options {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 8px;
     }
 
     .language-option {
         display: flex;
         align-items: center;
-        gap: 15px;
-        padding: 15px;
-        border: 2px solid #e2e8f0;
-        border-radius: 12px;
-        background: white;
+        gap: 12px;
+        padding: 14px 16px;
+        border: 1.5px solid var(--somer-border);
+        border-radius: 14px;
+        background: var(--somer-surface-2);
+        color: var(--somer-text);
+        font-family: inherit;
+        font-size: .9rem;
+        font-weight: 800;
         cursor: pointer;
-        transition: all 0.3s;
-        font-size: 16px;
-        font-weight: 500;
+        transition: all .2s ease;
+        text-align: right;
     }
 
+        .language-option:hover {
+            border-color: var(--somer-primary);
+            background: var(--somer-primary-light);
+        }
+
         .language-option.active {
-            background: #2563eb;
-            color: white;
-            border-color: #2563eb;
+            border-color: var(--somer-primary);
+            background: var(--somer-primary-light);
+            color: var(--somer-primary);
         }
 
-        .language-option span {
-            font-size: 24px;
-        }
+    .lang-flag {
+        font-size: 1.5rem;
+        line-height: 1;
+    }
 
-    .mobile-form {
+    .lang-name {
+        flex: 1;
+    }
+
+    .lang-check {
+        opacity: 0;
+        color: var(--somer-primary);
+        font-size: 16px;
+        transition: opacity .2s;
+    }
+
+    .language-option.active .lang-check {
+        opacity: 1;
+    }
+
+    /* ---------- كلمة المرور ---------- */
+    .password-form {
         display: flex;
         flex-direction: column;
-        gap: 15px;
+        gap: 12px;
+        margin-bottom: 16px;
     }
 
     .form-group {
         display: flex;
         flex-direction: column;
-        gap: 5px;
+        gap: 6px;
     }
 
         .form-group label {
-            font-size: 14px;
-            font-weight: 600;
-            color: #1e293b;
+            font-size: .82rem;
+            font-weight: 800;
+            color: var(--somer-text);
         }
 
-    .mobile-input {
-        padding: 12px;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        font-size: 16px;
-        background: #f8fafc;
-        transition: all 0.3s;
-    }
-
-        .mobile-input:focus {
-            outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
-
-    .mobile-sessions {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .mobile-session-item {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        padding: 15px;
-        background: #f8fafc;
+    .settings-input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1.5px solid var(--somer-border);
         border-radius: 12px;
-        border: 1px solid #e2e8f0;
+        background: var(--somer-surface-2);
+        color: var(--somer-text);
+        font-family: inherit;
+        font-size: .9rem;
+        font-weight: 600;
+        transition: border-color .2s, box-shadow .2s;
+        -webkit-user-select: text;
+        user-select: text;
+    }
+
+        .settings-input:focus {
+            outline: none;
+            border-color: var(--somer-primary);
+            box-shadow: 0 0 0 3px rgba(36, 75, 167, .12);
+        }
+
+        .settings-input::placeholder {
+            color: var(--somer-text-muted);
+        }
+
+    /* ---------- الجلسات ---------- */
+    .sessions-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .session-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border: 1px solid var(--somer-border);
+        border-radius: 14px;
+        background: var(--somer-surface-2);
+        transition: border-color .2s;
+    }
+
+        .session-item:hover {
+            border-color: var(--somer-primary);
+        }
+
+    .session-icon {
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+        border-radius: 12px;
+        background: var(--somer-surface);
+        border: 1px solid var(--somer-border);
+        color: var(--somer-text-muted);
+        display: grid;
+        place-items: center;
+        font-size: 15px;
+    }
+
+    .session-icon-current {
+        background: var(--somer-primary-light);
+        border-color: var(--somer-primary-light);
+        color: var(--somer-primary);
     }
 
     .session-info {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
+        flex: 1;
+        min-width: 0;
     }
 
-    .session-device {
-        font-weight: 600;
+        .session-info strong {
+            display: block;
+            font-size: .84rem;
+            font-weight: 900;
+            color: var(--somer-text);
+            margin-bottom: 2px;
+        }
+
+        .session-info small {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: .72rem;
+            color: var(--somer-text-muted);
+        }
+
+            .session-info small i {
+                color: var(--somer-gold);
+            }
+
+    .session-active {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 20px;
+        background: rgba(21, 150, 108, .15);
+        color: #15966c;
+        font-size: .7rem;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    [data-theme="dark"] .session-active {
+        background: rgba(52, 211, 153, .18);
+        color: #34d399;
+    }
+
+    .session-active::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+        animation: sessionPulse 1.5s infinite;
+    }
+
+    @@keyframes sessionPulse {
+        0%, 100%
+
+    {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: .4;
+    }
+
+    }
+
+    /* ---------- الإجراءات النهائية ---------- */
+    .settings-actions {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px dashed var(--somer-border);
+    }
+
+    .btn-save {
+        padding: 15px 24px;
+        background: linear-gradient(120deg, var(--somer-primary-dark), var(--somer-primary));
+        color: #fff;
+        font-size: .92rem;
+        box-shadow: 0 6px 18px rgba(36, 75, 167, .3);
+    }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(36, 75, 167, .4);
+        }
+
+    .btn-reset {
+        padding: 15px 22px;
+        background: var(--somer-surface);
+        color: #dc2626;
+        border: 1.5px solid rgba(220, 38, 38, .35);
+        font-size: .88rem;
+    }
+
+        .btn-reset:hover {
+            background: rgba(220, 38, 38, .1);
+            border-color: #dc2626;
+        }
+
+    [data-theme="dark"] .btn-reset {
+        color: #f87171;
+        border-color: rgba(248, 113, 113, .4);
+    }
+
+        [data-theme="dark"] .btn-reset:hover {
+            background: rgba(248, 113, 113, .15);
+            border-color: #f87171;
+        }
+
+    /* ---------- Toast ---------- */
+    .settings-toast {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 22px;
+        border-radius: 14px;
+        background: #10b981;
+        color: #fff;
+        font-size: .88rem;
+        font-weight: 800;
+        z-index: 9999;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, .25);
+        animation: toastIn .3s ease-out;
+    }
+
+    @@keyframes toastIn {
+        from
+
+    {
+        opacity: 0;
+        transform: translate(-50%, -20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+
+    }
+
+    /* ---------- استجابة ---------- */
+    @@media (max-width: 600px) {
+        .settings-page
+
+    {
+        padding: 10px 10px 32px;
+    }
+
+    .settings-hero {
+        padding: 16px;
+        gap: 12px;
+        border-radius: 20px;
+    }
+
+    .hero-icon {
+        width: 46px;
+        height: 46px;
+        flex-basis: 46px;
+        font-size: 18px;
+    }
+
+    .hero-text h1 {
+        font-size: 1.3rem;
+    }
+
+    .hero-text p {
+        font-size: .74rem;
+    }
+
+    .section-header {
+        padding: 14px;
+        gap: 11px;
+    }
+
+    .section-icon {
+        width: 40px;
+        height: 40px;
+        flex-basis: 40px;
+        font-size: 16px;
+    }
+
+    .section-text strong {
+        font-size: .9rem;
+    }
+
+    .section-text small {
+        font-size: .68rem;
+    }
+
+    .section-chevron {
+        width: 28px;
+        height: 28px;
+        flex-basis: 28px;
+    }
+
+    .section-content {
+        padding: 14px 14px 16px;
+    }
+
+    .setting-item {
+        flex-wrap: wrap;
+        padding: 12px 0;
+    }
+
+    .setting-info {
+        flex-basis: calc(100% - 62px);
+    }
+
+        .setting-info p {
+            font-size: .7rem;
+        }
+
+    .settings-select {
+        min-width: 100%;
+        margin-top: 8px;
+    }
+
+    .color-themes {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 8px;
+    }
+
+    .font-size-options {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .settings-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .btn-reset {
+        order: -1;
+    }
+
+    .session-item {
+        flex-wrap: wrap;
+    }
+
+    .session-info {
+        flex-basis: calc(100% - 56px);
+    }
+
+    .session-active,
+    .session-item .btn-soft {
+        margin-right: 52px;
+    }
+
+    }
+
+    @@media (max-width: 360px) {
+        .settings-hero
+
+    {
+        padding: 14px;
+    }
+
+    .hero-icon {
+        width: 40px;
+        height: 40px;
+        flex-basis: 40px;
+        font-size: 16px;
+    }
+
+    .hero-text h1 {
+        font-size: 1.15rem;
+    }
+
+    .section-icon {
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
         font-size: 14px;
     }
 
-    .session-location {
-        font-size: 13px;
-        color: #64748b;
+    .section-text small {
+        display: none;
     }
 
-    .session-active {
-        color: #059669;
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-    .mobile-small-btn {
-        padding: 8px 15px;
-        border-radius: 8px;
-        font-size: 13px;
-        border: none;
-        cursor: pointer;
-        background: #fee2e2;
-        color: #dc2626;
-        font-weight: 500;
-    }
-
-    .mobile-actions {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        margin-top: 20px;
-        padding: 0 5px 20px;
-    }
-
-    .save-all-btn {
-        background: linear-gradient(135deg, #2563eb, #1e40af);
-        color: white;
-    }
-
-    .reset-btn {
-        background: white;
-        color: #dc2626;
-        border: 2px solid #dc2626 !important;
-    }
-
-    .danger-btn {
-        background: #fee2e2;
-        color: #dc2626;
-        border: none;
-        cursor: pointer;
-    }
-
-        .danger-btn.delete {
-            background: #dc2626;
-            color: white;
-        }
-
-    .danger-zone {
-        border: 2px solid #fee2e2;
-    }
-
-    /* تحسينات للأجهزة اللوحية */
-    @@media (min-width: 768px) {
-        .mobile-content
-
-    {
-        max-width: 768px;
-        margin: 0 auto;
-    }
-
-    .mobile-tabs-nav {
-        justify-content: center;
-    }
-
-    .mobile-tab-btn {
-        min-width: 100px;
-        padding: 12px 20px;
-    }
-
-    }
-
-    /* تحسينات للشاشات المتوسطة */
-    @@media (min-width: 1024px) {
-        .mobile-content
-
-    {
-        max-width: 900px;
-    }
-
-    .mobile-tabs-nav {
-        max-width: 900px;
-        margin: 0 auto;
+    .color-theme {
+        aspect-ratio: 1;
     }
 
     }
 </style>
 
-<script>
-    // تبديل التبويبات
-    document.querySelectorAll('.mobile-tab-btn').forEach(item => {
-        item.addEventListener('click', () => {
-            const tabId = item.getAttribute('data-tab');
+@section Scripts {
+    <script>
+        (function () {
+            'use strict';
 
-            // تحديث حالة التبويبات
-            document.querySelectorAll('.mobile-tab-btn').forEach(nav => nav.classList.remove('active'));
-            item.classList.add('active');
+            const html = document.documentElement;
 
-            document.querySelectorAll('.settings-tab').forEach(tab => tab.classList.remove('active'));
-            document.getElementById(`${tabId}-tab`).classList.add('active');
-
-            // التمرير إلى أعلى المحتوى
-            document.querySelector('.mobile-content').scrollIntoView({ behavior: 'smooth' });
-        });
-    });
-
-    // ألوان المظهر
-    document.querySelectorAll('.color-theme').forEach(theme => {
-        theme.addEventListener('click', () => {
-            document.querySelectorAll('.color-theme').forEach(t => t.classList.remove('selected'));
-            theme.classList.add('selected');
-            const color = theme.getAttribute('data-color');
-            // تطبيق تغيير اللون
-            document.documentElement.style.setProperty('--primary', getComputedStyle(theme).background);
-        });
-    });
-
-    // حجم الخط
-    document.querySelectorAll('.font-size-option').forEach(option => {
-        option.addEventListener('click', () => {
-            document.querySelectorAll('.font-size-option').forEach(opt => opt.classList.remove('active'));
-            option.classList.add('active');
-            const size = option.getAttribute('data-size');
-            let fontSize = '16px';
-            if (size === 'small') fontSize = '14px';
-            else if (size === 'medium') fontSize = '16px';
-            else if (size === 'large') fontSize = '18px';
-            else if (size === 'xlarge') fontSize = '20px';
-            document.body.style.fontSize = fontSize;
-        });
-    });
-
-    // اللغة
-    document.querySelectorAll('.language-option').forEach(option => {
-        option.addEventListener('click', () => {
-            document.querySelectorAll('.language-option').forEach(opt => opt.classList.remove('active'));
-            option.classList.add('active');
-            const lang = option.getAttribute('data-lang');
-            // تغيير اللغة
-            console.log('Language changed to:', lang);
-        });
-    });
-
-    // حفظ جميع الإعدادات
-    function saveAllSettings() {
-        const settings = {
-            darkMode: document.getElementById('darkModeToggle')?.checked,
-            autoPlay: document.getElementById('autoPlayToggle')?.checked,
-            autoSave: document.getElementById('autoSaveToggle')?.checked,
-            itemsPerPage: document.getElementById('itemsPerPage')?.value,
-            courseOrder: document.getElementById('courseOrder')?.value,
-            newCoursesNotify: document.getElementById('newCoursesNotify')?.checked,
-            courseUpdatesNotify: document.getElementById('courseUpdatesNotify')?.checked,
-            offersNotify: document.getElementById('offersNotify')?.checked,
-            browserNotify: document.getElementById('browserNotify')?.checked,
-            achievementsNotify: document.getElementById('achievementsNotify')?.checked,
-            showProfile: document.getElementById('showProfileToggle')?.checked,
-            showProgress: document.getElementById('showProgressToggle')?.checked,
-            showAchievements: document.getElementById('showAchievementsToggle')?.checked
-        };
-
-        console.log('Saving settings:', settings);
-
-        // رسالة نجاح محسنة للهاتف
-        const successMessage = document.createElement('div');
-        successMessage.style.cssText = `
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #10b981;
-            color: white;
-            padding: 15px 20px;
-            border-radius: 12px;
-            font-size: 14px;
-            font-weight: 600;
-            z-index: 1000;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            animation: slideInDown 0.3s ease-out;
-        `;
-        successMessage.textContent = '✅ تم حفظ الإعدادات بنجاح!';
-        document.body.appendChild(successMessage);
-
-        setTimeout(() => {
-            successMessage.remove();
-        }, 3000);
-    }
-
-    function resetSettings() {
-        if (confirm('هل أنت متأكد من إعادة تعيين جميع الإعدادات إلى الوضع الافتراضي؟')) {
-            location.reload();
-        }
-    }
-
-    function changePassword() {
-        const current = document.getElementById('currentPassword')?.value;
-        const newPass = document.getElementById('newPassword')?.value;
-        const confirm = document.getElementById('confirmPassword')?.value;
-
-        if (!current || !newPass || !confirm) {
-            alert('الرجاء ملء جميع الحقول');
-            return;
-        }
-
-        if (newPass !== confirm) {
-            alert('كلمة المرور الجديدة وتأكيدها غير متطابقين');
-            return;
-        }
-
-        if (newPass.length < 6) {
-            alert('كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل');
-            return;
-        }
-
-        // رسالة نجاح محسنة
-        const successMessage = document.createElement('div');
-        successMessage.style.cssText = `
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #10b981;
-            color: white;
-            padding: 15px 20px;
-            border-radius: 12px;
-            font-size: 14px;
-            font-weight: 600;
-            z-index: 1000;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        `;
-        successMessage.textContent = '✅ تم تغيير كلمة المرور بنجاح';
-        document.body.appendChild(successMessage);
-
-        setTimeout(() => {
-            successMessage.remove();
-        }, 3000);
-    }
-
-    function exportData() {
-        alert('سيتم إعداد ملف تصدير بياناتك قريباً');
-    }
-
-    function deleteAccount() {
-        if (confirm('تحذير: هذا الإجراء لا يمكن التراجع عنه. هل أنت متأكد من حذف حسابك بشكل دائم؟')) {
-            if (confirm('الرجاء التأكيد مرة أخيرة: هل تريد حذف حسابك وجميع بياناتك؟')) {
-                alert('تم حذف الحساب بنجاح');
-                // توجيه إلى صفحة تسجيل الخروج
-                window.location.href = '/Account/Logout';
+            /* ===============================
+               Toast
+               =============================== */
+            function showToast(message, type = 'success') {
+                document.querySelector('.settings-toast')?.remove();
+                const toast = document.createElement('div');
+                toast.className = 'settings-toast';
+                toast.style.background = type === 'error' ? '#dc2626' : '#10b981';
+                toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${message}</span>`;
+                document.body.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity .3s';
+                    setTimeout(() => toast.remove(), 300);
+                }, 2800);
             }
-        }
-    }
 
-    function logoutSession(btn) {
-        const sessionItem = btn.closest('.session-item');
-        sessionItem.remove();
-        alert('تم تسجيل الخروج من هذا الجهاز');
-    }
-
-    function logoutAllSessions() {
-        if (confirm('هل تريد تسجيل الخروج من جميع الأجهزة؟')) {
-            alert('تم تسجيل الخروج من جميع الأجهزة');
-        }
-    }
-
-    // إضافة أنيميشن CSS
-    const styleSheet = document.createElement("style");
-    styleSheet.textContent = `
-        @@keyframes slideInDown {
-            from {
-                opacity: 0;
-                transform: translate(-50%, -20px);
+            /* ===============================
+               مزامنة الثيم مع الوضع الليلي
+               =============================== */
+            const darkToggle = document.getElementById('darkModeToggle');
+            if (darkToggle) {
+                darkToggle.checked = html.getAttribute('data-theme') === 'dark';
+                darkToggle.addEventListener('change', function () {
+                    const next = this.checked ? 'dark' : 'light';
+                    if (html.getAttribute('data-theme') !== next && typeof window.toggleTheme === 'function') {
+                        window.toggleTheme();
+                    } else {
+                        html.setAttribute('data-theme', next);
+                        try { localStorage.setItem('somer-theme', next); } catch (e) {}
+                    }
+                });
             }
-            to {
-                opacity: 1;
-                transform: translate(-50%, 0);
-            }
-        }
-    `;
-    document.head.appendChild(styleSheet);
 
-        // ==========================================
-    // ربط إعدادات المظهر بالثيم الحقيقي
-    // ==========================================
-    document.addEventListener('DOMContentLoaded', function () {
-        const THEME_KEY = 'somer-theme';
-        const html = document.documentElement;
-        const darkToggle = document.getElementById('darkModeToggle');
-
-        // مزامنة الـ checkbox مع الحالة الحالية
-        if (darkToggle) {
-            darkToggle.checked = (html.getAttribute('data-theme') === 'dark');
-            darkToggle.addEventListener('change', function () {
-                const theme = this.checked ? 'dark' : 'light';
-                // نستخدم الدالة العامة من _Layout
-                if (typeof window.toggleTheme === 'function' && theme !== html.getAttribute('data-theme')) {
-                    window.toggleTheme();
-                } else {
-                    html.setAttribute('data-theme', theme);
-                    localStorage.setItem(THEME_KEY, theme);
+            /* ===============================
+               الألوان
+               =============================== */
+            const savedColor = localStorage.getItem('somer-color') || 'blue';
+            document.querySelectorAll('.color-theme').forEach(el => {
+                if (el.getAttribute('data-color') === savedColor) {
+                    el.classList.add('selected');
                 }
+                el.addEventListener('click', () => {
+                    document.querySelectorAll('.color-theme').forEach(t => t.classList.remove('selected'));
+                    el.classList.add('selected');
+                    const colorKey = el.getAttribute('data-color');
+                    if (typeof window.applyColorTheme === 'function') {
+                        window.applyColorTheme(colorKey);
+                    }
+                    showToast('تم تغيير لون الثيم');
+                });
             });
-        }
 
-        // مزامنة أزرار الألوان (color themes) مع الثيم
-        const colorThemes = document.querySelectorAll('.color-theme');
-        colorThemes.forEach(themeEl => {
-            themeEl.addEventListener('click', () => {
-                const color = themeEl.getAttribute('data-color');
-                applyColorTheme(color);
-                localStorage.setItem('somer-color', color);
+            /* ===============================
+               حجم الخط
+               =============================== */
+            const savedSize = localStorage.getItem('somer-fontsize') || 'medium';
+            const fontSizeMap = { small: '14px', medium: '16px', large: '18px', xlarge: '20px' };
+
+            document.querySelectorAll('.font-size-option').forEach(option => {
+                if (option.getAttribute('data-size') === savedSize) {
+                    option.classList.add('active');
+                }
+                option.addEventListener('click', () => {
+                    document.querySelectorAll('.font-size-option').forEach(o => o.classList.remove('active'));
+                    option.classList.add('active');
+                    const size = option.getAttribute('data-size');
+                    document.body.style.fontSize = fontSizeMap[size] || '16px';
+                    localStorage.setItem('somer-fontsize', size);
+                    showToast('تم تغيير حجم الخط');
+                });
             });
-        });
 
-        // استعادة اللون المحفوظ
-        const savedColor = localStorage.getItem('somer-color');
-        if (savedColor) {
-            const el = document.querySelector(`.color-theme[data-color="${savedColor}"]`);
-            if (el) el.classList.add('selected');
-            applyColorTheme(savedColor);
-        }
-    });
+            if (fontSizeMap[savedSize]) {
+                document.body.style.fontSize = fontSizeMap[savedSize];
+            }
 
-    // تطبيق لون أساسي مخصص
-    function applyColorTheme(color) {
-        const themes = {
-            blue:   ['#2563eb', '#1e40af'],
-            purple: ['#7c3aed', '#5b21b6'],
-            green:  ['#059669', '#047857'],
-            orange: ['#ea580c', '#c2410c'],
-            red:    ['#dc2626', '#b91c1c'],
-            pink:   ['#ec4899', '#db2777']
-        };
-        const [primary, dark] = themes[color] || themes.blue;
-        document.documentElement.style.setProperty('--somer-primary', primary);
-        document.documentElement.style.setProperty('--somer-primary-dark', dark);
-    }
-</script>
+            /* ===============================
+               اللغة
+               =============================== */
+            document.querySelectorAll('.language-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    document.querySelectorAll('.language-option').forEach(o => o.classList.remove('active'));
+                    option.classList.add('active');
+                    showToast('تم تغيير اللغة');
+                });
+            });
+
+            /* ===============================
+               حفظ / إعادة تعيين
+               =============================== */
+            window.saveAllSettings = function () {
+                const settings = {
+                    darkMode: document.getElementById('darkModeToggle')?.checked,
+                    autoPlay: document.getElementById('autoPlayToggle')?.checked,
+                    autoSave: document.getElementById('autoSaveToggle')?.checked,
+                    itemsPerPage: document.getElementById('itemsPerPage')?.value,
+                    courseOrder: document.getElementById('courseOrder')?.value,
+                    newCoursesNotify: document.getElementById('newCoursesNotify')?.checked,
+                    courseUpdatesNotify: document.getElementById('courseUpdatesNotify')?.checked,
+                    offersNotify: document.getElementById('offersNotify')?.checked,
+                    browserNotify: document.getElementById('browserNotify')?.checked,
+                    achievementsNotify: document.getElementById('achievementsNotify')?.checked,
+                    showProfile: document.getElementById('showProfileToggle')?.checked,
+                    showProgress: document.getElementById('showProgressToggle')?.checked,
+                    showAchievements: document.getElementById('showAchievementsToggle')?.checked,
+                    language: document.querySelector('.language-option.active')?.dataset.lang
+                };
+
+                try { localStorage.setItem('somer-settings', JSON.stringify(settings)); } catch (e) {}
+
+                showToast('✅ تم حفظ جميع الإعدادات بنجاح');
+            };
+
+            window.resetSettings = function () {
+                if (!confirm('هل أنت متأكد من إعادة تعيين جميع الإعدادات إلى الوضع الافتراضي؟')) return;
+
+                ['somer-theme', 'somer-color', 'somer-fontsize', 'somer-settings'].forEach(k => {
+                    try { localStorage.removeItem(k); } catch (e) {}
+                });
+
+                document.body.style.fontSize = '';
+                location.reload();
+            };
+
+            /* ===============================
+               كلمة المرور
+               =============================== */
+            window.changePassword = function () {
+                const current = document.getElementById('currentPassword')?.value;
+                const newPass = document.getElementById('newPassword')?.value;
+                const confirm = document.getElementById('confirmPassword')?.value;
+
+                if (!current || !newPass || !confirm) {
+                    showToast('الرجاء ملء جميع الحقول', 'error');
+                    return;
+                }
+                if (newPass !== confirm) {
+                    showToast('كلمة المرور الجديدة وتأكيدها غير متطابقين', 'error');
+                    return;
+                }
+                if (newPass.length < 6) {
+                    showToast('كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'error');
+                    return;
+                }
+
+                showToast('✅ تم تغيير كلمة المرور بنجاح');
+                ['currentPassword', 'newPassword', 'confirmPassword'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+            };
+
+            /* ===============================
+               تصدير / حذف / جلسات
+               =============================== */
+            window.exportData = function () {
+                showToast('سيتم إعداد ملف تصدير بياناتك قريباً');
+            };
+
+            window.deleteAccount = function () {
+                if (!confirm('تحذير: هذا الإجراء لا يمكن التراجع عنه. هل أنت متأكد من حذف حسابك؟')) return;
+                if (!confirm('الرجاء التأكيد مرة أخيرة: سيتم حذف حسابك وجميع بياناتك نهائياً')) return;
+                showToast('تم حذف الحساب بنجاح');
+                setTimeout(() => { window.location.href = '/Account/Logout'; }, 1500);
+            };
+
+            window.logoutSession = function (btn) {
+                const item = btn.closest('.session-item');
+                if (item) item.remove();
+                showToast('تم تسجيل الخروج من هذا الجهاز');
+            };
+
+            window.logoutAllSessions = function () {
+                if (!confirm('هل تريد تسجيل الخروج من جميع الأجهزة؟')) return;
+                document.querySelectorAll('.session-item').forEach((item, i) => {
+                    if (i > 0) item.remove();
+                });
+                showToast('تم تسجيل الخروج من جميع الأجهزة');
+            };
+
+            /* ===============================
+               استعادة الحالة المحفوظة
+               =============================== */
+            document.addEventListener('DOMContentLoaded', () => {
+                try {
+                    const saved = JSON.parse(localStorage.getItem('somer-settings') || '{}');
+                    Object.keys(saved).forEach(key => {
+                        if (typeof saved[key] === 'boolean') {
+                            const el = document.getElementById(key);
+                            if (el && el.type === 'checkbox') el.checked = saved[key];
+                        }
+                    });
+                } catch (e) {}
+            });
+        })();
+    </script>
+}

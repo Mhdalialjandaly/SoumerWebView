@@ -8,9 +8,17 @@ namespace DataAccess
     {
         public ApplicationMapperProfile()
         {
+           
+            CreateMap<Conversation, ConversationDto>();
+            CreateMap<ConversationParticipant, ConversationParticipantDto>();
+
             // من User إلى UserDto
             CreateMap<User, UserDto>();
-
+            CreateMap<Message, MessageDto>()
+               .ForMember(d => d.SenderName, opt => opt.MapFrom(s => s.Sender != null ? s.Sender.FullName : null))
+               .ForMember(d => d.SenderAvatar, opt => opt.MapFrom(s => s.Sender != null ? s.Sender.AvatarUrl : null))
+               .ForMember(d => d.ReplyToSenderName, opt => opt.MapFrom(s => s.ReplyToMessage != null && s.ReplyToMessage.Sender != null ? s.ReplyToMessage.Sender.FullName : null))
+               .ForMember(d => d.ReplyToContent, opt => opt.MapFrom(s => s.ReplyToMessage != null && !s.ReplyToMessage.IsDeleted ? s.ReplyToMessage.Content : null));
             // من User إلى UserListDto
             CreateMap<User, UserListDto>();
 

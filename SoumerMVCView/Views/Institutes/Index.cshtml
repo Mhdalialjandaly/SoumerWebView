@@ -75,7 +75,7 @@
             @foreach (var institute in Model.Institutes)
             {
                 var phoneDigits = new string((institute.WhatsApp.Length > 0 ? institute.WhatsApp : institute.Phone)
-                    .Where(char.IsDigit).ToArray());
+                .Where(char.IsDigit).ToArray());
 
                 <article class="institute-card"
                          data-name="@institute.Name"
@@ -96,78 +96,81 @@
                             {
                                 <div class="institute-rating">
                                     <strong>@institute.Rating.Value.ToString("0.0")</strong>
-                                    <span class="stars" aria-label="التقييم">@for (var i = 0; i < 5; i++) { <i class="fa-solid fa-star"></i> }</span>
-                                </div>
-                            }
-                        </div>
-
-                        <div class="institute-image-wrap">
-                            @if (!string.IsNullOrWhiteSpace(institute.Image))
-                            {
-                                <img src="@institute.Image" alt="@institute.Name"
-                                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
-                                <div class="institute-image-fallback" style="display:none"><i class="fa-solid fa-school"></i></div>
-                            }
-                            else
-                            {
-                                <div class="institute-image-fallback"><i class="fa-solid fa-school"></i></div>
-                            }
-                        </div>
+                                    <span class="stars" aria-label="التقييم">@for (var i = 0; i < 5; i++) {
+                                    <i class="fa-solid fa-star"></i>
+                                }
+        </span>
+                            </div>
+                        }
                     </div>
 
-                    @if (!string.IsNullOrWhiteSpace(institute.Description))
-                    {
-                        <p class="institute-description">@institute.Description</p>
-                    }
-
-                    <div class="institute-subjects-title">المواد المتاحة</div>
-                    <div class="institute-subjects">
-                        @if (!string.IsNullOrWhiteSpace(institute.Subject))
+                    <div class="institute-image-wrap">
+                        @if (!string.IsNullOrWhiteSpace(institute.Image))
                         {
-                            <span class="institute-subject">
-                                <i class="fa-solid fa-book-open"></i>
-                                @institute.Subject
-                            </span>
+                            <img src="@institute.Image" alt="@institute.Name"
+                                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+                            <div class="institute-image-fallback" style="display:none"><i class="fa-solid fa-school"></i></div>
                         }
                         else
                         {
-                            <span class="institute-no-subject">لم تُحدد المواد بعد</span>
+                            <div class="institute-image-fallback"><i class="fa-solid fa-school"></i></div>
                         }
                     </div>
+                </div>
 
-                    <div class="institute-card-footer">
-                        <div class="institute-distance" data-lat="@institute.Latitude" data-lng="@institute.Longitude">
-                            <i class="fa-solid fa-location-crosshairs"></i>
-                            <span class="distance-text">الموقع</span>
-                        </div>
-                        <div class="institute-actions">
-                            @if (!string.IsNullOrWhiteSpace(institute.WhatsApp) || !string.IsNullOrWhiteSpace(institute.Phone))
-                            {
-                                <a class="institute-action whatsapp"
-                                   href="https://wa.me/@phoneDigits"
-                                   target="_blank" rel="noopener">
-                                    <i class="fa-brands fa-whatsapp"></i> واتساب
-                                </a>
-                            }
-                            @if (!string.IsNullOrWhiteSpace(institute.Phone))
-                            {
-                                <a class="institute-action call" href="tel:@institute.Phone">
-                                    <i class="fa-solid fa-phone"></i> اتصال
-                                </a>
-                            }
-                        </div>
+                @if (!string.IsNullOrWhiteSpace(institute.Description))
+                {
+                    <p class="institute-description">@institute.Description</p>
+                }
+
+                <div class="institute-subjects-title">المواد المتاحة</div>
+                <div class="institute-subjects">
+                    @if (!string.IsNullOrWhiteSpace(institute.Subject))
+                    {
+                        <span class="institute-subject">
+                            <i class="fa-solid fa-book-open"></i>
+                            @institute.Subject
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="institute-no-subject">لم تُحدد المواد بعد</span>
+                    }
+                </div>
+
+                <div class="institute-card-footer">
+                    <div class="institute-distance" data-lat="@institute.Latitude" data-lng="@institute.Longitude">
+                        <i class="fa-solid fa-location-crosshairs"></i>
+                        <span class="distance-text">الموقع</span>
                     </div>
-                </article>
-            }
-        </section>
+                    <div class="institute-actions">
+                        @if (!string.IsNullOrWhiteSpace(institute.WhatsApp) || !string.IsNullOrWhiteSpace(institute.Phone))
+                        {
+                            <a class="institute-action whatsapp"
+                               href="https://wa.me/@phoneDigits"
+                               target="_blank" rel="noopener">
+                                <i class="fa-brands fa-whatsapp"></i> واتساب
+                            </a>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(institute.Phone))
+                        {
+                            <a class="institute-action call" href="tel:@institute.Phone">
+                                <i class="fa-solid fa-phone"></i> اتصال
+                            </a>
+                        }
+                    </div>
+                </div>
+            </article>
+        }
+    </section>
 
-        <div class="institutes-no-results" id="institutesNoResults" hidden>
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <strong>لم نعثر على معاهد مطابقة</strong>
-            <span>جرّب البحث بكلمات أخرى أو اختر منطقة مختلفة.</span>
-        </div>
-    }
-    else
+    <div class="institutes-no-results" id="institutesNoResults" hidden>
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <strong>لم نعثر على معاهد مطابقة</strong>
+        <span>جرّب البحث بكلمات أخرى أو اختر منطقة مختلفة.</span>
+    </div>
+        }
+        else
     {
         <div class="institutes-empty">
             <i class="fa-solid fa-school"></i>
@@ -178,134 +181,568 @@
 </div>
 
 <style>
+    /* ==========================================
+           المعاهد - متوافقة مع الوضعين (فاتح/مظلم)
+           ========================================== */
     .institutes-page {
-        --inst-blue:#123f9e;--inst-blue-dark:#0d327f;--inst-gold:#e4b437;
-        --inst-ink:#111b43;--inst-muted:#788397;
-        max-width:1100px;margin:0 auto;padding:10px 8px 34px;
-        color:var(--inst-ink);font-family:'Tajawal','Cairo',sans-serif;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 10px 8px 34px;
+        color: var(--somer-text);
+        font-family: 'Tajawal', 'Cairo', sans-serif;
     }
-    .institutes-header {text-align:center;padding:12px 0 20px;}
-    .institutes-header h1 {margin:0;color:#101943;font-size:2rem;font-weight:900;}
-    .institutes-header p {margin:5px 0 0;color:var(--inst-muted);font-size:.88rem;}
+
+    .institutes-header {
+        text-align: center;
+        padding: 12px 0 20px;
+    }
+
+        .institutes-header h1 {
+            margin: 0;
+            color: var(--somer-primary);
+            font-size: 2rem;
+            font-weight: 900;
+        }
+
+        .institutes-header p {
+            margin: 5px 0 0;
+            color: var(--somer-text-muted);
+            font-size: .88rem;
+        }
+
+    /* ---------- الخريطة ---------- */
     .institutes-map-section {
-        height:220px;position:relative;overflow:hidden;border-radius:22px;
-        border:1px solid #e6e9ef;background:#edf1f4;margin-bottom:24px;
-        box-shadow:0 4px 14px #182b4809;
+        height: 220px;
+        position: relative;
+        overflow: hidden;
+        border-radius: 22px;
+        border: 1px solid var(--somer-border);
+        background: var(--somer-surface-2);
+        margin-bottom: 24px;
+        box-shadow: 0 4px 14px var(--somer-shadow);
+        transition: background .3s, border-color .3s;
     }
-    .institutes-map {height:100%;width:100%;z-index:1;}
+
+    .institutes-map {
+        height: 100%;
+        width: 100%;
+        z-index: 1;
+    }
+
     .map-empty-overlay {
-        position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;
-        align-items:center;justify-content:center;gap:7px;
-        background:
-          linear-gradient(35deg,transparent 46%,#fff 47%,#fff 49%,transparent 50%),
-          linear-gradient(120deg,transparent 44%,#dcebf2 45%,#dcebf2 49%,transparent 50%),
-          repeating-linear-gradient(15deg,#f5f6f5 0 34px,#e9edef 35px 37px);
-        pointer-events:none;text-align:center;
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        background: linear-gradient(35deg, transparent 46%, var(--somer-surface) 47%, var(--somer-surface) 49%, transparent 50%), linear-gradient(120deg, transparent 44%, var(--somer-border) 45%, var(--somer-border) 49%, transparent 50%), repeating-linear-gradient(15deg, var(--somer-surface-2) 0 34px, var(--somer-border) 35px 37px);
+        pointer-events: none;
+        text-align: center;
     }
-    .map-empty-pin {font-size:43px;color:var(--inst-blue);filter:drop-shadow(0 3px 2px #17243b35);}
-    .map-empty-overlay strong {font-size:1.05rem;font-weight:900;}
-    .map-empty-overlay small {color:var(--inst-muted);font-size:.76rem;}
+
+    [data-theme="dark"] .map-empty-overlay {
+        background: linear-gradient(35deg, transparent 46%, var(--somer-surface) 47%, var(--somer-surface) 49%, transparent 50%), linear-gradient(120deg, transparent 44%, var(--somer-border) 45%, var(--somer-border) 49%, transparent 50%), repeating-linear-gradient(15deg, #1a212b 0 34px, #2d3748 35px 37px);
+    }
+
+    .map-empty-pin {
+        font-size: 43px;
+        color: var(--somer-primary);
+        filter: drop-shadow(0 3px 2px rgba(23, 36, 59, .2));
+    }
+
+    [data-theme="dark"] .map-empty-pin {
+        filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .5));
+    }
+
+    .map-empty-overlay strong {
+        font-size: 1.05rem;
+        font-weight: 900;
+        color: var(--somer-text);
+    }
+
+    .map-empty-overlay small {
+        color: var(--somer-text-muted);
+        font-size: .76rem;
+    }
+
     .map-count {
-        position:absolute;bottom:12px;right:12px;z-index:3;padding:7px 12px;
-        border-radius:18px;background:#fff;color:var(--inst-blue);font-size:.75rem;font-weight:900;
-        box-shadow:0 2px 8px #00000012;
+        position: absolute;
+        bottom: 12px;
+        right: 12px;
+        z-index: 3;
+        padding: 7px 12px;
+        border-radius: 18px;
+        background: var(--somer-surface);
+        color: var(--somer-primary);
+        font-size: .75rem;
+        font-weight: 900;
+        box-shadow: 0 2px 8px var(--somer-shadow);
+        border: 1px solid var(--somer-border);
     }
-    .institutes-tools {margin-bottom:15px;}
+
+    /* ---------- أدوات البحث ---------- */
+    .institutes-tools {
+        margin-bottom: 15px;
+    }
+
     .institutes-search {
-        height:57px;display:flex;align-items:center;gap:12px;padding:0 17px;
-        border:1px solid #e2e6ed;border-radius:22px;background:#fff;
-        box-shadow:0 3px 12px #17243b08;
+        height: 57px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 17px;
+        border: 1px solid var(--somer-border);
+        border-radius: 22px;
+        background: var(--somer-surface);
+        box-shadow: 0 3px 12px var(--somer-shadow);
+        transition: background .3s, border-color .3s;
     }
-    .institutes-search>i {font-size:20px;color:#526174;}
-    .institutes-search input {
-        flex:1;min-width:0;border:0;outline:0;background:transparent;
-        font:inherit;font-size:.94rem;font-weight:700;color:var(--inst-ink);
+
+        .institutes-search > i {
+            font-size: 20px;
+            color: var(--somer-text-muted);
+        }
+
+        .institutes-search input {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            font: inherit;
+            font-size: .94rem;
+            font-weight: 700;
+            color: var(--somer-text);
+        }
+
+            .institutes-search input::placeholder {
+                color: var(--somer-text-muted);
+            }
+
+        .institutes-search button {
+            border: 0;
+            background: transparent;
+            color: var(--somer-text-muted);
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+    .institutes-filter-label {
+        margin: 15px 3px 9px;
+        font-size: .82rem;
+        font-weight: 900;
+        color: var(--somer-text);
     }
-    .institutes-search input::placeholder {color:#999;}
-    .institutes-search button {border:0;background:transparent;color:#8993a2;font-size:17px;}
-    .institutes-filter-label {margin:15px 3px 9px;font-size:.82rem;font-weight:900;}
-    .institutes-chips {display:flex;gap:10px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;}
-    .institutes-chips::-webkit-scrollbar {display:none;}
+
+    .institutes-chips {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        padding: 2px 2px 12px;
+        scrollbar-width: none;
+    }
+
+        .institutes-chips::-webkit-scrollbar {
+            display: none;
+        }
+
     .institute-chip {
-        flex:0 0 auto;min-width:105px;padding:10px 17px;border:1px solid #e6eaf0;
-        border-radius:24px;background:#fff;color:var(--inst-ink);
-        font:inherit;font-size:.86rem;font-weight:900;white-space:nowrap;cursor:pointer;
-        box-shadow:0 2px 5px #17243b08;
+        flex: 0 0 auto;
+        min-width: 105px;
+        padding: 10px 17px;
+        border: 1px solid var(--somer-border);
+        border-radius: 24px;
+        background: var(--somer-surface);
+        color: var(--somer-text);
+        font: inherit;
+        font-size: .86rem;
+        font-weight: 900;
+        white-space: nowrap;
+        cursor: pointer;
+        box-shadow: 0 2px 5px var(--somer-shadow);
+        transition: background .2s, border-color .2s, color .2s;
     }
-    .institute-chip.active {background:var(--inst-blue);border-color:var(--inst-blue);color:#fff;}
-    .institutes-list {display:flex;flex-direction:column;gap:16px;}
+
+        .institute-chip.active {
+            background: var(--somer-primary);
+            border-color: var(--somer-primary);
+            color: #fff;
+        }
+
+    /* ---------- قائمة المعاهد ---------- */
+    .institutes-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
     .institute-card {
-        padding:17px 18px 15px;border:1px solid #e7eaf0;border-radius:23px;
-        background:#fff;box-shadow:0 4px 15px #17243b0b;
+        padding: 17px 18px 15px;
+        border: 1px solid var(--somer-border);
+        border-radius: 23px;
+        background: var(--somer-surface);
+        box-shadow: 0 4px 15px var(--somer-shadow);
+        transition: background .3s, border-color .3s, transform .2s;
     }
-    .institute-card-top {display:grid;grid-template-columns:1fr minmax(38%,46%);gap:15px;align-items:center;}
-    .institute-info {min-width:0;}
-    .institute-info h2 {margin:0 0 10px;font-size:1.28rem;font-weight:900;color:#111a43;}
-    .institute-location {display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:.95rem;font-weight:700;}
-    .institute-location i {color:var(--inst-blue);font-size:1.1rem;}
-    .institute-rating {display:flex;align-items:center;gap:10px;}
-    .institute-rating strong {font-size:1rem;font-weight:900;}
-    .stars {display:flex;gap:3px;color:var(--inst-gold);font-size:.9rem;}
-    .institute-image-wrap {height:150px;overflow:hidden;border-radius:17px;background:#eef3f8;}
-    .institute-image-wrap img {width:100%;height:100%;object-fit:cover;display:block;}
-    .institute-image-fallback {height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#eaf1fa,#dce8f6);color:#214b9b;font-size:55px;}
-    .institute-description {margin:13px 0 0;color:var(--inst-muted);font-size:.82rem;line-height:1.7;}
-    .institute-subjects-title {margin:15px 0 9px;text-align:center;font-size:.9rem;font-weight:900;}
-    .institute-subjects {display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;}
+
+        .institute-card:hover {
+            border-color: var(--somer-primary);
+            transform: translateY(-2px);
+        }
+
+    .institute-card-top {
+        display: grid;
+        grid-template-columns: 1fr minmax(38%, 46%);
+        gap: 15px;
+        align-items: center;
+    }
+
+    .institute-info {
+        min-width: 0;
+    }
+
+        .institute-info h2 {
+            margin: 0 0 10px;
+            font-size: 1.28rem;
+            font-weight: 900;
+            color: var(--somer-text);
+        }
+
+    .institute-location {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+        font-size: .95rem;
+        font-weight: 700;
+        color: var(--somer-text);
+    }
+
+        .institute-location i {
+            color: var(--somer-primary);
+            font-size: 1.1rem;
+        }
+
+    .institute-rating {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .institute-rating strong {
+            font-size: 1rem;
+            font-weight: 900;
+            color: var(--somer-text);
+        }
+
+    .stars {
+        display: flex;
+        gap: 3px;
+        color: var(--somer-gold);
+        font-size: .9rem;
+    }
+
+    .institute-image-wrap {
+        height: 150px;
+        overflow: hidden;
+        border-radius: 17px;
+        background: var(--somer-surface-2);
+    }
+
+        .institute-image-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+    .institute-image-fallback {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--somer-primary-light);
+        color: var(--somer-primary);
+        font-size: 55px;
+    }
+
+    .institute-description {
+        margin: 13px 0 0;
+        color: var(--somer-text-muted);
+        font-size: .82rem;
+        line-height: 1.7;
+    }
+
+    .institute-subjects-title {
+        margin: 15px 0 9px;
+        text-align: center;
+        font-size: .9rem;
+        font-weight: 900;
+        color: var(--somer-text);
+    }
+
+    .institute-subjects {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+    }
+
     .institute-subject {
-        display:inline-flex;align-items:center;gap:8px;padding:9px 16px;
-        border-radius:13px;background:#f3f6fc;color:#243b68;font-size:.84rem;font-weight:900;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 16px;
+        border-radius: 13px;
+        background: var(--somer-primary-light);
+        color: var(--somer-primary);
+        font-size: .84rem;
+        font-weight: 900;
     }
-    .institute-subject i {color:#c39b39;}
-    .institute-no-subject {color:#8b95a5;font-size:.78rem;}
+
+        .institute-subject i {
+            color: var(--somer-gold);
+        }
+
+    .institute-no-subject {
+        color: var(--somer-text-muted);
+        font-size: .78rem;
+    }
+
     .institute-card-footer {
-        display:flex;align-items:center;justify-content:space-between;gap:12px;
-        margin-top:15px;padding-top:13px;border-top:1px solid #edf0f4;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 15px;
+        padding-top: 13px;
+        border-top: 1px solid var(--somer-border);
     }
-    .institute-distance {display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:.85rem;font-weight:800;}
-    .institute-distance i {font-size:1.1rem;color:#6b7280;}
-    .institute-actions {display:flex;gap:10px;align-items:center;}
+
+    .institute-distance {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+        font-size: .85rem;
+        font-weight: 800;
+        color: var(--somer-text);
+    }
+
+        .institute-distance i {
+            font-size: 1.1rem;
+            color: var(--somer-text-muted);
+        }
+
+    .institute-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
     .institute-action {
-        min-width:125px;min-height:43px;padding:8px 15px;display:inline-flex;
-        justify-content:center;align-items:center;gap:8px;border-radius:15px;
-        color:#fff;text-decoration:none;font-size:.86rem;font-weight:900;
+        min-width: 125px;
+        min-height: 43px;
+        padding: 8px 15px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        border-radius: 15px;
+        color: #fff;
+        text-decoration: none;
+        font-size: .86rem;
+        font-weight: 900;
+        transition: filter .2s, transform .2s;
     }
-    .institute-action:hover {color:#fff;filter:brightness(.95);}
-    .institute-action.whatsapp {background:#08a477;}
-    .institute-action.call {background:var(--inst-blue);}
-    .institutes-empty,.institutes-no-results {
-        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
-        padding:45px 20px;border:1px solid #e7ebf1;border-radius:22px;background:#fff;
-        color:var(--inst-muted);text-align:center;
+
+        .institute-action:hover {
+            color: #fff;
+            filter: brightness(.95);
+            transform: translateY(-1px);
+        }
+
+        .institute-action.whatsapp {
+            background: #08a477;
+        }
+
+        .institute-action.call {
+            background: var(--somer-primary);
+        }
+
+    [data-theme="dark"] .institute-action.whatsapp {
+        background: #059669;
     }
-    .institutes-empty>i,.institutes-no-results>i {font-size:42px;color:var(--inst-blue);}
-    .institutes-empty h2,.institutes-no-results strong {margin:0;color:var(--inst-ink);font-size:1.1rem;font-weight:900;}
-    .institutes-empty p,.institutes-no-results span {margin:0;font-size:.84rem;}
-    [hidden] {display:none!important;}
-    @@media(max-width:600px) {
-        .institutes-page {padding:4px 2px 28px;}
-        .institutes-header {padding:8px 0 17px;}
-        .institutes-header h1 {font-size:1.8rem;}
-        .institutes-map-section {height:175px;border-radius:18px;margin-bottom:17px;}
-        .institutes-search {height:53px;border-radius:18px;padding:0 14px;}
-        .institute-chip {min-width:92px;padding:9px 14px;}
-        .institute-card {padding:13px 12px 12px;border-radius:20px;}
-        .institute-card-top {grid-template-columns:1fr 48%;gap:9px;}
-        .institute-info h2 {font-size:1.05rem;margin-bottom:8px;}
-        .institute-location {font-size:.82rem;gap:6px;}
-        .institute-image-wrap {height:120px;border-radius:14px;}
-        .institute-rating {gap:7px;}
-        .stars {font-size:.75rem;gap:2px;}
-        .institute-description {font-size:.77rem;}
-        .institute-card-footer {align-items:flex-start;flex-direction:column;}
-        .institute-actions {width:100%;}
-        .institute-action {flex:1;min-width:0;min-height:42px;padding:7px 9px;font-size:.8rem;}
-        .institute-distance {font-size:.8rem;}
+
+    [data-theme="dark"] .institute-action.call {
+        background: #5b8def;
     }
-    @@media(max-width:360px) {
-        .institute-card-top {grid-template-columns:1fr 43%;}
-        .institute-image-wrap {height:105px;}
-        .institute-info h2 {font-size:.95rem;}
+
+    /* ---------- حالات فارغة ---------- */
+    .institutes-empty,
+    .institutes-no-results {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 45px 20px;
+        border: 1px solid var(--somer-border);
+        border-radius: 22px;
+        background: var(--somer-surface);
+        color: var(--somer-text-muted);
+        text-align: center;
+    }
+
+        .institutes-empty > i,
+        .institutes-no-results > i {
+            font-size: 42px;
+            color: var(--somer-primary);
+        }
+
+        .institutes-empty h2,
+        .institutes-no-results strong {
+            margin: 0;
+            color: var(--somer-text);
+            font-size: 1.1rem;
+            font-weight: 900;
+        }
+
+        .institutes-empty p,
+        .institutes-no-results span {
+            margin: 0;
+            font-size: .84rem;
+            color: var(--somer-text-muted);
+        }
+
+    [hidden] {
+        display: none !important;
+    }
+
+    /* ---------- استجابة ---------- */
+    @@media (max-width: 600px) {
+        .institutes-page {
+            padding: 4px 2px 28px;
+        }
+
+        .institutes-header {
+            padding: 8px 0 17px;
+        }
+
+            .institutes-header h1 {
+                font-size: 1.8rem;
+            }
+
+        .institutes-map-section {
+            height: 175px;
+            border-radius: 18px;
+            margin-bottom: 17px;
+        }
+
+        .institutes-search {
+            height: 53px;
+            border-radius: 18px;
+            padding: 0 14px;
+        }
+
+        .institute-chip {
+            min-width: 92px;
+            padding: 9px 14px;
+        }
+
+        .institute-card {
+            padding: 13px 12px 12px;
+            border-radius: 20px;
+        }
+
+        .institute-card-top {
+            grid-template-columns: 1fr 48%;
+            gap: 9px;
+        }
+
+        .institute-info h2 {
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+        }
+
+        .institute-location {
+            font-size: .82rem;
+            gap: 6px;
+        }
+
+        .institute-image-wrap {
+            height: 120px;
+            border-radius: 14px;
+        }
+
+        .institute-rating {
+            gap: 7px;
+        }
+
+        .stars {
+            font-size: .75rem;
+            gap: 2px;
+        }
+
+        .institute-description {
+            font-size: .77rem;
+        }
+
+        .institute-card-footer {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .institute-actions {
+            width: 100%;
+        }
+
+        .institute-action {
+            flex: 1;
+            min-width: 0;
+            min-height: 42px;
+            padding: 7px 9px;
+            font-size: .8rem;
+        }
+
+        .institute-distance {
+            font-size: .8rem;
+        }
+    }
+
+    @@media (max-width: 360px) {
+        .institute-card-top {
+            grid-template-columns: 1fr 43%;
+        }
+
+        .institute-image-wrap {
+            height: 105px;
+        }
+
+        .institute-info h2 {
+            font-size: .95rem;
+        }
+    }
+
+    /* ---------- تحسين Leaflet في الوضع المظلم ---------- */
+    [data-theme="dark"] .leaflet-container {
+        background: #1a212b !important;
+    }
+
+    [data-theme="dark"] .leaflet-popup-content-wrapper,
+    [data-theme="dark"] .leaflet-popup-tip {
+        background: var(--somer-surface) !important;
+        color: var(--somer-text) !important;
+    }
+
+    [data-theme="dark"] .leaflet-control-zoom a {
+        background: var(--somer-surface) !important;
+        color: var(--somer-text) !important;
+        border-color: var(--somer-border) !important;
     }
 </style>
 
@@ -316,109 +753,109 @@
 }
 
 @section Scripts {
-<script>
-(() => {
-    const cards = [...document.querySelectorAll('.institute-card')];
-    const search = document.getElementById('instituteSearch');
-    const clear = document.getElementById('clearInstituteSearch');
-    const noResults = document.getElementById('institutesNoResults');
-    const locationChips = [...document.querySelectorAll('[data-location]')];
-    const subjectChips = [...document.querySelectorAll('[data-subject]')];
+    <script>
+        (() => {
+            const cards = [...document.querySelectorAll('.institute-card')];
+            const search = document.getElementById('instituteSearch');
+            const clear = document.getElementById('clearInstituteSearch');
+            const noResults = document.getElementById('institutesNoResults');
+            const locationChips = [...document.querySelectorAll('[data-location]')];
+            const subjectChips = [...document.querySelectorAll('[data-subject]')];
 
-    let selectedLocation = 'all';
-    let selectedSubject = 'all';
+            let selectedLocation = 'all';
+            let selectedSubject = 'all';
 
-    function applyFilters() {
-        const query = (search?.value || '').trim().toLocaleLowerCase();
-        let visible = 0;
+            function applyFilters() {
+                const query = (search?.value || '').trim().toLocaleLowerCase();
+                let visible = 0;
 
-        cards.forEach(card => {
-            const matchesSearch = !query || (card.dataset.search || '').toLocaleLowerCase().includes(query);
-            const matchesLocation = selectedLocation === 'all' || card.dataset.location === selectedLocation;
-            const matchesSubject = selectedSubject === 'all' || card.dataset.subject === selectedSubject;
-            const show = matchesSearch && matchesLocation && matchesSubject;
-            card.hidden = !show;
-            if (show) visible++;
-        });
+                cards.forEach(card => {
+                    const matchesSearch = !query || (card.dataset.search || '').toLocaleLowerCase().includes(query);
+                    const matchesLocation = selectedLocation === 'all' || card.dataset.location === selectedLocation;
+                    const matchesSubject = selectedSubject === 'all' || card.dataset.subject === selectedSubject;
+                    const show = matchesSearch && matchesLocation && matchesSubject;
+                    card.hidden = !show;
+                    if (show) visible++;
+                });
 
-        if (noResults) noResults.hidden = visible > 0;
-    }
+                if (noResults) noResults.hidden = visible > 0;
+            }
 
-    locationChips.forEach(chip => chip.addEventListener('click', () => {
-        locationChips.forEach(x => x.classList.toggle('active', x === chip));
-        selectedLocation = chip.dataset.location;
-        applyFilters();
-    }));
+            locationChips.forEach(chip => chip.addEventListener('click', () => {
+                locationChips.forEach(x => x.classList.toggle('active', x === chip));
+                selectedLocation = chip.dataset.location;
+                applyFilters();
+            }));
 
-    subjectChips.forEach(chip => chip.addEventListener('click', () => {
-        subjectChips.forEach(x => x.classList.toggle('active', x === chip));
-        selectedSubject = chip.dataset.subject;
-        applyFilters();
-    }));
+            subjectChips.forEach(chip => chip.addEventListener('click', () => {
+                subjectChips.forEach(x => x.classList.toggle('active', x === chip));
+                selectedSubject = chip.dataset.subject;
+                applyFilters();
+            }));
 
-    search?.addEventListener('input', applyFilters);
-    clear?.addEventListener('click', () => {
-        if (search) { search.value = ''; applyFilters(); search.focus(); }
-    });
-
-    // خريطة حقيقية تظهر فقط عند وجود إحداثيات محفوظة للمعاهد.
-    const mapElement = document.getElementById('institutesMap');
-    const institutePoints = cards.map(card => ({
-        name: card.dataset.name,
-        lat: Number(card.querySelector('.institute-distance')?.dataset.lat),
-        lng: Number(card.querySelector('.institute-distance')?.dataset.lng)
-    })).filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng) && p.lat !== 0 && p.lng !== 0);
-
-    if (mapElement && institutePoints.length && window.L) {
-        const overlay = document.getElementById('mapEmptyOverlay');
-        if (overlay) overlay.remove();
-
-        const map = L.map(mapElement, { scrollWheelZoom: false });
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; OpenStreetMap'
-        }).addTo(map);
-
-        const bounds = [];
-        institutePoints.forEach(point => {
-            const marker = L.marker([point.lat, point.lng]).addTo(map);
-            marker.bindPopup(`<strong>${escapeHtml(point.name)}</strong>`);
-            bounds.push([point.lat, point.lng]);
-        });
-        map.fitBounds(bounds, { padding: [25, 25], maxZoom: 13 });
-    }
-
-    function escapeHtml(value) {
-        return String(value).replace(/[&<>"']/g, char => ({
-            '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-        }[char]));
-    }
-
-    // المسافة تحسب بعد موافقة الطالب على مشاركة موقعه.
-    const distanceLabels = [...document.querySelectorAll('.institute-distance')];
-    if (distanceLabels.some(el => el.dataset.lat && el.dataset.lng) && navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(position => {
-            const userLat = position.coords.latitude;
-            const userLng = position.coords.longitude;
-
-            distanceLabels.forEach(el => {
-                const lat = Number(el.dataset.lat), lng = Number(el.dataset.lng);
-                if (!Number.isFinite(lat) || !Number.isFinite(lng) || !lat || !lng) return;
-                const km = haversine(userLat, userLng, lat, lng);
-                const label = el.querySelector('.distance-text');
-                if (label) label.textContent = km < 1 ? `${Math.round(km * 1000)} م` : `${km.toFixed(1)} كم`;
+            search?.addEventListener('input', applyFilters);
+            clear?.addEventListener('click', () => {
+                if (search) { search.value = ''; applyFilters(); search.focus(); }
             });
-        }, () => { /* الموقع اختياري؛ تبقى عبارة "الموقع" عند الرفض */ }, {
-            enableHighAccuracy: false, timeout: 8000, maximumAge: 300000
-        });
-    }
 
-    function haversine(lat1, lon1, lat2, lon2) {
-        const rad = value => value * Math.PI / 180;
-        const dLat = rad(lat2 - lat1), dLon = rad(lon2 - lon1);
-        const a = Math.sin(dLat/2)**2 +
-            Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon/2)**2;
-        return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-    }
-})();
-</script>
+            // خريطة حقيقية تظهر فقط عند وجود إحداثيات محفوظة للمعاهد.
+            const mapElement = document.getElementById('institutesMap');
+            const institutePoints = cards.map(card => ({
+                name: card.dataset.name,
+                lat: Number(card.querySelector('.institute-distance')?.dataset.lat),
+                lng: Number(card.querySelector('.institute-distance')?.dataset.lng)
+            })).filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng) && p.lat !== 0 && p.lng !== 0);
+
+            if (mapElement && institutePoints.length && window.L) {
+                const overlay = document.getElementById('mapEmptyOverlay');
+                if (overlay) overlay.remove();
+
+                const map = L.map(mapElement, { scrollWheelZoom: false });
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(map);
+
+                const bounds = [];
+                institutePoints.forEach(point => {
+                    const marker = L.marker([point.lat, point.lng]).addTo(map);
+                    marker.bindPopup(`<strong>${escapeHtml(point.name)}</strong>`);
+                    bounds.push([point.lat, point.lng]);
+                });
+                map.fitBounds(bounds, { padding: [25, 25], maxZoom: 13 });
+            }
+
+            function escapeHtml(value) {
+                return String(value).replace(/[&<>"']/g, char => ({
+                    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+                }[char]));
+            }
+
+            // المسافة تحسب بعد موافقة الطالب على مشاركة موقعه.
+            const distanceLabels = [...document.querySelectorAll('.institute-distance')];
+            if (distanceLabels.some(el => el.dataset.lat && el.dataset.lng) && navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    const userLat = position.coords.latitude;
+                    const userLng = position.coords.longitude;
+
+                    distanceLabels.forEach(el => {
+                        const lat = Number(el.dataset.lat), lng = Number(el.dataset.lng);
+                        if (!Number.isFinite(lat) || !Number.isFinite(lng) || !lat || !lng) return;
+                        const km = haversine(userLat, userLng, lat, lng);
+                        const label = el.querySelector('.distance-text');
+                        if (label) label.textContent = km < 1 ? `${Math.round(km * 1000)} م` : `${km.toFixed(1)} كم`;
+                    });
+                }, () => { /* الموقع اختياري؛ تبقى عبارة "الموقع" عند الرفض */ }, {
+                    enableHighAccuracy: false, timeout: 8000, maximumAge: 300000
+                });
+            }
+
+            function haversine(lat1, lon1, lat2, lon2) {
+                const rad = value => value * Math.PI / 180;
+                const dLat = rad(lat2 - lat1), dLon = rad(lon2 - lon1);
+                const a = Math.sin(dLat/2)**2 +
+                    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon/2)**2;
+                return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            }
+        })();
+    </script>
 }

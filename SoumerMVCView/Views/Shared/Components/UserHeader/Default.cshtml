@@ -27,14 +27,7 @@
                 <button class="somer-header-action" id="somerNotificationBtn" type="button"
                         aria-label="الإشعارات" aria-expanded="false">
                     <i class="fa-regular fa-bell"></i>
-                </button>
-                <button type="button"
-                        class="somer-header-action"
-                        data-theme-toggle
-                        onclick="toggleTheme()"
-                        title="الوضع المظلم"
-                        aria-label="تبديل الوضع المظلم">
-                    <i class="fas fa-moon"></i>
+                    <span class="somer-notification-dot" aria-hidden="true"></span>
                 </button>
                 <div class="somer-notification-panel" id="somerNotificationPanel">
                     <i class="fa-regular fa-bell"></i>
@@ -43,7 +36,22 @@
                 </div>
             </div>
 
-            @* يظهر رابط لوحة الإدارة للمستخدمين الذين يحملون دور Admin فقط *@
+            <button type="button"
+                    class="somer-header-action somer-theme-toggle"
+                    data-theme-toggle
+                    onclick="toggleTheme()"
+                    title="الوضع المظلم"
+                    aria-label="تبديل الوضع المظلم"
+                    aria-pressed="false">
+                <i class="fas fa-moon"></i>
+            </button>
+            <a asp-controller="Chat" asp-action="Index"
+               class="somer-header-action somer-chat-btn"
+               aria-label="المحادثات"
+               title="المحادثات">
+                <i class="fa-regular fa-comments"></i>
+                <span class="somer-chat-badge" hidden>0</span>
+            </a>
             @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
             {
                 <a asp-controller="Admin"
@@ -53,7 +61,6 @@
                    title="لوحة الإدارة">
                     <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
                 </a>
-           
             }
 
             <details class="somer-user-menu-wrap" dir="rtl">
@@ -61,7 +68,6 @@
                          aria-label="قائمة الحساب والإعدادات" title="الحساب والإعدادات">
                     <i class="fa-solid fa-gear" aria-hidden="true"></i>
                 </summary>
-                <!-- قائمة أصلية تعمل بآلية HTML دون أي مكتبة JavaScript -->
                 <div class="somer-user-dropdown" role="menu">
                     <div class="dropdown-user-info">
                         <div class="dropdown-user-avatar">
@@ -105,16 +111,234 @@
         </div>
     </div>
 
-
     <style>
+        /* ==================================================
+                   SOMER HEADER - Responsive & Themed (Light + Dark)
+                   ================================================== */
+
+        .somer-user-header {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            direction: rtl;
+            flex-wrap: nowrap;
+            min-height: 70px;
+        }
+
+        /* ------- الصورة الرمزية ------- */
         .somer-user-avatar-display {
             flex: 0 0 auto;
+            position: relative;
         }
 
             .somer-user-avatar-display .somer-user-avatar-button {
+                width: 56px;
+                height: 56px;
+                padding: 0;
+                border: 2.5px solid var(--somer-surface);
+                border-radius: 50%;
+                background: var(--somer-primary-light);
+                box-shadow: 0 3px 14px rgba(36, 75, 167, .18);
+                overflow: hidden;
+                flex: 0 0 56px;
                 cursor: default;
+                transition: transform .25s ease, box-shadow .25s ease;
+                display: grid;
+                place-items: center;
             }
 
+        [data-theme="dark"] .somer-user-avatar-display .somer-user-avatar-button {
+            border-color: var(--somer-border);
+            box-shadow: 0 3px 14px rgba(0, 0, 0, .45);
+            background: var(--somer-surface-2);
+        }
+
+        .somer-user-avatar-display .somer-user-avatar-button img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .somer-user-avatar-button .avatar-initial {
+            display: grid;
+            place-items: center;
+            width: 100%;
+            height: 100%;
+            color: var(--somer-primary);
+            font-size: 1.3rem;
+            font-weight: 900;
+        }
+
+        /* ------- الكتلة النصية ------- */
+        .somer-greeting-block {
+            flex: 1 1 auto;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .somer-greeting-title {
+            margin: 0;
+            color: var(--somer-text);
+            font-size: 1.12rem;
+            line-height: 1.35;
+            font-weight: 900;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+            .somer-greeting-title .greeting-name {
+                color: var(--somer-primary);
+                overflow-wrap: anywhere;
+            }
+
+        .somer-greeting-subtitle {
+            color: var(--somer-text-muted);
+            font-size: .78rem;
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* ------- أزرار الإجراءات ------- */
+        .somer-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-right: auto;
+            flex: 0 0 auto;
+        }
+
+        .somer-header-action {
+            position: relative;
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--somer-border);
+            border-radius: 14px;
+            background: var(--somer-surface);
+            color: var(--somer-primary);
+            text-decoration: none;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+        }
+
+            .somer-header-action:hover {
+                background: var(--somer-surface-2);
+                color: var(--somer-primary-dark);
+                transform: translateY(-2px);
+                box-shadow: 0 5px 14px rgba(36, 75, 167, .15);
+            }
+
+        [data-theme="dark"] .somer-header-action:hover {
+            box-shadow: 0 5px 14px rgba(0, 0, 0, .4);
+        }
+
+        .somer-header-action:active {
+            transform: translateY(0) scale(.96);
+        }
+
+        .somer-header-action:focus-visible {
+            outline: 3px solid rgba(36, 75, 167, .25);
+            outline-offset: 2px;
+        }
+
+        .somer-header-action i {
+            pointer-events: none;
+            transition: transform .4s cubic-bezier(.34, 1.56, .64, 1);
+        }
+
+        .somer-theme-toggle:hover i {
+            transform: rotate(-20deg) scale(1.15);
+        }
+
+        [data-theme="dark"] .somer-theme-toggle {
+            color: var(--somer-gold);
+        }
+
+            [data-theme="dark"] .somer-theme-toggle:hover i {
+                transform: rotate(20deg) scale(1.15);
+            }
+
+        .somer-notification-dot {
+            position: absolute;
+            top: 9px;
+            right: 10px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #ef4444;
+            border: 1.5px solid var(--somer-surface);
+            display: none;
+        }
+
+            .somer-notification-dot.show {
+                display: block;
+                animation: somerPulse 1.6s infinite;
+            }
+
+        @@keyframes somerPulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.25);
+                opacity: .7;
+            }
+        }
+
+        /* ------- لوحة الإشعارات ------- */
+        .somer-notification-wrap {
+            position: relative;
+        }
+
+        .somer-notification-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 12px);
+            left: 0;
+            z-index: 2000;
+            width: min(300px, calc(100vw - 24px));
+            padding: 20px;
+            border: 1px solid var(--somer-border);
+            border-radius: 18px;
+            background: var(--somer-surface);
+            box-shadow: 0 16px 40px var(--somer-shadow-lg);
+            color: var(--somer-text-muted);
+            text-align: center;
+            font-size: .88rem;
+            transform-origin: top left;
+        }
+
+            .somer-notification-panel.show {
+                display: block;
+                animation: somerDropdownIn .22s cubic-bezier(.34, 1.56, .64, 1);
+            }
+
+            .somer-notification-panel i {
+                display: block;
+                color: var(--somer-gold);
+                font-size: 28px;
+                margin-bottom: 10px;
+            }
+
+            .somer-notification-panel strong {
+                display: block;
+                color: var(--somer-text);
+                margin-bottom: 5px;
+                font-size: .92rem;
+            }
+
+        /* ------- قائمة المستخدم ------- */
         .somer-header-actions details.somer-user-menu-wrap {
             position: relative;
             display: block;
@@ -136,40 +360,40 @@
             .somer-user-menu-trigger::marker {
                 content: "";
             }
-        /* القائمة بنفس هوية قائمة المستخدم في واجهة Admin */
+
         .somer-header-actions details.somer-user-menu-wrap > .somer-user-dropdown {
             position: absolute;
-            top: calc(100% + 8px);
+            top: calc(100% + 10px);
             right: 0;
             left: auto;
             z-index: 2000;
             display: none;
-            width: min(230px, calc(100vw - 24px));
-            min-width: 200px;
-            padding: 6px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            background: #fff;
-            box-shadow: 0 10px 30px rgba(0,0,0,.15);
+            width: min(240px, calc(100vw - 24px));
+            min-width: 210px;
+            padding: 8px;
+            border: 1px solid var(--somer-border);
+            border-radius: 16px;
+            background: var(--somer-surface);
+            box-shadow: 0 14px 40px var(--somer-shadow-lg);
             text-align: right;
-            color: #334155;
+            color: var(--somer-text);
             transform-origin: top right;
         }
 
         .somer-header-actions details.somer-user-menu-wrap[open] > .somer-user-dropdown {
             display: block !important;
-            animation: somerAdminDropdownIn .2s ease;
+            animation: somerDropdownIn .22s cubic-bezier(.34, 1.56, .64, 1);
         }
 
-        @@keyframes somerAdminDropdownIn {
+        @@keyframes somerDropdownIn {
             from {
                 opacity: 0;
-                transform: translateY(-6px);
+                transform: translateY(-8px) scale(.96);
             }
 
             to {
                 opacity: 1;
-                transform: translateY(0);
+                transform: translateY(0) scale(1);
             }
         }
 
@@ -177,7 +401,9 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 9px 8px;
+            padding: 10px;
+            border-radius: 12px;
+            background: var(--somer-surface-2);
         }
 
         .somer-user-dropdown .dropdown-user-avatar {
@@ -186,9 +412,10 @@
             flex: 0 0 42px;
             overflow: hidden;
             border-radius: 50%;
-            background: #eef2ff;
+            background: var(--somer-primary-light);
             display: grid;
             place-items: center;
+            color: var(--somer-primary);
         }
 
             .somer-user-dropdown .dropdown-user-avatar img {
@@ -205,21 +432,21 @@
         }
 
             .somer-user-dropdown .dropdown-user-details strong {
-                color: #1e293b;
+                color: var(--somer-text);
                 font-size: .85rem;
                 font-weight: 700;
                 overflow-wrap: anywhere;
             }
 
             .somer-user-dropdown .dropdown-user-details small {
-                color: #64748b;
+                color: var(--somer-text-muted);
                 font-size: .72rem;
                 overflow-wrap: anywhere;
             }
 
         .somer-user-dropdown .dropdown-divider {
             height: 1px;
-            background: #e2e8f0;
+            background: var(--somer-border);
             margin: 6px 0;
         }
 
@@ -228,11 +455,11 @@
             align-items: center;
             gap: 10px;
             width: 100%;
-            padding: 10px 12px;
+            padding: 11px 12px;
             border: 0;
             border-radius: 10px;
             background: transparent;
-            color: #334155;
+            color: var(--somer-text);
             font-family: inherit;
             font-size: .85rem;
             font-weight: 600;
@@ -244,15 +471,20 @@
         }
 
             .somer-user-dropdown .dropdown-item:hover {
-                background: #f1f5f9;
-                color: #1e293b;
+                background: var(--somer-surface-2);
+                color: var(--somer-primary);
             }
 
             .somer-user-dropdown .dropdown-item i {
                 width: 18px;
                 flex: 0 0 18px;
-                color: #64748b;
+                color: var(--somer-text-muted);
                 text-align: center;
+                transition: color .15s ease;
+            }
+
+            .somer-user-dropdown .dropdown-item:hover i {
+                color: var(--somer-primary);
             }
 
         .somer-user-dropdown .logout-item {
@@ -264,109 +496,200 @@
             }
 
             .somer-user-dropdown .logout-item:hover {
-                background: #fee2e2;
+                background: rgba(220, 38, 38, .12);
                 color: #dc2626;
             }
 
         .somer-header-actions .somer-admin-dashboard-link {
             text-decoration: none;
-            color: inherit;
-            flex: 0 0 auto;
+            color: var(--somer-gold);
         }
 
             .somer-header-actions .somer-admin-dashboard-link:hover {
-                color: #b88932;
+                color: var(--somer-primary);
             }
 
         .somer-header-actions .somer-logout-form {
             margin: 0;
         }
 
-        .somer-header-actions .dropdown-item {
-            width: 100%;
-        }
+        /* ==================================================
+                   الاستجابة (Responsive)
+                   ================================================== */
 
-        .somer-header-actions .logout-item {
-            color: #c24141;
-        }
-
-            .somer-header-actions .logout-item:hover {
-                background: #fff1f1;
+        @@media (max-width: 900px) {
+            .somer-user-header {
+                gap: 12px;
             }
-
-        /* تحسين تموضع الهيدر والقائمة على الشاشات الصغيرة */
-        @@media (max-width: 700px) {
-            .somer-user-header
-
-        {
-            gap: 8px;
-            padding-inline: 4px;
-        }
-
-        .somer-user-avatar-display {
-            flex: 0 0 auto;
-            margin-inline-start: 2px;
-        }
 
             .somer-user-avatar-display .somer-user-avatar-button {
-                width: 51px;
-                height: 51px;
-                flex: 0 0 51px;
+                width: 52px;
+                height: 52px;
+                flex-basis: 52px;
             }
 
-        .somer-greeting-block {
-            flex: 1 1 auto;
-            min-width: 0;
+            .somer-greeting-title {
+                font-size: 1.02rem;
+            }
+
+            .somer-greeting-subtitle {
+                font-size: .74rem;
+            }
+
+            .somer-header-action {
+                width: 40px;
+                height: 40px;
+                font-size: 17px;
+                border-radius: 13px;
+            }
         }
 
-        .somer-header-actions {
-            flex: 0 0 auto;
-            margin-right: 8px !important;
-            gap: 6px;
-        }
+        @@media (max-width: 700px) {
+            .somer-user-header {
+                gap: 10px;
+                min-height: 64px;
+                padding-inline: 2px;
+            }
+
+            .somer-user-avatar-display .somer-user-avatar-button {
+                width: 48px;
+                height: 48px;
+                flex-basis: 48px;
+                border-width: 2px;
+            }
+
+            .somer-user-avatar-button .avatar-initial {
+                font-size: 1.1rem;
+            }
+
+            .somer-greeting-title {
+                font-size: .96rem;
+                line-height: 1.3;
+            }
+
+            .somer-greeting-subtitle {
+                font-size: .68rem;
+            }
+
+            .somer-header-actions {
+                gap: 6px;
+            }
+
+            .somer-header-action {
+                width: 38px;
+                height: 38px;
+                font-size: 16px;
+                border-radius: 12px;
+            }
+
+            .somer-notification-dot {
+                top: 7px;
+                right: 8px;
+                width: 6px;
+                height: 6px;
+            }
 
             .somer-header-actions details.somer-user-menu-wrap > .somer-user-dropdown {
-                right: 8px;
-                left: auto;
-                width: min(290px, calc(100vw - 32px));
-                max-width: calc(100vw - 32px);
+                right: -4px;
+                width: min(260px, calc(100vw - 24px));
+                max-width: calc(100vw - 24px);
             }
 
+            .somer-notification-panel {
+                left: auto;
+                right: -4px;
+                width: min(280px, calc(100vw - 24px));
+            }
         }
 
-        @@media (max-width: 380px) {
-            .somer-greeting-subtitle
+        @@media (max-width: 400px) {
+            .somer-user-header {
+                gap: 8px;
+            }
 
-        {
-            display: none;
+            .somer-user-avatar-display .somer-user-avatar-button {
+                width: 44px;
+                height: 44px;
+                flex-basis: 44px;
+            }
+
+            .somer-greeting-subtitle {
+                display: none;
+            }
+
+            .somer-greeting-title {
+                font-size: .88rem;
+                white-space: normal;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+
+            .somer-header-action {
+                width: 36px;
+                height: 36px;
+                font-size: 15px;
+                border-radius: 11px;
+            }
+
+            .somer-header-actions .somer-admin-dashboard-link {
+                display: none;
+            }
         }
 
-        .somer-greeting-title {
-            font-size: .94rem;
+        @@supports (padding: env(safe-area-inset-top)) {
+            .somer-user-header {
+                padding-top: env(safe-area-inset-top);
+            }
         }
-
-        .somer-user-header {
-            gap: 6px;
-        }
-
-        .somer-header-actions {
-            margin-right: 6px !important;
-        }
-
-        }</style>
-
+    </style>
 }
 else
 {
-    <div class="somer-user-header">
+    <div class="somer-user-header somer-guest-header">
         <div class="somer-greeting-block">
             <h1 class="somer-greeting-title">أهلاً بك في سومر 👋</h1>
             <span class="somer-greeting-subtitle">منصتك التعليمية في مكان واحد</span>
         </div>
-        <a class="somer-header-action somer-login-header" href="/Account/Login" aria-label="تسجيل الدخول">
-            <i class="fa-solid fa-right-to-bracket"></i>
-        </a>
+        <div class="somer-header-actions">
+            <button type="button"
+                    class="somer-header-action somer-theme-toggle"
+                    data-theme-toggle
+                    onclick="toggleTheme()"
+                    title="الوضع المظلم"
+                    aria-label="تبديل الوضع المظلم"
+                    aria-pressed="false">
+                <i class="fas fa-moon"></i>
+            </button>
+            <a class="somer-header-action somer-login-header"
+               href="/Account/Login"
+               aria-label="تسجيل الدخول"
+               title="تسجيل الدخول">
+                <i class="fa-solid fa-right-to-bracket"></i>
+            </a>
+        </div>
     </div>
+
+    <style>
+        .somer-guest-header .somer-greeting-block {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .somer-guest-header .somer-header-actions {
+            margin-right: auto;
+            flex: 0 0 auto;
+        }
+
+        @@media (max-width: 400px) {
+            .somer-guest-header .somer-greeting-title {
+                font-size: .9rem;
+            }
+
+            .somer-guest-header .somer-greeting-subtitle {
+                font-size: .68rem;
+            }
+        }
+    </style>
 }
-
-

@@ -14,11 +14,8 @@ namespace DataAccess.Setup
                 cfg.AddMaps(Assembly.GetExecutingAssembly());
             }, Assembly.GetExecutingAssembly());
 
-
             services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
-
-           
+                options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));           
 
             var assembly = Assembly.GetExecutingAssembly();
             var repositoryTypes = assembly.GetTypes()
@@ -32,8 +29,7 @@ namespace DataAccess.Setup
                 {
                     services.AddScoped(interfaceType, repoType);
                 }
-            }        
-
+            }       
 
             return services;
         }

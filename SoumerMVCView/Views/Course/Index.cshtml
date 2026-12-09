@@ -4,26 +4,16 @@
 }
 
 <div class="courses-index-page">
-
-    <!-- ==========================================
-         رأس الصفحة
-         ========================================== -->
     <div class="courses-index-header">
         <div class="courses-index-header-info">
             <h1 class="courses-index-title">
-                <i class="fas fa-book-open"></i>
-                جميع المواد
+                <i class="fas fa-book-open"></i> جميع المواد
             </h1>
-            <p class="courses-index-subtitle">
-                اكتشف المواد التعليمية وابدأ رحلتك المعرفية
-            </p>
+            <p class="courses-index-subtitle">اكتشف المواد التعليمية وابدأ رحلتك المعرفية</p>
         </div>
 
-        <!-- بطاقة الرصيد -->
         <a href="/Balance/Index" class="balance-chip">
-            <div class="balance-chip-icon">
-                <i class="fas fa-gem"></i>
-            </div>
+            <div class="balance-chip-icon"><i class="fas fa-gem"></i></div>
             <div class="balance-chip-body">
                 <span class="balance-chip-label">رصيدك</span>
                 <span class="balance-chip-value">@Model.UserBalance.ToString("N0")</span>
@@ -32,30 +22,19 @@
         </a>
     </div>
 
-    <!-- ==========================================
-         إحصائيات سريعة
-         ========================================== -->
     <div class="courses-stats-row">
         <div class="courses-stat-pill">
-            <i class="fas fa-book"></i>
-            <span>@Model.TotalCourses مادة</span>
+            <i class="fas fa-book"></i><span>@Model.TotalCourses مادة</span>
         </div>
         <div class="courses-stat-pill courses-stat-pill-success">
-            <i class="fas fa-check-circle"></i>
-            <span>@Model.EnrolledCoursesCount مسجل بها</span>
+            <i class="fas fa-check-circle"></i><span>@Model.EnrolledCoursesCount مسجل بها</span>
         </div>
     </div>
 
-    <!-- ==========================================
-         البحث والترتيب
-         ========================================== -->
     <div class="courses-filters">
         <div class="courses-search-box">
             <i class="fas fa-search courses-search-icon"></i>
-            <input type="text"
-                   id="searchInput"
-                   class="courses-search-input"
-                   placeholder="ابحث عن مادة..." />
+            <input type="text" id="searchInput" class="courses-search-input" placeholder="ابحث عن مادة..." />
         </div>
 
         <select id="sortSelect" class="courses-sort-select">
@@ -66,9 +45,6 @@
         </select>
     </div>
 
-    <!-- ==========================================
-         شبكة المواد
-         ========================================== -->
     <div class="courses-grid" id="coursesContainer">
         @if (Model.Courses != null && Model.Courses.Any())
         {
@@ -83,17 +59,12 @@
                     @if (course.HasActiveDiscount)
                     {
                         <div class="course-ribbon">
-                            <i class="fas fa-fire"></i>
-                            خصم @course.DiscountPercent%
+                            <i class="fas fa-fire"></i> خصم @course.DiscountPercent%
                         </div>
                     }
 
-            <div class="course-grid-icon">
-                <i class="fas fa-book-open"></i>
-            </div>
-
+            <div class="course-grid-icon"><i class="fas fa-book-open"></i></div>
             <h3 class="course-grid-title">@course.Name</h3>
-
             <p class="course-grid-desc">
                 @(string.IsNullOrWhiteSpace(course.Description)
                                 ? "لا يوجد وصف"
@@ -118,14 +89,12 @@
 
                     <div class="course-grid-actions">
                         <a href="/Course/Details/@course.Id" class="course-btn course-btn-ghost">
-                            <i class="fas fa-info-circle"></i>
-                            التفاصيل
+                            <i class="fas fa-info-circle"></i> التفاصيل
                         </a>
                         <button type="button"
                                 class="course-btn course-btn-primary @(course.HasActiveDiscount ? "with-discount" : "")"
                                 onclick="enrollInCourse(@course.Id, '@Html.Raw(Html.Encode(course.Name))')">
-                            <i class="fas @(course.HasActiveDiscount ? "fa-fire" : "fa-shopping-cart")"></i>
-                            اشترك
+                            <i class="fas @(course.HasActiveDiscount ? "fa-fire" : "fa-shopping-cart")"></i> اشترك
                         </button>
                     </div>
                 </div>
@@ -134,18 +103,13 @@
         else
         {
             <div class="courses-empty">
-                <div class="courses-empty-icon">
-                    <i class="fas fa-inbox"></i>
-                </div>
+                <div class="courses-empty-icon"><i class="fas fa-inbox"></i></div>
                 <h3>لا توجد مواد متاحة حالياً</h3>
                 <p>سيتم إضافة مواد جديدة قريباً</p>
             </div>
         }
     </div>
 
-    <!-- ==========================================
-         مؤشر التحميل
-         ========================================== -->
     <div id="loadingIndicator" class="courses-loading" style="display:none;">
         <div class="courses-loading-spinner"></div>
         <span>جارٍ التحميل...</span>
@@ -154,24 +118,24 @@
 
 <style>
     /* ==========================================
-           تنسيقات صفحة المواد
+           جميع المواد - متوافقة مع الوضعين
            ========================================== */
     .courses-index-page {
         width: 100%;
         max-width: 800px;
         margin: 0 auto;
-        padding: var(--spacing-lg);
+        padding: 16px;
         display: flex;
         flex-direction: column;
-        gap: var(--spacing-lg);
+        gap: 16px;
+        color: var(--somer-text);
     }
 
-    /* ---------- رأس الصفحة ---------- */
     .courses-index-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: var(--spacing-md);
+        gap: 12px;
         flex-wrap: wrap;
     }
 
@@ -183,7 +147,7 @@
     .courses-index-title {
         font-size: 1.15rem;
         font-weight: 900;
-        color: var(--text-color);
+        color: var(--somer-text);
         margin: 0 0 4px;
         display: flex;
         align-items: center;
@@ -191,13 +155,13 @@
     }
 
         .courses-index-title i {
-            color: var(--primary-color);
+            color: var(--somer-primary);
             font-size: 1rem;
         }
 
     .courses-index-subtitle {
         font-size: 0.78rem;
-        color: var(--icon-color);
+        color: var(--somer-text-muted);
         margin: 0;
     }
 
@@ -207,27 +171,27 @@
         align-items: center;
         gap: 10px;
         padding: 8px 14px 8px 8px;
-        background: var(--white);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-lg);
+        background: var(--somer-surface);
+        border: 1px solid var(--somer-border);
+        border-radius: 16px;
         text-decoration: none;
-        box-shadow: var(--shadow-sm);
+        box-shadow: 0 2px 8px var(--somer-shadow);
         transition: all 0.2s ease;
         flex-shrink: 0;
     }
 
         .balance-chip:hover {
-            border-color: var(--primary-color);
+            border-color: var(--somer-primary);
             transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
+            box-shadow: 0 6px 16px var(--somer-shadow-lg);
         }
 
     .balance-chip-icon {
         width: 38px;
         height: 38px;
         border-radius: 10px;
-        background: var(--primary-soft);
-        color: var(--primary-color);
+        background: var(--somer-primary-light);
+        color: var(--somer-primary);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -243,26 +207,26 @@
 
     .balance-chip-label {
         font-size: 0.65rem;
-        color: var(--icon-color);
+        color: var(--somer-text-muted);
         font-weight: 500;
     }
 
     .balance-chip-value {
         font-size: 0.95rem;
         font-weight: 900;
-        color: var(--primary-color);
+        color: var(--somer-primary);
     }
 
     .balance-chip-arrow {
         font-size: 0.65rem;
-        color: var(--icon-color);
+        color: var(--somer-text-muted);
         margin-right: 2px;
     }
 
     /* ---------- شريط الإحصائيات ---------- */
     .courses-stats-row {
         display: flex;
-        gap: var(--spacing-sm);
+        gap: 8px;
         flex-wrap: wrap;
     }
 
@@ -271,22 +235,27 @@
         align-items: center;
         gap: 6px;
         padding: 5px 12px;
-        background: var(--primary-soft);
-        color: var(--primary-color);
+        background: var(--somer-primary-light);
+        color: var(--somer-primary);
         border-radius: 20px;
         font-size: 0.75rem;
         font-weight: 700;
     }
 
     .courses-stat-pill-success {
-        background: #d1fae5;
+        background: rgba(16, 185, 129, 0.15);
         color: #059669;
+    }
+
+    [data-theme="dark"] .courses-stat-pill-success {
+        background: rgba(16, 185, 129, 0.2);
+        color: #34d399;
     }
 
     /* ---------- الفلاتر ---------- */
     .courses-filters {
         display: flex;
-        gap: var(--spacing-sm);
+        gap: 8px;
     }
 
     .courses-search-box {
@@ -299,7 +268,7 @@
         right: 14px;
         top: 50%;
         transform: translateY(-50%);
-        color: var(--icon-color);
+        color: var(--somer-text-muted);
         font-size: 0.85rem;
         pointer-events: none;
     }
@@ -309,23 +278,21 @@
         padding: 12px 40px 12px 14px;
         font-size: 0.85rem;
         font-family: inherit;
-        color: var(--text-color);
-        background: var(--white);
-        border: 2px solid var(--border-color);
-        border-radius: var(--radius-md);
+        color: var(--somer-text);
+        background: var(--somer-surface);
+        border: 2px solid var(--somer-border);
+        border-radius: 12px;
         transition: all 0.2s ease;
-        -webkit-user-select: text;
-        user-select: text;
     }
 
         .courses-search-input:focus {
             outline: none;
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(33, 0, 87, 0.1);
+            border-color: var(--somer-primary);
+            box-shadow: 0 0 0 3px rgba(36, 75, 167, 0.1);
         }
 
         .courses-search-input::placeholder {
-            color: var(--icon-color);
+            color: var(--somer-text-muted);
         }
 
     .courses-sort-select {
@@ -333,56 +300,55 @@
         font-size: 0.8rem;
         font-family: inherit;
         font-weight: 600;
-        color: var(--text-color);
-        background: var(--white);
-        border: 2px solid var(--border-color);
-        border-radius: var(--radius-md);
+        color: var(--somer-text);
+        background: var(--somer-surface);
+        border: 2px solid var(--somer-border);
+        border-radius: 12px;
         cursor: pointer;
         min-width: 130px;
     }
 
         .courses-sort-select:focus {
             outline: none;
-            border-color: var(--primary-color);
+            border-color: var(--somer-primary);
         }
 
     /* ---------- شبكة المواد ---------- */
     .courses-grid {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
-        gap: var(--spacing-md);
+        gap: 12px;
     }
 
     .course-grid-card {
         position: relative;
-        background: var(--white);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-xl);
-        padding: var(--spacing-lg) var(--spacing-md);
+        background: var(--somer-surface);
+        border: 1px solid var(--somer-border);
+        border-radius: 20px;
+        padding: 16px 12px;
         display: flex;
         flex-direction: column;
-        gap: var(--spacing-sm);
-        box-shadow: var(--shadow-sm);
+        gap: 8px;
+        box-shadow: 0 2px 8px var(--somer-shadow);
         transition: all 0.2s ease;
         overflow: hidden;
     }
 
         .course-grid-card:hover {
             transform: translateY(-3px);
-            box-shadow: var(--shadow-md);
-            border-color: var(--primary-color);
+            box-shadow: 0 8px 20px var(--somer-shadow-lg);
+            border-color: var(--somer-primary);
         }
 
         .course-grid-card.has-discount {
-            border-color: #fde68a;
+            border-color: rgba(217, 119, 6, 0.4);
         }
 
             .course-grid-card.has-discount:hover {
                 border-color: #d97706;
-                box-shadow: 0 6px 20px rgba(217, 119, 6, 0.15);
+                box-shadow: 0 8px 20px rgba(217, 119, 6, 0.2);
             }
 
-    /* شارة الخصم */
     .course-ribbon {
         position: absolute;
         top: 10px;
@@ -400,13 +366,12 @@
         z-index: 2;
     }
 
-    /* أيقونة */
     .course-grid-icon {
         width: 46px;
         height: 46px;
         border-radius: 14px;
-        background: var(--primary-soft);
-        color: var(--primary-color);
+        background: var(--somer-primary-light);
+        color: var(--somer-primary);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -415,15 +380,19 @@
     }
 
     .course-grid-card.has-discount .course-grid-icon {
-        background: #fef3c7;
-        color: #b45309;
+        background: rgba(245, 158, 11, 0.15);
+        color: #d97706;
     }
 
-    /* العنوان */
+    [data-theme="dark"] .course-grid-card.has-discount .course-grid-icon {
+        background: rgba(245, 158, 11, 0.2);
+        color: #fbbf24;
+    }
+
     .course-grid-title {
         font-size: 0.92rem;
         font-weight: 800;
-        color: var(--text-color);
+        color: var(--somer-text);
         margin: 0;
         line-height: 1.35;
         display: -webkit-box;
@@ -432,10 +401,9 @@
         overflow: hidden;
     }
 
-    /* الوصف */
     .course-grid-desc {
         font-size: 0.75rem;
-        color: var(--icon-color);
+        color: var(--somer-text-muted);
         line-height: 1.5;
         margin: 0;
         display: -webkit-box;
@@ -445,45 +413,51 @@
         flex: 1;
     }
 
-    /* السعر */
     .course-grid-price {
         display: flex;
         align-items: baseline;
         gap: 6px;
-        padding: var(--spacing-sm);
-        background: var(--light-bg);
-        border-radius: var(--radius-md);
+        padding: 8px;
+        background: var(--somer-surface-2);
+        border-radius: 10px;
         margin-top: auto;
     }
 
         .course-grid-price.with-discount {
-            background: #fffbeb;
+            background: rgba(245, 158, 11, 0.1);
         }
 
-        .course-grid-price .old-price {
-            text-decoration: line-through;
-            color: var(--icon-color);
-            font-size: 0.75rem;
-            font-weight: 500;
-        }
+    [data-theme="dark"] .course-grid-price.with-discount {
+        background: rgba(245, 158, 11, 0.15);
+    }
 
-        .course-grid-price .new-price {
-            font-size: 1.1rem;
-            font-weight: 900;
-            color: var(--primary-color);
-        }
+    .course-grid-price .old-price {
+        text-decoration: line-through;
+        color: var(--somer-text-muted);
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
 
-        .course-grid-price.with-discount .new-price {
-            color: #059669;
-        }
+    .course-grid-price .new-price {
+        font-size: 1.1rem;
+        font-weight: 900;
+        color: var(--somer-primary);
+    }
 
-        .course-grid-price .price-unit {
-            font-size: 0.65rem;
-            color: var(--icon-color);
-            font-weight: 600;
-        }
+    .course-grid-price.with-discount .new-price {
+        color: #059669;
+    }
 
-    /* الأزرار */
+    [data-theme="dark"] .course-grid-price.with-discount .new-price {
+        color: #34d399;
+    }
+
+    .course-grid-price .price-unit {
+        font-size: 0.65rem;
+        color: var(--somer-text-muted);
+        font-weight: 600;
+    }
+
     .course-grid-actions {
         display: flex;
         gap: 6px;
@@ -496,7 +470,7 @@
         justify-content: center;
         gap: 5px;
         padding: 9px 8px;
-        border-radius: var(--radius-md);
+        border-radius: 10px;
         font-family: inherit;
         font-size: 0.72rem;
         font-weight: 700;
@@ -512,24 +486,24 @@
         }
 
     .course-btn-ghost {
-        background: var(--light-bg);
-        color: var(--text-color);
-        border: 1px solid var(--border-color);
+        background: var(--somer-surface-2);
+        color: var(--somer-text);
+        border: 1px solid var(--somer-border);
     }
 
         .course-btn-ghost:hover {
-            background: var(--primary-soft);
-            color: var(--primary-color);
-            border-color: var(--primary-color);
+            background: var(--somer-primary-light);
+            color: var(--somer-primary);
+            border-color: var(--somer-primary);
         }
 
     .course-btn-primary {
-        background: var(--primary-color);
-        color: var(--white);
+        background: var(--somer-primary);
+        color: #fff;
     }
 
         .course-btn-primary:hover {
-            background: var(--primary-dark);
+            background: var(--somer-primary-dark);
         }
 
         .course-btn-primary.with-discount {
@@ -544,19 +518,19 @@
     .courses-empty {
         grid-column: 1 / -1;
         text-align: center;
-        padding: var(--spacing-2xl);
-        background: var(--white);
-        border-radius: var(--radius-xl);
-        border: 1px dashed var(--border-color);
+        padding: 40px;
+        background: var(--somer-surface);
+        border-radius: 20px;
+        border: 1px dashed var(--somer-border);
     }
 
     .courses-empty-icon {
         width: 80px;
         height: 80px;
-        margin: 0 auto var(--spacing-md);
+        margin: 0 auto 16px;
         border-radius: 50%;
-        background: var(--primary-soft);
-        color: var(--primary-color);
+        background: var(--somer-primary-light);
+        color: var(--somer-primary);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -566,13 +540,13 @@
     .courses-empty h3 {
         font-size: 1rem;
         font-weight: 800;
-        color: var(--text-color);
+        color: var(--somer-text);
         margin: 0 0 6px;
     }
 
     .courses-empty p {
         font-size: 0.8rem;
-        color: var(--icon-color);
+        color: var(--somer-text-muted);
         margin: 0;
     }
 
@@ -582,16 +556,16 @@
         align-items: center;
         justify-content: center;
         gap: 10px;
-        padding: var(--spacing-lg);
-        color: var(--icon-color);
+        padding: 16px;
+        color: var(--somer-text-muted);
         font-size: 0.85rem;
     }
 
     .courses-loading-spinner {
         width: 20px;
         height: 20px;
-        border: 2px solid var(--border-color);
-        border-top-color: var(--primary-color);
+        border: 2px solid var(--somer-border);
+        border-top-color: var(--somer-primary);
         border-radius: 50%;
         animation: spin 0.8s linear infinite;
     }
@@ -609,15 +583,15 @@
     /* ---------- استجابة ---------- */
     @@media (max-width: 360px) {
         .courses-index-page {
-            padding: var(--spacing-md);
+            padding: 12px;
         }
 
         .courses-grid {
-            gap: var(--spacing-sm);
+            gap: 8px;
         }
 
         .course-grid-card {
-            padding: var(--spacing-md) var(--spacing-sm);
+            padding: 12px 8px;
         }
 
         .course-grid-actions {
@@ -653,20 +627,13 @@
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
-        // ==========================================
-        // العناصر
-        // ==========================================
         const searchInput = document.getElementById('searchInput');
         const sortSelect = document.getElementById('sortSelect');
         const coursesContainer = document.getElementById('coursesContainer');
         const loadingIndicator = document.getElementById('loadingIndicator');
-
         let searchTimeout = null;
         let currentSort = 'name';
 
-        // ==========================================
-        // البحث
-        // ==========================================
         searchInput?.addEventListener('input', function () {
             clearTimeout(searchTimeout);
             const query = this.value.trim();
@@ -680,12 +647,10 @@
 
         async function performSearch(query) {
             loadingIndicator.style.display = 'flex';
-
             try {
                 const url = `/Course/Search?query=${encodeURIComponent(query)}&sortBy=${encodeURIComponent(currentSort)}`;
                 const response = await fetch(url);
                 const data = await response.json();
-
                 if (data.success) {
                     updateCoursesList(data.courses || []);
                 }
@@ -696,9 +661,6 @@
             }
         }
 
-        // ==========================================
-        // تحديث الشبكة
-        // ==========================================
         function updateCoursesList(courses) {
             if (!courses.length) {
                 coursesContainer.innerHTML = `
@@ -734,12 +696,9 @@
                          data-course-id="${course.id}">
                         ${hasDiscount ? `
                             <div class="course-ribbon">
-                                <i class="fas fa-fire"></i>
-                                خصم ${discountPercent}%
+                                <i class="fas fa-fire"></i> خصم ${discountPercent}%
                             </div>` : ''}
-                        <div class="course-grid-icon">
-                            <i class="fas fa-book-open"></i>
-                        </div>
+                        <div class="course-grid-icon"><i class="fas fa-book-open"></i></div>
                         <h3 class="course-grid-title">${escapeHtml(course.name)}</h3>
                         <p class="course-grid-desc">${escapeHtml(description)}</p>
                         <div class="course-grid-price ${hasDiscount ? 'with-discount' : ''}">
@@ -747,14 +706,12 @@
                         </div>
                         <div class="course-grid-actions">
                             <a href="/Course/Details/${course.id}" class="course-btn course-btn-ghost">
-                                <i class="fas fa-info-circle"></i>
-                                التفاصيل
+                                <i class="fas fa-info-circle"></i> التفاصيل
                             </a>
                             <button type="button"
                                     class="course-btn course-btn-primary ${hasDiscount ? 'with-discount' : ''}"
                                     onclick="enrollInCourse(${course.id}, '${escapeHtml(course.name).replace(/'/g, "\\'")}')">
-                                <i class="fas ${hasDiscount ? 'fa-fire' : 'fa-shopping-cart'}"></i>
-                                اشترك
+                                <i class="fas ${hasDiscount ? 'fa-fire' : 'fa-shopping-cart'}"></i> اشترك
                             </button>
                         </div>
                     </div>
@@ -769,16 +726,13 @@
             return div.innerHTML;
         }
 
-        // ==========================================
-        // التسجيل
-        // ==========================================
         async function enrollInCourse(courseId, courseName) {
             const confirmed = await Swal.fire({
                 title: 'تأكيد التسجيل',
                 html: `
                     <div style="text-align:right;">
                         <p style="margin:0; font-size:0.9rem;">هل تريد التسجيل في مادة</p>
-                        <strong style="color:#210057; font-size:1rem;">"${escapeHtml(courseName)}"</strong>
+                        <strong style="color:#244ba7; font-size:1rem;">"${escapeHtml(courseName)}"</strong>
                         <p style="margin:8px 0 0; font-size:0.8rem; color:#9496a5;">سيتم خصم قيمتها من رصيدك</p>
                     </div>
                 `,
@@ -786,7 +740,7 @@
                 showCancelButton: true,
                 confirmButtonText: 'نعم، سجلني',
                 cancelButtonText: 'إلغاء',
-                confirmButtonColor: '#210057',
+                confirmButtonColor: '#244ba7',
                 cancelButtonColor: '#9496a5'
             });
 
@@ -808,7 +762,7 @@
                         text: data.message,
                         icon: 'success',
                         confirmButtonText: 'ابدأ المشاهدة',
-                        confirmButtonColor: '#210057',
+                        confirmButtonColor: '#244ba7',
                         showCancelButton: true,
                         cancelButtonText: 'البقاء هنا',
                         cancelButtonColor: '#9496a5'

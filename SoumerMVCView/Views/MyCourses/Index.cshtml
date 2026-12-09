@@ -237,18 +237,16 @@
 </div>
 
 <style>
+    /* ==========================================
+           دروسي - متوافقة مع الوضعين (فاتح/مظلم)
+           ========================================== */
     .som-my-courses {
-        --som-blue: #123f9e;
-        --som-blue2: #2454bb;
-        --som-gold: #e9b638;
-        --som-ink: #172b4d;
-        --som-muted: #69778d;
-        --som-line: #e8edf5;
         padding: 0 6px 35px;
-        color: var(--som-ink);
-        font-family: 'Tajawal','Cairo',sans-serif;
+        color: var(--somer-text);
+        font-family: 'Tajawal', 'Cairo', sans-serif;
     }
 
+    /* ---------- رأس الصفحة ---------- */
     .som-study-header {
         display: grid;
         grid-template-columns: 52px 1fr auto;
@@ -258,34 +256,12 @@
         padding: 8px 4px 12px;
     }
 
-    .som-study-notifications {
-        position: relative;
-        width: 45px;
-        height: 45px;
-        border: 0;
-        background: transparent;
-        color: var(--som-blue);
-        font-size: 25px;
-        cursor: pointer;
-    }
-
-        .som-study-notifications span {
-            position: absolute;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: var(--som-gold);
-            top: 5px;
-            right: 6px;
-            border: 1px solid #fff;
-        }
-
     .som-study-title {
         text-align: center;
         font-size: 2rem;
         font-weight: 900;
         letter-spacing: -1px;
-        color: #102d5c;
+        color: var(--somer-primary);
     }
 
     .som-study-brand {
@@ -304,13 +280,13 @@
 
         .som-study-brand-text strong {
             font-size: .82rem;
-            color: #9b782a;
+            color: var(--somer-gold);
             font-weight: 900;
         }
 
         .som-study-brand-text small {
             font-size: .72rem;
-            color: #687387;
+            color: var(--somer-text-muted);
             text-align: center;
         }
 
@@ -319,20 +295,22 @@
         height: 52px;
         display: grid;
         place-items: center;
-        color: var(--som-blue);
+        color: var(--somer-primary);
         font-size: 38px;
     }
 
+    /* ---------- التبويبات ---------- */
     .som-course-tabs {
         display: grid;
-        grid-template-columns: repeat(3,1fr);
+        grid-template-columns: repeat(3, 1fr);
         gap: 3px;
         padding: 4px;
-        border: 1px solid #e8edf5;
-        background: #fff;
+        border: 1px solid var(--somer-border);
+        background: var(--somer-surface);
         border-radius: 22px;
-        box-shadow: 0 4px 14px #17243b08;
+        box-shadow: 0 4px 14px var(--somer-shadow);
         margin: 0 0 20px;
+        transition: background .3s ease, border-color .3s ease;
     }
 
     .som-course-tab {
@@ -340,18 +318,19 @@
         border: 0;
         border-radius: 17px;
         background: transparent;
-        color: var(--som-ink);
+        color: var(--somer-text);
         font: inherit;
         font-size: 1rem;
         font-weight: 800;
         cursor: pointer;
         position: relative;
+        transition: all .2s ease;
     }
 
         .som-course-tab.active {
-            background: var(--som-blue);
+            background: var(--somer-primary);
             color: #fff;
-            box-shadow: 0 4px 12px #123f9e28;
+            box-shadow: 0 4px 12px rgba(36, 75, 167, .25);
         }
 
             .som-course-tab.active:after {
@@ -362,9 +341,10 @@
                 right: 18%;
                 height: 3px;
                 border-radius: 4px;
-                background: var(--som-gold);
+                background: var(--somer-gold);
             }
 
+    /* ---------- بانر التعلم ---------- */
     .som-learning-banner {
         min-height: 230px;
         display: flex;
@@ -376,31 +356,37 @@
         margin-bottom: 25px;
         border-radius: 27px;
         color: #fff;
-        background: linear-gradient(112deg,#123b91 0%,#214db0 58%,#183f98 100%);
-        box-shadow: 0 9px 22px #143f9d24;
+        background: linear-gradient(112deg, var(--somer-primary-dark) 0%, var(--somer-primary) 58%, var(--somer-primary-dark) 100%);
+        box-shadow: 0 9px 22px rgba(36, 75, 167, .18);
     }
 
-        .som-learning-banner:before, .som-learning-banner:after {
-            content: "";
-            position: absolute;
-            border: 1px solid #ffffff15;
-            border-radius: 50%;
-            pointer-events: none;
-        }
+    [data-theme="dark"] .som-learning-banner {
+        background: linear-gradient(112deg, #1a2a4a 0%, #1e3355 58%, #1a2a4a 100%);
+        box-shadow: 0 9px 22px rgba(0, 0, 0, .5);
+    }
 
-        .som-learning-banner:before {
-            width: 230px;
-            height: 230px;
-            left: -75px;
-            top: -115px;
-        }
+    .som-learning-banner:before,
+    .som-learning-banner:after {
+        content: "";
+        position: absolute;
+        border: 1px solid rgba(255, 255, 255, .08);
+        border-radius: 50%;
+        pointer-events: none;
+    }
 
-        .som-learning-banner:after {
-            width: 170px;
-            height: 170px;
-            left: -40px;
-            bottom: -115px;
-        }
+    .som-learning-banner:before {
+        width: 230px;
+        height: 230px;
+        left: -75px;
+        top: -115px;
+    }
+
+    .som-learning-banner:after {
+        width: 170px;
+        height: 170px;
+        left: -40px;
+        bottom: -115px;
+    }
 
     .som-learning-emblem {
         width: 27%;
@@ -408,9 +394,9 @@
         display: grid;
         place-items: center;
         align-self: stretch;
-        color: #f4c54b;
+        color: var(--somer-gold);
         font-size: 76px;
-        text-shadow: 0 7px 22px #071d523f;
+        text-shadow: 0 7px 22px rgba(7, 29, 82, .25);
     }
 
     .som-learning-content {
@@ -435,16 +421,17 @@
         font-size: 2rem;
         font-weight: 900;
         line-height: 1.3;
+        color: #fff;
     }
 
     .som-learning-content > p {
         font-size: 1rem;
         margin: 10px 0 18px;
-        color: #f0f4ff;
+        color: rgba(240, 244, 255, .9);
     }
 
         .som-learning-content > p strong {
-            color: #ffd66b;
+            color: var(--somer-gold);
         }
 
     .som-learning-total {
@@ -457,26 +444,12 @@
         .som-learning-total strong {
             font-size: 1.25rem;
             font-weight: 900;
+            color: #fff;
         }
 
         .som-learning-total span {
             font-size: .8rem;
-            color: #dce7ff;
-        }
-
-    .som-learning-track {
-        height: 12px;
-        border-radius: 20px;
-        background: #fff;
-        overflow: hidden;
-        box-shadow: inset 0 1px 3px #0b245a44;
-    }
-
-        .som-learning-track span {
-            display: block;
-            height: 100%;
-            border-radius: 20px;
-            background: #35c991;
+            color: rgba(220, 231, 255, .85);
         }
 
     .som-learning-footer {
@@ -484,15 +457,16 @@
         justify-content: space-between;
         gap: 10px;
         margin-top: 15px;
-        color: #e8efff;
+        color: rgba(232, 239, 255, .9);
         font-size: .8rem;
     }
 
         .som-learning-footer i {
-            color: #f4c54b;
+            color: var(--somer-gold);
             margin-left: 5px;
         }
 
+    /* ---------- فلاتر المواد ---------- */
     .som-subject-filter {
         display: flex;
         align-items: center;
@@ -514,26 +488,26 @@
         gap: 8px;
         flex: 0 0 auto;
         padding: 10px 15px;
-        border: 1px solid #edf0f5;
+        border: 1px solid var(--somer-border);
         border-radius: 30px;
-        background: #fff;
-        color: #15396f;
+        background: var(--somer-surface);
+        color: var(--somer-text);
         font: inherit;
         font-size: .86rem;
         font-weight: 800;
         cursor: pointer;
-        box-shadow: 0 3px 9px #17243b06;
-        transition: .18s;
+        box-shadow: 0 3px 9px var(--somer-shadow);
+        transition: all .2s;
     }
 
         .som-subject-chip i {
             font-size: 17px;
-            color: var(--som-blue);
+            color: var(--somer-primary);
         }
 
         .som-subject-chip.active {
-            background: var(--som-blue);
-            border-color: var(--som-blue);
+            background: var(--somer-primary);
+            border-color: var(--somer-primary);
             color: #fff;
         }
 
@@ -541,6 +515,7 @@
                 color: #fff;
             }
 
+    /* ---------- بطاقات المواد ---------- */
     .som-my-course-list {
         display: flex;
         flex-direction: column;
@@ -549,12 +524,13 @@
 
     .som-my-course-card {
         position: relative;
-        background: #fff;
-        border: 1px solid #e9edf4;
+        background: var(--somer-surface);
+        border: 1px solid var(--somer-border);
         border-radius: 23px;
-        box-shadow: 0 4px 13px #17243b0a;
+        box-shadow: 0 4px 13px var(--somer-shadow);
         overflow: hidden;
         padding-left: 52px;
+        transition: background .3s ease, border-color .3s ease;
     }
 
     .som-course-details {
@@ -583,6 +559,7 @@
         display: grid;
         place-items: center;
         font-size: 52px;
+        transition: all .25s ease;
     }
 
         .som-course-art.math {
@@ -617,8 +594,43 @@
 
         .som-course-art.other {
             background: #edf2ff;
-            color: var(--som-blue);
+            color: var(--somer-primary);
         }
+
+    [data-theme="dark"] .som-course-art.math {
+        background: rgba(45, 117, 189, .15);
+        color: #6ba8ea;
+    }
+
+    [data-theme="dark"] .som-course-art.physics {
+        background: rgba(35, 76, 154, .2);
+        color: #7b9ee8;
+    }
+
+    [data-theme="dark"] .som-course-art.chemistry {
+        background: rgba(38, 157, 121, .15);
+        color: #4ccaa2;
+    }
+
+    [data-theme="dark"] .som-course-art.biology {
+        background: rgba(67, 142, 98, .15);
+        color: #6dc08e;
+    }
+
+    [data-theme="dark"] .som-course-art.arabic {
+        background: rgba(177, 138, 53, .15);
+        color: #e8b53e;
+    }
+
+    [data-theme="dark"] .som-course-art.english {
+        background: rgba(57, 117, 183, .15);
+        color: #6da7e0;
+    }
+
+    [data-theme="dark"] .som-course-art.other {
+        background: rgba(91, 141, 239, .15);
+        color: #5b8def;
+    }
 
     .som-course-info {
         min-width: 0;
@@ -632,37 +644,38 @@
             font-size: 1.18rem;
             line-height: 1.45;
             font-weight: 900;
-            color: #172b4d;
+            color: var(--somer-text);
         }
 
         .som-course-info > small {
             font-size: .9rem;
-            color: #45536a;
+            color: var(--somer-text-muted);
         }
 
             .som-course-info > small i {
-                color: var(--som-gold);
+                color: var(--somer-gold);
                 margin-left: 5px;
             }
 
     .som-course-lesson-count {
         font-size: .86rem;
-        color: #253a5a;
+        color: var(--somer-text);
         font-weight: 700;
+        opacity: .8;
     }
 
     .som-course-play {
         width: 78px;
         height: 78px;
         flex: 0 0 78px;
-        border: 4px solid #f1ca59;
+        border: 4px solid var(--somer-gold);
         border-radius: 50%;
         display: grid;
         place-items: center;
-        background: var(--som-blue);
+        background: var(--somer-primary);
         color: #fff;
         font-size: 28px;
-        box-shadow: 0 3px 8px #123f9e25;
+        box-shadow: 0 3px 8px rgba(36, 75, 167, .25);
     }
 
         .som-course-play i {
@@ -677,22 +690,24 @@
         height: 33px;
         border: 0;
         border-radius: 50%;
-        background: #f3f6fc;
-        color: #7a879a;
+        background: var(--somer-surface-2);
+        color: var(--somer-text-muted);
         font-size: 15px;
         cursor: pointer;
         z-index: 2;
+        transition: all .2s;
     }
 
         .som-save-course.saved {
-            background: #fff5d9;
-            color: #c18c13;
+            background: rgba(232, 181, 62, .18);
+            color: var(--somer-gold);
         }
 
+    /* ---------- المحتوى الموسع ---------- */
     .som-course-expanded {
         padding: 0 20px 17px;
-        background: #fbfcff;
-        border-top: 1px solid #edf0f5;
+        background: var(--somer-surface-2);
+        border-top: 1px solid var(--somer-border);
     }
 
     .som-expanded-meta {
@@ -701,12 +716,12 @@
         gap: 10px;
         flex-wrap: wrap;
         padding: 13px 0;
-        color: #6b778b;
+        color: var(--somer-text-muted);
         font-size: .78rem;
     }
 
         .som-expanded-meta i {
-            color: var(--som-gold);
+            color: var(--somer-gold);
             margin-left: 5px;
         }
 
@@ -715,13 +730,13 @@
         align-items: center;
         justify-content: space-between;
         padding: 11px 0;
-        border-top: 1px solid #edf0f5;
+        border-top: 1px solid var(--somer-border);
         font-size: .88rem;
     }
 
         .som-expanded-heading strong {
             font-weight: 900;
-            color: var(--som-blue);
+            color: var(--somer-primary);
         }
 
             .som-expanded-heading strong i {
@@ -729,7 +744,7 @@
             }
 
         .som-expanded-heading span {
-            color: var(--som-muted);
+            color: var(--somer-text-muted);
             font-size: .76rem;
         }
 
@@ -744,8 +759,8 @@
         align-items: center;
         gap: 10px;
         padding: 10px;
-        background: #fff;
-        border: 1px solid #e9edf4;
+        background: var(--somer-surface);
+        border: 1px solid var(--somer-border);
         border-radius: 13px;
     }
 
@@ -755,8 +770,8 @@
         display: grid;
         place-items: center;
         border-radius: 11px;
-        background: #edf2ff;
-        color: var(--som-blue);
+        background: var(--somer-primary-light);
+        color: var(--somer-primary);
     }
 
     .som-expanded-video-name {
@@ -770,14 +785,16 @@
         .som-expanded-video-name strong {
             font-size: .84rem;
             font-weight: 900;
+            color: var(--somer-text);
         }
 
         .som-expanded-video-name small {
             font-size: .72rem;
-            color: var(--som-muted);
+            color: var(--somer-text-muted);
         }
 
-    .som-preview-btn, .som-watch-btn {
+    .som-preview-btn,
+    .som-watch-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -790,20 +807,21 @@
         text-decoration: none;
         white-space: nowrap;
         cursor: pointer;
+        transition: all .2s;
     }
 
     .som-preview-btn {
-        background: #edf2ff;
-        color: var(--som-blue);
+        background: var(--somer-primary-light);
+        color: var(--somer-primary);
     }
 
     .som-watch-btn {
-        background: var(--som-blue);
+        background: var(--somer-primary);
         color: #fff;
     }
 
         .som-watch-btn:hover {
-            background: #0d327f;
+            background: var(--somer-primary-dark);
             color: #fff;
         }
 
@@ -817,7 +835,7 @@
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        color: var(--som-blue);
+        color: var(--somer-primary);
         font-size: .8rem;
         font-weight: 900;
         text-decoration: none;
@@ -826,32 +844,35 @@
     .som-no-videos {
         padding: 16px;
         text-align: center;
-        color: var(--som-muted);
+        color: var(--somer-text-muted);
         font-size: .85rem;
     }
 
-    .som-filter-empty, .som-empty-courses {
+    /* ---------- الحالات الفارغة ---------- */
+    .som-filter-empty,
+    .som-empty-courses {
         padding: 35px 18px;
         text-align: center;
-        background: #fff;
-        border: 1px solid var(--som-line);
+        background: var(--somer-surface);
+        border: 1px solid var(--somer-border);
         border-radius: 20px;
-        color: var(--som-muted);
+        color: var(--somer-text-muted);
     }
 
         .som-filter-empty i {
             display: block;
             font-size: 28px;
-            color: var(--som-gold);
+            color: var(--somer-gold);
             margin-bottom: 10px;
         }
 
-        .som-filter-empty strong, .som-filter-empty span {
+        .som-filter-empty strong,
+        .som-filter-empty span {
             display: block;
         }
 
         .som-filter-empty strong {
-            color: var(--som-ink);
+            color: var(--somer-text);
             margin-bottom: 5px;
         }
 
@@ -862,18 +883,19 @@
             display: grid;
             place-items: center;
             border-radius: 20px;
-            background: #edf2ff;
-            color: var(--som-blue);
+            background: var(--somer-primary-light);
+            color: var(--somer-primary);
             font-size: 28px;
         }
 
         .som-empty-courses h3 {
             font-weight: 900;
             font-size: 1.1rem;
+            color: var(--somer-text);
         }
 
         .som-empty-courses p {
-            color: var(--som-muted);
+            color: var(--somer-text-muted);
             font-size: .87rem;
         }
 
@@ -884,20 +906,22 @@
             margin-top: 8px;
             padding: 11px 17px;
             border-radius: 12px;
-            background: var(--som-blue);
+            background: var(--somer-primary);
             color: #fff;
             text-decoration: none;
             font-weight: 800;
         }
 
+    /* ---------- مودال الفيديو ---------- */
     .som-video-modal .modal-content {
         border: 0;
         border-radius: 20px;
         overflow: hidden;
+        background: var(--somer-surface);
     }
 
     .som-video-modal .modal-header {
-        background: var(--som-blue);
+        background: var(--somer-primary);
         color: #fff;
         border: 0;
         padding: 16px 20px;
@@ -927,11 +951,12 @@
     }
 
         .som-modal-description p {
-            color: var(--som-muted);
+            color: var(--somer-text-muted);
             margin-bottom: 13px;
         }
 
-    @@media(max-width:700px) {
+    /* ---------- استجابة ---------- */
+    @@media (max-width: 700px) {
         .som-my-courses {
             padding: 0 2px 28px;
         }
@@ -963,12 +988,6 @@
 
         .som-study-brand-text small {
             font-size: .62rem;
-        }
-
-        .som-study-notifications {
-            width: 38px;
-            height: 38px;
-            font-size: 22px;
         }
 
         .som-course-tabs {
@@ -1091,12 +1110,13 @@
             margin-right: 45px;
         }
 
-        .som-expanded-video .som-preview-btn, .som-expanded-video .som-watch-btn {
+        .som-expanded-video .som-preview-btn,
+        .som-expanded-video .som-watch-btn {
             flex: 1;
         }
     }
 
-    @@media(max-width:390px) {
+    @@media (max-width: 390px) {
         .som-learning-emblem {
             display: none;
         }
@@ -1129,101 +1149,96 @@
     }
 </style>
 
-<script>
-    (function () {
-        const root = document.querySelector('.som-my-courses');
-        if (!root) return;
+@section Scripts {
+    <script>
+        (function () {
+            const root = document.querySelector('.som-my-courses');
+            if (!root) return;
 
-        const cards = Array.from(root.querySelectorAll('.som-my-course-card'));
-        const tabs = Array.from(root.querySelectorAll('.som-course-tab'));
-        const chips = Array.from(root.querySelectorAll('.som-subject-chip'));
-        const empty = root.querySelector('#somFilterEmpty');
-        let activeView = 'active';
-        let activeSubject = 'all';
-        const storageKey = 'somer-saved-courses';
+            const cards = Array.from(root.querySelectorAll('.som-my-course-card'));
+            const tabs = Array.from(root.querySelectorAll('.som-course-tab'));
+            const chips = Array.from(root.querySelectorAll('.som-subject-chip'));
+            const empty = root.querySelector('#somFilterEmpty');
+            let activeView = 'active';
+            let activeSubject = 'all';
+            const storageKey = 'somer-saved-courses';
 
-        function getSaved() {
-            try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); }
-            catch { return []; }
-        }
+            function getSaved() {
+                try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); }
+                catch { return []; }
+            }
 
-        function setSaved(ids) {
-            try { localStorage.setItem(storageKey, JSON.stringify(ids)); } catch { }
-        }
+            function setSaved(ids) {
+                try { localStorage.setItem(storageKey, JSON.stringify(ids)); } catch { }
+            }
 
-        function syncSavedButtons() {
-            const saved = getSaved().map(String);
-            cards.forEach(card => {
-                const button = card.querySelector('.som-save-course');
-                const isSaved = saved.includes(String(card.dataset.courseId));
-                button.classList.toggle('saved', isSaved);
-                button.innerHTML = isSaved
-                    ? '<i class="fa-solid fa-bookmark"></i>'
-                    : '<i class="fa-regular fa-bookmark"></i>';
-                button.setAttribute('aria-label', isSaved ? 'إزالة من المحفوظة' : 'حفظ المادة');
-                card.dataset.saved = isSaved ? 'true' : 'false';
-            });
-        }
+            function syncSavedButtons() {
+                const saved = getSaved().map(String);
+                cards.forEach(card => {
+                    const button = card.querySelector('.som-save-course');
+                    const isSaved = saved.includes(String(card.dataset.courseId));
+                    button.classList.toggle('saved', isSaved);
+                    button.innerHTML = isSaved
+                        ? '<i class="fa-solid fa-bookmark"></i>'
+                        : '<i class="fa-regular fa-bookmark"></i>';
+                    button.setAttribute('aria-label', isSaved ? 'إزالة من المحفوظة' : 'حفظ المادة');
+                    card.dataset.saved = isSaved ? 'true' : 'false';
+                });
+            }
 
-        function applyFilters() {
-            let visible = 0;
-            cards.forEach(card => {
-                const matchesSubject = activeSubject === 'all' || card.dataset.subject === activeSubject;
-                const matchesView = activeView === 'active'
-                    || (activeView === 'saved' && card.dataset.saved === 'true');
-                const show = matchesSubject && matchesView;
-                card.hidden = !show;
-                if (show) visible++;
-            });
-            if (empty) {
-                empty.hidden = visible !== 0;
-                const message = empty.querySelector('#somFilterEmptyMessage');
-                const heading = empty.querySelector('strong');
-                if (activeView === 'completed') {
-                    if (heading) heading.textContent = 'لا تتوفر بيانات إكمال المواد بعد';
-                    if (message) message.textContent = 'حالة إكمال المحاضرات غير مسجلة حالياً في النظام.';
-                } else if (activeView === 'saved') {
-                    if (heading) heading.textContent = 'لم تحفظ أي مادة بعد';
-                    if (message) message.textContent = 'استخدم علامة الحفظ بجانب المادة لإضافتها إلى هذه القائمة.';
-                } else {
-                    if (heading) heading.textContent = 'لا توجد مواد ضمن هذا التصنيف';
-                    if (message) message.textContent = 'يمكنك اختيار تصنيف آخر لعرض موادك.';
+            function applyFilters() {
+                let visible = 0;
+                cards.forEach(card => {
+                    const matchesSubject = activeSubject === 'all' || card.dataset.subject === activeSubject;
+                    const matchesView = activeView === 'active'
+                        || (activeView === 'saved' && card.dataset.saved === 'true');
+                    const show = matchesSubject && matchesView;
+                    card.hidden = !show;
+                    if (show) visible++;
+                });
+                if (empty) {
+                    empty.hidden = visible !== 0;
+                    const message = empty.querySelector('#somFilterEmptyMessage');
+                    const heading = empty.querySelector('strong');
+                    if (activeView === 'completed') {
+                        if (heading) heading.textContent = 'لا تتوفر بيانات إكمال المواد بعد';
+                        if (message) message.textContent = 'حالة إكمال المحاضرات غير مسجلة حالياً في النظام.';
+                    } else if (activeView === 'saved') {
+                        if (heading) heading.textContent = 'لم تحفظ أي مادة بعد';
+                        if (message) message.textContent = 'استخدم علامة الحفظ بجانب المادة لإضافتها إلى هذه القائمة.';
+                    } else {
+                        if (heading) heading.textContent = 'لا توجد مواد ضمن هذا التصنيف';
+                        if (message) message.textContent = 'يمكنك اختيار تصنيف آخر لعرض موادك.';
+                    }
                 }
             }
-        }
 
-        tabs.forEach(tab => tab.addEventListener('click', () => {
-            tabs.forEach(item => item.classList.toggle('active', item === tab));
-            activeView = tab.dataset.view;
-            applyFilters();
-        }));
-
-        chips.forEach(chip => chip.addEventListener('click', () => {
-            chips.forEach(item => item.classList.toggle('active', item === chip));
-            activeSubject = chip.dataset.subject;
-            applyFilters();
-        }));
-
-        cards.forEach(card => {
-            card.querySelector('.som-save-course')?.addEventListener('click', event => {
-                event.stopPropagation();
-                const id = String(card.dataset.courseId);
-                const saved = getSaved().map(String);
-                const next = saved.includes(id) ? saved.filter(item => item !== id) : [...saved, id];
-                setSaved(next);
-                syncSavedButtons();
+            tabs.forEach(tab => tab.addEventListener('click', () => {
+                tabs.forEach(item => item.classList.toggle('active', item === tab));
+                activeView = tab.dataset.view;
                 applyFilters();
+            }));
+
+            chips.forEach(chip => chip.addEventListener('click', () => {
+                chips.forEach(item => item.classList.toggle('active', item === chip));
+                activeSubject = chip.dataset.subject;
+                applyFilters();
+            }));
+
+            cards.forEach(card => {
+                card.querySelector('.som-save-course')?.addEventListener('click', event => {
+                    event.stopPropagation();
+                    const id = String(card.dataset.courseId);
+                    const saved = getSaved().map(String);
+                    const next = saved.includes(id) ? saved.filter(item => item !== id) : [...saved, id];
+                    setSaved(next);
+                    syncSavedButtons();
+                    applyFilters();
+                });
             });
-        });
 
-        const notifyButton = root.querySelector('#myCoursesNotification');
-        notifyButton?.addEventListener('click', () => {
-            const globalButton = document.getElementById('somerNotificationBtn');
-            if (globalButton) globalButton.click();
-            else alert('لا توجد إشعارات جديدة حالياً');
-        });
-
-        syncSavedButtons();
-        applyFilters();
-    })();
-</script>
+            syncSavedButtons();
+            applyFilters();
+        })();
+    </script>
+}

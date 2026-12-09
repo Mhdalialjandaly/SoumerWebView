@@ -168,346 +168,1134 @@
 </div>
 
 <style>
+    /* ==========================================
+           نقاطي - متوافقة مع الوضعين (فاتح/مظلم)
+           ========================================== */
     .points-page {
-        --p-blue:#123f9e;--p-blue-dark:#0d327f;--p-gold:#e5b53e;
-        --p-ink:#111b43;--p-muted:#7b8798;--p-border:#e8edf4;
-        max-width:980px;margin:0 auto;padding:18px 14px 42px;
-        color:var(--p-ink);font-family:'Tajawal','Cairo',sans-serif;
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 18px 14px 42px;
+        color: var(--somer-text);
+        font-family: 'Tajawal', 'Cairo', sans-serif;
     }
-    .points-heading {display:flex;align-items:center;justify-content:space-between;margin:0 0 20px;}
-    .points-eyebrow {color:var(--p-blue);font-size:.76rem;font-weight:900;}
-    .points-heading h1 {margin:3px 0 4px;font-size:1.9rem;font-weight:900;}
-    .points-heading p {margin:0;color:var(--p-muted);font-size:.87rem;}
-    .points-heading-icon {width:52px;height:52px;border-radius:17px;display:grid;place-items:center;background:#edf3ff;color:var(--p-blue);font-size:23px;}
+
+    /* ---------- رأس الصفحة ---------- */
+    .points-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0 0 20px;
+    }
+
+    .points-eyebrow {
+        color: var(--somer-primary);
+        font-size: .76rem;
+        font-weight: 900;
+    }
+
+    .points-heading h1 {
+        margin: 3px 0 4px;
+        font-size: 1.9rem;
+        font-weight: 900;
+        color: var(--somer-text);
+    }
+
+    .points-heading p {
+        margin: 0;
+        color: var(--somer-text-muted);
+        font-size: .87rem;
+    }
+
+    .points-heading-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 17px;
+        display: grid;
+        place-items: center;
+        background: var(--somer-primary-light);
+        color: var(--somer-primary);
+        font-size: 23px;
+    }
+
+    /* ---------- بطاقة الرصيد ---------- */
     .points-balance-card {
-        position:relative;overflow:hidden;padding:25px 28px 20px;border-radius:25px;
-        color:#fff;background:linear-gradient(120deg,#0d327f 0%,#174ba9 58%,#2863c0 100%);
-        box-shadow:0 12px 28px #123f9e26;
+        position: relative;
+        overflow: hidden;
+        padding: 25px 28px 20px;
+        border-radius: 25px;
+        color: #fff;
+        background: linear-gradient(120deg, var(--somer-primary-dark) 0%, var(--somer-primary) 58%, #2863c0 100%);
+        box-shadow: 0 12px 28px rgba(36, 75, 167, .18);
     }
-    .balance-card-decoration {position:absolute;border:1px solid #ffffff19;border-radius:50%;pointer-events:none;}
-    .decoration-one {width:280px;height:280px;left:-65px;top:-150px;}
-    .decoration-two {width:190px;height:190px;left:45px;top:-105px;}
-    .balance-card-top,.balance-card-bottom {position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:15px;}
-    .balance-card-label {display:flex;align-items:center;gap:9px;font-size:.95rem;font-weight:800;}
-    .balance-card-label i {color:#f4d276;}
-    .balance-live {display:flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid #ffffff35;border-radius:20px;font-size:.72rem;}
-    .balance-live span {width:7px;height:7px;border-radius:50%;background:#56e0a9;}
-    .balance-number {position:relative;z-index:1;margin:18px 0 19px;font-size:clamp(2.4rem,7vw,3.8rem);font-weight:900;letter-spacing:.5px;line-height:1.1;}
-    .balance-number small {font-size:1rem;font-weight:700;letter-spacing:0;}
-    .balance-card-bottom {padding-top:15px;border-top:1px solid #ffffff28;}
-    .balance-card-bottom>div {display:flex;flex-direction:column;gap:4px;}
-    .balance-card-bottom span {color:#d5e2ff;font-size:.73rem;}
-    .balance-card-bottom strong {font-size:1rem;font-weight:900;}
-    .balance-updated {text-align:left;}
-    .balance-updated i {display:none;}
-    .points-quick-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:17px 0 22px;}
+
+    [data-theme="dark"] .points-balance-card {
+        background: linear-gradient(120deg, #1a2a4a 0%, #1e3355 58%, #23406e 100%);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, .5);
+    }
+
+    .balance-card-decoration {
+        position: absolute;
+        border: 1px solid rgba(255, 255, 255, .1);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .decoration-one {
+        width: 280px;
+        height: 280px;
+        left: -65px;
+        top: -150px;
+    }
+
+    .decoration-two {
+        width: 190px;
+        height: 190px;
+        left: 45px;
+        top: -105px;
+    }
+
+    .balance-card-top,
+    .balance-card-bottom {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .balance-card-label {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: .95rem;
+        font-weight: 800;
+    }
+
+        .balance-card-label i {
+            color: var(--somer-gold);
+        }
+
+    .balance-live {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 11px;
+        border: 1px solid rgba(255, 255, 255, .25);
+        border-radius: 20px;
+        font-size: .72rem;
+    }
+
+        .balance-live span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #56e0a9;
+        }
+
+    .balance-number {
+        position: relative;
+        z-index: 1;
+        margin: 18px 0 19px;
+        font-size: clamp(2.4rem, 7vw, 3.8rem);
+        font-weight: 900;
+        letter-spacing: .5px;
+        line-height: 1.1;
+    }
+
+        .balance-number small {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0;
+        }
+
+    .balance-card-bottom {
+        padding-top: 15px;
+        border-top: 1px solid rgba(255, 255, 255, .18);
+    }
+
+        .balance-card-bottom > div {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .balance-card-bottom span {
+            color: rgba(213, 226, 255, .9);
+            font-size: .73rem;
+        }
+
+        .balance-card-bottom strong {
+            font-size: 1rem;
+            font-weight: 900;
+        }
+
+    .balance-updated {
+        text-align: left;
+    }
+
+        .balance-updated i {
+            display: none;
+        }
+
+    /* ---------- إجراءات سريعة ---------- */
+    .points-quick-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px;
+        margin: 17px 0 22px;
+    }
+
     .points-quick-action {
-        display:flex;align-items:center;gap:12px;padding:14px 15px;border:1px solid var(--p-border);
-        border-radius:18px;background:#fff;color:var(--p-ink);text-align:right;cursor:pointer;
-        box-shadow:0 3px 12px #17243b08;transition:transform .18s,box-shadow .18s;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 15px;
+        border: 1px solid var(--somer-border);
+        border-radius: 18px;
+        background: var(--somer-surface);
+        color: var(--somer-text);
+        text-align: right;
+        cursor: pointer;
+        box-shadow: 0 3px 12px var(--somer-shadow);
+        transition: transform .18s, box-shadow .18s, background .3s, border-color .3s;
     }
-    .points-quick-action:hover {transform:translateY(-2px);box-shadow:0 7px 18px #17243b10;}
-    .quick-icon {width:43px;height:43px;flex:0 0 43px;border-radius:14px;display:grid;place-items:center;font-size:18px;}
-    .transfer-icon {background:#eaf1ff;color:var(--p-blue);}
-    .history-icon {background:#fff5df;color:#bd8b1f;}
-    .points-quick-action>span:nth-child(2) {display:flex;flex:1;flex-direction:column;gap:4px;}
-    .points-quick-action strong {font-size:.88rem;font-weight:900;}
-    .points-quick-action small {color:var(--p-muted);font-size:.72rem;}
-    .action-chevron {color:#aab3c1;font-size:.75rem;}
-    .points-section {padding:21px 22px;margin-top:17px;border:1px solid var(--p-border);border-radius:22px;background:#fff;box-shadow:0 4px 16px #17243b08;}
-    .section-heading {display:flex;align-items:center;gap:12px;margin-bottom:19px;}
-    .section-heading-icon {width:43px;height:43px;flex:0 0 43px;border-radius:14px;display:grid;place-items:center;font-size:18px;}
-    .redeem-heading-icon {background:#fff3dc;color:#c58d1c;}
-    .transfer-heading-icon {background:#eaf1ff;color:var(--p-blue);}
-    .history-heading-icon {background:#e9f8f2;color:#15966c;}
-    .section-heading h2 {margin:0 0 4px;font-size:1.05rem;font-weight:900;}
-    .section-heading p {margin:0;color:var(--p-muted);font-size:.76rem;}
-    .redeem-form {display:flex;gap:11px;}
-    .redeem-input-wrap,.amount-input-wrap {
-        min-height:49px;display:flex;align-items:center;gap:11px;padding:0 14px;
-        border:1px solid #e1e7ef;border-radius:13px;background:#fbfcfe;
+
+        .points-quick-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 18px var(--somer-shadow-lg);
+            border-color: var(--somer-primary);
+        }
+
+    .quick-icon {
+        width: 43px;
+        height: 43px;
+        flex: 0 0 43px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
     }
-    .redeem-input-wrap {flex:1;}
-    .redeem-input-wrap i,.amount-input-wrap i {color:#8290a4;}
-    .redeem-input-wrap input,.amount-input-wrap input {width:100%;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-weight:800;}
-    .primary-action {border:0;border-radius:13px;background:var(--p-blue);color:#fff;font:inherit;font-weight:900;cursor:pointer;transition:background .2s,transform .2s;}
-    .primary-action:hover {background:var(--p-blue-dark);}
-    .primary-action:disabled {opacity:.65;cursor:wait;}
-    .redeem-submit {min-width:150px;padding:0 17px;}
-    .form-hint {margin-top:10px;color:var(--p-muted);font-size:.72rem;}
-    .form-hint i {color:#d4a638;margin-left:4px;}
-    .transfer-form {display:flex;flex-direction:column;gap:16px;}
-    .form-group-mobile {position:relative;display:flex;flex-direction:column;gap:8px;}
-    .form-label-mobile {font-size:.83rem;font-weight:900;}
-    .form-label-mobile small {color:var(--p-muted);font-weight:500;}
-    .user-search-wrapper {position:relative;}
-    .user-search-input-wrapper {height:49px;position:relative;display:flex;align-items:center;}
-    .form-input-mobile,.form-textarea-mobile {
-        width:100%;border:1px solid #e1e7ef;border-radius:13px;background:#fbfcfe;
-        color:var(--p-ink);font:inherit;font-size:.86rem;outline:0;transition:border .2s,box-shadow .2s;
+
+    .transfer-icon {
+        background: var(--somer-primary-light);
+        color: var(--somer-primary);
     }
-    .form-input-mobile {height:49px;padding:0 14px;}
-    .form-input-mobile.with-icon {padding-right:43px;padding-left:43px;}
-    .form-input-mobile:focus,.form-textarea-mobile:focus,.redeem-input-wrap:focus-within,.amount-input-wrap:focus-within {
-        border-color:#83a4e7;box-shadow:0 0 0 3px #123f9e12;
+
+    .history-icon {
+        background: rgba(232, 181, 62, .15);
+        color: var(--somer-gold);
     }
-    .search-icon {position:absolute;right:15px;z-index:1;color:#8591a2;}
-    .clear-search-btn {display:none;position:absolute;left:10px;width:28px;height:28px;border:0;border-radius:50%;background:#edf1f6;color:#67758a;font-size:20px;line-height:1;cursor:pointer;}
-    .clear-search-btn.show {display:block;}
+
+    .points-quick-action > span:nth-child(2) {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .points-quick-action strong {
+        font-size: .88rem;
+        font-weight: 900;
+        color: var(--somer-text);
+    }
+
+    .points-quick-action small {
+        color: var(--somer-text-muted);
+        font-size: .72rem;
+    }
+
+    .action-chevron {
+        color: var(--somer-text-muted);
+        font-size: .75rem;
+    }
+
+    /* ---------- الأقسام ---------- */
+    .points-section {
+        padding: 21px 22px;
+        margin-top: 17px;
+        border: 1px solid var(--somer-border);
+        border-radius: 22px;
+        background: var(--somer-surface);
+        box-shadow: 0 4px 16px var(--somer-shadow);
+        transition: background .3s, border-color .3s;
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 19px;
+    }
+
+    .section-heading-icon {
+        width: 43px;
+        height: 43px;
+        flex: 0 0 43px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+    }
+
+    .redeem-heading-icon {
+        background: rgba(232, 181, 62, .15);
+        color: var(--somer-gold);
+    }
+
+    .transfer-heading-icon {
+        background: var(--somer-primary-light);
+        color: var(--somer-primary);
+    }
+
+    .history-heading-icon {
+        background: rgba(21, 150, 108, .15);
+        color: #15966c;
+    }
+
+    [data-theme="dark"] .history-heading-icon {
+        background: rgba(52, 211, 153, .15);
+        color: #34d399;
+    }
+
+    .section-heading h2 {
+        margin: 0 0 4px;
+        font-size: 1.05rem;
+        font-weight: 900;
+        color: var(--somer-text);
+    }
+
+    .section-heading p {
+        margin: 0;
+        color: var(--somer-text-muted);
+        font-size: .76rem;
+    }
+
+    /* ---------- نموذج الاسترداد ---------- */
+    .redeem-form {
+        display: flex;
+        gap: 11px;
+    }
+
+    .redeem-input-wrap,
+    .amount-input-wrap {
+        min-height: 49px;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 0 14px;
+        border: 1px solid var(--somer-border);
+        border-radius: 13px;
+        background: var(--somer-surface-2);
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .redeem-input-wrap {
+        flex: 1;
+    }
+
+        .redeem-input-wrap i,
+        .amount-input-wrap i {
+            color: var(--somer-text-muted);
+        }
+
+        .redeem-input-wrap input,
+        .amount-input-wrap input {
+            width: 100%;
+            min-width: 0;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            font: inherit;
+            font-weight: 800;
+            color: var(--somer-text);
+        }
+
+    .primary-action {
+        border: 0;
+        border-radius: 13px;
+        background: var(--somer-primary);
+        color: #fff;
+        font: inherit;
+        font-weight: 900;
+        cursor: pointer;
+        transition: background .2s, transform .2s;
+    }
+
+        .primary-action:hover {
+            background: var(--somer-primary-dark);
+        }
+
+        .primary-action:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+
+    .redeem-submit {
+        min-width: 150px;
+        padding: 0 17px;
+    }
+
+    .form-hint {
+        margin-top: 10px;
+        color: var(--somer-text-muted);
+        font-size: .72rem;
+    }
+
+        .form-hint i {
+            color: var(--somer-gold);
+            margin-left: 4px;
+        }
+
+    /* ---------- نموذج التحويل ---------- */
+    .transfer-form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .form-group-mobile {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-label-mobile {
+        font-size: .83rem;
+        font-weight: 900;
+        color: var(--somer-text);
+    }
+
+        .form-label-mobile small {
+            color: var(--somer-text-muted);
+            font-weight: 500;
+        }
+
+    .user-search-wrapper {
+        position: relative;
+    }
+
+    .user-search-input-wrapper {
+        height: 49px;
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .form-input-mobile,
+    .form-textarea-mobile {
+        width: 100%;
+        border: 1px solid var(--somer-border);
+        border-radius: 13px;
+        background: var(--somer-surface-2);
+        color: var(--somer-text);
+        font: inherit;
+        font-size: .86rem;
+        outline: 0;
+        transition: border .2s, box-shadow .2s;
+    }
+
+    .form-input-mobile {
+        height: 49px;
+        padding: 0 14px;
+    }
+
+        .form-input-mobile.with-icon {
+            padding-right: 43px;
+            padding-left: 43px;
+        }
+
+        .form-input-mobile:focus,
+        .form-textarea-mobile:focus,
+        .redeem-input-wrap:focus-within,
+        .amount-input-wrap:focus-within {
+            border-color: var(--somer-primary);
+            box-shadow: 0 0 0 3px rgba(36, 75, 167, .12);
+        }
+
+    [data-theme="dark"] .form-input-mobile:focus,
+    [data-theme="dark"] .form-textarea-mobile:focus,
+    [data-theme="dark"] .redeem-input-wrap:focus-within,
+    [data-theme="dark"] .amount-input-wrap:focus-within {
+        box-shadow: 0 0 0 3px rgba(91, 141, 239, .18);
+    }
+
+    .search-icon {
+        position: absolute;
+        right: 15px;
+        z-index: 1;
+        color: var(--somer-text-muted);
+    }
+
+    .clear-search-btn {
+        display: none;
+        position: absolute;
+        left: 10px;
+        width: 28px;
+        height: 28px;
+        border: 0;
+        border-radius: 50%;
+        background: var(--somer-surface);
+        color: var(--somer-text-muted);
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+        .clear-search-btn.show {
+            display: block;
+        }
+
+        .clear-search-btn:hover {
+            background: rgba(220, 38, 38, .15);
+            color: #dc2626;
+        }
+
     .user-search-results {
-        position:absolute;top:calc(100% + 6px);right:0;left:0;z-index:20;max-height:270px;overflow:auto;
-        border:1px solid var(--p-border);border-radius:14px;background:#fff;box-shadow:0 12px 28px #17243b18;
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 0;
+        left: 0;
+        z-index: 20;
+        max-height: 270px;
+        overflow: auto;
+        border: 1px solid var(--somer-border);
+        border-radius: 14px;
+        background: var(--somer-surface);
+        box-shadow: 0 12px 28px var(--somer-shadow-lg);
     }
-    .user-result-item {display:flex;align-items:center;gap:11px;padding:11px 13px;border-bottom:1px solid #f0f2f6;cursor:pointer;}
-    .user-result-item:last-child {border-bottom:0;}
-    .user-result-item:hover,.user-result-item.selected {background:#f3f6fc;}
-    .user-avatar {width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#e9effb;color:var(--p-blue);font-weight:900;}
-    .user-avatar img {width:100%;height:100%;object-fit:cover;}
-    .user-info {min-width:0;flex:1;}
-    .user-name,.user-fullname {font-size:.82rem;font-weight:900;}
-    .user-email {overflow:hidden;color:var(--p-muted);font-size:.7rem;text-overflow:ellipsis;white-space:nowrap;}
-    .user-check-icon {color:#15966c;font-weight:900;}
-    .selected-user-badge {display:flex;align-items:center;gap:10px;margin-top:9px;padding:10px;border:1px solid #dce8ff;border-radius:13px;background:#f5f8ff;}
-    .remove-user-btn {width:28px;height:28px;border:0;border-radius:50%;background:#e9edf4;color:#657187;font-size:20px;cursor:pointer;}
-    .label-with-value {display:flex;justify-content:space-between;align-items:center;}
-    .label-with-value>span {color:var(--p-muted);font-size:.73rem;}
-    .label-with-value>span strong {color:var(--p-blue);}
-    .amount-input-wrap {background:#fbfcfe;}
-    .amount-input-wrap input {height:47px;}
-    .amount-input-wrap>span {color:var(--p-muted);font-size:.75rem;white-space:nowrap;}
-    .form-textarea-mobile {min-height:84px;padding:12px 14px;resize:vertical;}
-    .transfer-submit {min-height:49px;margin-top:2px;}
-    .transfer-submit i {margin-left:7px;}
-    .transactions-section-heading {margin-bottom:13px;}
-    .view-all-link {margin-right:auto;display:inline-flex;align-items:center;gap:7px;color:var(--p-blue);font-size:.78rem;font-weight:900;text-decoration:none;white-space:nowrap;}
-    .recent-transactions-list {display:flex;flex-direction:column;}
-    .recent-transaction-item {display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #eff2f6;}
-    .transaction-type-icon {width:39px;height:39px;flex:0 0 39px;border-radius:13px;display:grid;place-items:center;}
-    .credit-icon {background:#e8f8f1;color:#15966c;}
-    .debit-icon {background:#fff0ee;color:#dc6259;}
-    .recent-transaction-info {min-width:0;flex:1;display:flex;flex-direction:column;gap:3px;}
-    .recent-transaction-info strong {font-size:.83rem;font-weight:900;}
-    .recent-transaction-info span,.recent-transaction-info small {color:var(--p-muted);font-size:.7rem;}
-    .recent-transaction-info small {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-    .recent-transaction-amount {font-size:.9rem;font-weight:900;text-align:left;white-space:nowrap;}
-    .recent-transaction-amount small {display:block;font-size:.65rem;font-weight:600;}
-    .transaction-credit {color:#15966c;}
-    .transaction-debit {color:#dc6259;}
-    .empty-state {display:flex;flex-direction:column;align-items:center;gap:8px;padding:27px 12px;text-align:center;}
-    .empty-state-icon {width:55px;height:55px;display:grid;place-items:center;border-radius:18px;background:#f0f4fa;color:#8492a8;font-size:23px;}
-    .empty-state strong {font-size:.9rem;}
-    .empty-state span {color:var(--p-muted);font-size:.75rem;}
-    .search-loading,.no-results {padding:18px;text-align:center;color:var(--p-muted);font-size:.8rem;}
-    .search-loading-spinner,.loading-spinner {display:inline-block;width:15px;height:15px;border:2px solid #d8e2f5;border-top-color:var(--p-blue);border-radius:50%;animation:pointsSpin .7s linear infinite;vertical-align:middle;margin-left:7px;}
-    @@keyframes pointsSpin {to{transform:rotate(360deg);}}
-    .success-toast {position:fixed;top:20px;left:20px;z-index:9999;display:flex;gap:9px;align-items:center;padding:13px 18px;border-radius:13px;color:#fff;box-shadow:0 8px 24px #17243b25;font-size:.85rem;font-weight:800;}
-    @@media(max-width:600px) {
-        .points-page {padding:10px 10px 30px;}
-        .points-heading {margin-bottom:15px;}
-        .points-heading h1 {font-size:1.65rem;}
-        .points-heading p {max-width:260px;font-size:.76rem;}
-        .points-heading-icon {width:45px;height:45px;}
-        .points-balance-card {padding:21px 19px 17px;border-radius:21px;}
-        .balance-number {margin:19px 0;font-size:2.8rem;}
-        .balance-card-bottom span {font-size:.66rem;}
-        .balance-card-bottom strong {font-size:.9rem;}
-        .points-quick-actions {gap:9px;margin:13px 0 17px;}
-        .points-quick-action {gap:8px;padding:11px 9px;border-radius:15px;}
-        .quick-icon {width:36px;height:36px;flex-basis:36px;font-size:15px;border-radius:11px;}
-        .points-quick-action strong {font-size:.76rem;}
-        .points-quick-action small {font-size:.63rem;}
-        .action-chevron {font-size:.65rem;}
-        .points-section {padding:17px 14px;margin-top:13px;border-radius:19px;}
-        .section-heading {gap:10px;margin-bottom:16px;}
-        .section-heading-icon {width:39px;height:39px;flex-basis:39px;}
-        .section-heading h2 {font-size:.96rem;}
-        .section-heading p {font-size:.68rem;}
-        .redeem-form {flex-direction:column;}
-        .redeem-submit {min-height:46px;}
-        .view-all-link {font-size:.7rem;}
-        .recent-transaction-item {gap:9px;}
-        .recent-transaction-amount {font-size:.82rem;}
+
+    .user-result-item {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 11px 13px;
+        border-bottom: 1px solid var(--somer-border);
+        cursor: pointer;
+        transition: background .2s;
     }
-    @@media(max-width:360px) {
-        .points-quick-action {gap:6px;padding:10px 7px;}
-        .points-quick-action strong {font-size:.7rem;}
-        .points-quick-action small {font-size:.58rem;}
-        .balance-number {font-size:2.35rem;}
+
+        .user-result-item:last-child {
+            border-bottom: 0;
+        }
+
+        .user-result-item:hover,
+        .user-result-item.selected {
+            background: var(--somer-surface-2);
+        }
+
+    .user-avatar {
+        width: 39px;
+        height: 39px;
+        flex: 0 0 39px;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        border-radius: 50%;
+        background: var(--somer-primary-light);
+        color: var(--somer-primary);
+        font-weight: 900;
+    }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .user-info {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .user-name,
+    .user-fullname {
+        font-size: .82rem;
+        font-weight: 900;
+        color: var(--somer-text);
+    }
+
+    .user-email {
+        overflow: hidden;
+        color: var(--somer-text-muted);
+        font-size: .7rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .user-check-icon {
+        color: #15966c;
+        font-weight: 900;
+    }
+
+    .selected-user-badge {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 9px;
+        padding: 10px;
+        border: 1px solid rgba(36, 75, 167, .25);
+        border-radius: 13px;
+        background: var(--somer-primary-light);
+    }
+
+    .remove-user-btn {
+        width: 28px;
+        height: 28px;
+        border: 0;
+        border-radius: 50%;
+        background: var(--somer-surface);
+        color: var(--somer-text-muted);
+        font-size: 20px;
+        cursor: pointer;
+    }
+
+    .label-with-value {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .label-with-value > span {
+            color: var(--somer-text-muted);
+            font-size: .73rem;
+        }
+
+            .label-with-value > span strong {
+                color: var(--somer-primary);
+            }
+
+    .amount-input-wrap {
+        background: var(--somer-surface-2);
+    }
+
+        .amount-input-wrap input {
+            height: 47px;
+        }
+
+        .amount-input-wrap > span {
+            color: var(--somer-text-muted);
+            font-size: .75rem;
+            white-space: nowrap;
+        }
+
+    .form-textarea-mobile {
+        min-height: 84px;
+        padding: 12px 14px;
+        resize: vertical;
+    }
+
+    .transfer-submit {
+        min-height: 49px;
+        margin-top: 2px;
+    }
+
+        .transfer-submit i {
+            margin-left: 7px;
+        }
+
+    /* ---------- المعاملات ---------- */
+    .transactions-section-heading {
+        margin-bottom: 13px;
+    }
+
+    .view-all-link {
+        margin-right: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--somer-primary);
+        font-size: .78rem;
+        font-weight: 900;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .recent-transactions-list {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .recent-transaction-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 0;
+        border-top: 1px solid var(--somer-border);
+    }
+
+    .transaction-type-icon {
+        width: 39px;
+        height: 39px;
+        flex: 0 0 39px;
+        border-radius: 13px;
+        display: grid;
+        place-items: center;
+    }
+
+    .credit-icon {
+        background: rgba(21, 150, 108, .15);
+        color: #15966c;
+    }
+
+    .debit-icon {
+        background: rgba(220, 98, 89, .15);
+        color: #dc6259;
+    }
+
+    [data-theme="dark"] .credit-icon {
+        background: rgba(52, 211, 153, .18);
+        color: #34d399;
+    }
+
+    [data-theme="dark"] .debit-icon {
+        background: rgba(248, 113, 113, .18);
+        color: #f87171;
+    }
+
+    .recent-transaction-info {
+        min-width: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+        .recent-transaction-info strong {
+            font-size: .83rem;
+            font-weight: 900;
+            color: var(--somer-text);
+        }
+
+        .recent-transaction-info span,
+        .recent-transaction-info small {
+            color: var(--somer-text-muted);
+            font-size: .7rem;
+        }
+
+        .recent-transaction-info small {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+    .recent-transaction-amount {
+        font-size: .9rem;
+        font-weight: 900;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+        .recent-transaction-amount small {
+            display: block;
+            font-size: .65rem;
+            font-weight: 600;
+        }
+
+    .transaction-credit {
+        color: #15966c;
+    }
+
+    .transaction-debit {
+        color: #dc6259;
+    }
+
+    [data-theme="dark"] .transaction-credit {
+        color: #34d399;
+    }
+
+    [data-theme="dark"] .transaction-debit {
+        color: #f87171;
+    }
+
+    /* ---------- حالة فارغة ---------- */
+    .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 27px 12px;
+        text-align: center;
+    }
+
+    .empty-state-icon {
+        width: 55px;
+        height: 55px;
+        display: grid;
+        place-items: center;
+        border-radius: 18px;
+        background: var(--somer-surface-2);
+        color: var(--somer-text-muted);
+        font-size: 23px;
+    }
+
+    .empty-state strong {
+        font-size: .9rem;
+        color: var(--somer-text);
+    }
+
+    .empty-state span {
+        color: var(--somer-text-muted);
+        font-size: .75rem;
+    }
+
+    /* ---------- مؤشرات التحميل ---------- */
+    .search-loading,
+    .no-results {
+        padding: 18px;
+        text-align: center;
+        color: var(--somer-text-muted);
+        font-size: .8rem;
+    }
+
+    .search-loading-spinner,
+    .loading-spinner {
+        display: inline-block;
+        width: 15px;
+        height: 15px;
+        border: 2px solid var(--somer-border);
+        border-top-color: var(--somer-primary);
+        border-radius: 50%;
+        animation: pointsSpin .7s linear infinite;
+        vertical-align: middle;
+        margin-left: 7px;
+    }
+
+    @@keyframes pointsSpin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* ---------- Toast ---------- */
+    .success-toast {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        z-index: 9999;
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        padding: 13px 18px;
+        border-radius: 13px;
+        color: #fff;
+        box-shadow: 0 8px 24px var(--somer-shadow-lg);
+        font-size: .85rem;
+        font-weight: 800;
+    }
+
+    /* ---------- استجابة ---------- */
+    @@media (max-width: 600px) {
+        .points-page {
+            padding: 10px 10px 30px;
+        }
+
+        .points-heading {
+            margin-bottom: 15px;
+        }
+
+            .points-heading h1 {
+                font-size: 1.65rem;
+            }
+
+            .points-heading p {
+                max-width: 260px;
+                font-size: .76rem;
+            }
+
+        .points-heading-icon {
+            width: 45px;
+            height: 45px;
+        }
+
+        .points-balance-card {
+            padding: 21px 19px 17px;
+            border-radius: 21px;
+        }
+
+        .balance-number {
+            margin: 19px 0;
+            font-size: 2.8rem;
+        }
+
+        .balance-card-bottom span {
+            font-size: .66rem;
+        }
+
+        .balance-card-bottom strong {
+            font-size: .9rem;
+        }
+
+        .points-quick-actions {
+            gap: 9px;
+            margin: 13px 0 17px;
+        }
+
+        .points-quick-action {
+            gap: 8px;
+            padding: 11px 9px;
+            border-radius: 15px;
+        }
+
+        .quick-icon {
+            width: 36px;
+            height: 36px;
+            flex-basis: 36px;
+            font-size: 15px;
+            border-radius: 11px;
+        }
+
+        .points-quick-action strong {
+            font-size: .76rem;
+        }
+
+        .points-quick-action small {
+            font-size: .63rem;
+        }
+
+        .action-chevron {
+            font-size: .65rem;
+        }
+
+        .points-section {
+            padding: 17px 14px;
+            margin-top: 13px;
+            border-radius: 19px;
+        }
+
+        .section-heading {
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .section-heading-icon {
+            width: 39px;
+            height: 39px;
+            flex-basis: 39px;
+        }
+
+        .section-heading h2 {
+            font-size: .96rem;
+        }
+
+        .section-heading p {
+            font-size: .68rem;
+        }
+
+        .redeem-form {
+            flex-direction: column;
+        }
+
+        .redeem-submit {
+            min-height: 46px;
+        }
+
+        .view-all-link {
+            font-size: .7rem;
+        }
+
+        .recent-transaction-item {
+            gap: 9px;
+        }
+
+        .recent-transaction-amount {
+            font-size: .82rem;
+        }
+    }
+
+    @@media (max-width: 360px) {
+        .points-quick-action {
+            gap: 6px;
+            padding: 10px 7px;
+        }
+
+            .points-quick-action strong {
+                font-size: .7rem;
+            }
+
+            .points-quick-action small {
+                font-size: .58rem;
+            }
+
+        .balance-number {
+            font-size: 2.35rem;
+        }
     }
 </style>
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
-    $(function () {
-        let searchTimeout = null;
-        let selectedUser = null;
-        let isSearching = false;
+        $(function () {
+            let searchTimeout = null;
+            let selectedUser = null;
+            let isSearching = false;
 
-        function showToast(message, type = 'success') {
-            $('.success-toast').remove();
-            const toast = $('<div>').addClass('success-toast')
-                .css('background', type === 'error' ? '#dc6259' : '#15966c')
-                .text(message);
-            $('body').append(toast);
-            setTimeout(() => toast.fadeOut(250, () => toast.remove()), 3200);
-        }
-
-        function resetSelectedUser() {
-            selectedUser = null;
-            $('#toUserId').val('');
-            $('#selectedUserBadge').hide();
-            $('#clearSearchBtn').removeClass('show');
-        }
-
-        $('#toUserName').on('input', function () {
-            clearTimeout(searchTimeout);
-            const query = $(this).val().trim();
-            $('#clearSearchBtn').toggleClass('show', query.length > 0);
-
-            if (selectedUser && query !== selectedUser.name) resetSelectedUser();
-            if (query.length < 2) {
-                $('#userSearchResults').hide().empty();
-                return;
+            function showToast(message, type = 'success') {
+                $('.success-toast').remove();
+                const toast = $('<div>').addClass('success-toast')
+                    .css('background', type === 'error' ? '#dc6259' : '#15966c')
+                    .text(message);
+                $('body').append(toast);
+                setTimeout(() => toast.fadeOut(250, () => toast.remove()), 3200);
             }
-            searchTimeout = setTimeout(() => searchUsers(query), 450);
-        });
 
-        $('#clearSearchBtn, #removeUserBtn').on('click', function () {
-            $('#toUserName').val('').focus();
-            $('#userSearchResults').hide().empty();
-            resetSelectedUser();
-        });
+            function resetSelectedUser() {
+                selectedUser = null;
+                $('#toUserId').val('');
+                $('#selectedUserBadge').hide();
+                $('#clearSearchBtn').removeClass('show');
+            }
 
-        function searchUsers(query) {
-            if (isSearching) return;
-            isSearching = true;
-            $('#userSearchResults').html('<div class="search-loading"><span class="loading-spinner"></span> جاري البحث...</div>').show();
+            $('#toUserName').on('input', function () {
+                clearTimeout(searchTimeout);
+                const query = $(this).val().trim();
+                $('#clearSearchBtn').toggleClass('show', query.length > 0);
 
-            $.get('/Balance/SearchUsers', { query })
-                .done(response => {
-                    if (!response.success || !response.users || !response.users.length) {
-                        $('#userSearchResults').html('<div class="no-results">لا يوجد مستخدمون مطابقون</div>').show();
-                        return;
-                    }
-                    renderUsers(response.users);
-                })
-                .fail(() => $('#userSearchResults').html('<div class="no-results">تعذر البحث، حاول مرة أخرى</div>').show())
-                .always(() => { isSearching = false; });
-        }
-
-        function renderUsers(users) {
-            const results = $('#userSearchResults').empty();
-            users.forEach(user => {
-                const fullName = user.fullName || user.userName || '';
-                const item = $('<button type="button" class="user-result-item"></button>');
-                const avatar = $('<span class="user-avatar"></span>');
-                if (user.avatarUrl) {
-                    $('<img>').attr({ src: user.avatarUrl, alt: fullName }).appendTo(avatar);
-                } else {
-                    avatar.text(fullName.charAt(0).toUpperCase() || '؟');
+                if (selectedUser && query !== selectedUser.name) resetSelectedUser();
+                if (query.length < 2) {
+                    $('#userSearchResults').hide().empty();
+                    return;
                 }
-
-                const info = $('<span class="user-info"></span>');
-                $('<span class="user-name"></span>').text(user.userName || '').appendTo(info);
-                if (user.fullName) $('<span class="user-fullname"></span>').text(user.fullName).appendTo(info);
-                $('<span class="user-email"></span>').text(user.email || '').appendTo(info);
-                item.append(avatar, info, $('<span class="user-check-icon">✓</span>'));
-                item.on('click', () => selectUser(user));
-                results.append(item);
+                searchTimeout = setTimeout(() => searchUsers(query), 450);
             });
-            results.show();
-        }
 
-        function selectUser(user) {
-            selectedUser = user;
-            $('#toUserId').val(user.id);
-            $('#toUserName').val(user.userName || '');
-            $('#userSearchResults').hide().empty();
-            $('#clearSearchBtn').addClass('show');
+            $('#clearSearchBtn, #removeUserBtn').on('click', function () {
+                $('#toUserName').val('').focus();
+                $('#userSearchResults').hide().empty();
+                resetSelectedUser();
+            });
 
-            const displayName = user.fullName || user.userName || '';
-            const avatar = $('#selectedUserAvatar').empty();
-            if (user.avatarUrl) $('<img>').attr({ src: user.avatarUrl, alt: displayName }).appendTo(avatar);
-            else avatar.text(displayName.charAt(0).toUpperCase() || '؟');
+            function searchUsers(query) {
+                if (isSearching) return;
+                isSearching = true;
+                $('#userSearchResults').html('<div class="search-loading"><span class="loading-spinner"></span> جاري البحث...</div>').show();
 
-            $('#selectedUserName').text(displayName);
-            $('#selectedUserEmail').text(user.email || '');
-            $('#selectedUserBadge').css('display', 'flex');
-            showToast('تم اختيار المستخدم المستلم');
-        }
+                $.get('/Balance/SearchUsers', { query })
+                    .done(response => {
+                        if (!response.success || !response.users || !response.users.length) {
+                            $('#userSearchResults').html('<div class="no-results">لا يوجد مستخدمون مطابقون</div>').show();
+                            return;
+                        }
+                        renderUsers(response.users);
+                    })
+                    .fail(() => $('#userSearchResults').html('<div class="no-results">تعذر البحث، حاول مرة أخرى</div>').show())
+                    .always(() => { isSearching = false; });
+            }
 
-        $(document).on('click', function (event) {
-            if (!$(event.target).closest('.user-search-wrapper').length) $('#userSearchResults').hide();
-        });
+            function renderUsers(users) {
+                const results = $('#userSearchResults').empty();
+                users.forEach(user => {
+                    const fullName = user.fullName || user.userName || '';
+                    const item = $('<button type="button" class="user-result-item"></button>');
+                    const avatar = $('<span class="user-avatar"></span>');
+                    if (user.avatarUrl) {
+                        $('<img>').attr({ src: user.avatarUrl, alt: fullName }).appendTo(avatar);
+                    } else {
+                        avatar.text(fullName.charAt(0).toUpperCase() || '؟');
+                    }
 
-        $('#transferForm').on('submit', function (event) {
-            event.preventDefault();
-            const toUserId = $('#toUserId').val();
-            const amount = Number($('#amount').val());
-            const description = $('#description').val().trim();
-            const maxAmount = Number('@Model.CurrentBalance');
-
-            if (!toUserId) { showToast('يرجى اختيار المستخدم المستلم من نتائج البحث', 'error'); $('#toUserName').focus(); return; }
-            if (!Number.isInteger(amount) || amount <= 0) { showToast('أدخل عدداً صحيحاً من النقاط أكبر من صفر', 'error'); $('#amount').focus(); return; }
-            if (amount > maxAmount) { showToast('رصيدك الحالي لا يكفي لهذا التحويل', 'error'); $('#amount').focus(); return; }
-
-            const receiverName = selectedUser?.fullName || selectedUser?.userName || $('#toUserName').val();
-            Swal.fire({
-                title: 'تأكيد تحويل النقاط',
-                html: `<div dir="rtl" style="text-align:right"><p>هل تريد تحويل <b>${amount.toLocaleString('en-US')}</b> نقطة إلى <b>${$('<div>').text(receiverName).html()}</b>؟</p>${description ? `<p>${$('<div>').text(description).html()}</p>` : ''}</div>`,
-                icon: 'question', showCancelButton: true,
-                confirmButtonText: 'تأكيد التحويل', cancelButtonText: 'إلغاء',
-                reverseButtons: true
-            }).then(result => { if (result.isConfirmed) performTransfer(toUserId, amount, description); });
-        });
-
-        function performTransfer(toUserId, amount, description) {
-            const button = $('#transferBtn').prop('disabled', true);
-            $('#transferBtnText').html('<span class="loading-spinner"></span> جارٍ التحويل...');
-            $.post('/Balance/TransferPoints', { toUserId, amount, description })
-                .done(response => {
-                    if (response.success) {
-                        Swal.fire({ title: 'تم التحويل بنجاح', text: response.message, icon: 'success', confirmButtonText: 'حسناً' })
-                            .then(() => location.reload());
-                    } else showToast(response.message || 'تعذر تحويل النقاط', 'error');
-                })
-                .fail(xhr => showToast(xhr.responseJSON?.message || 'حدث خطأ في الاتصال بالخادم', 'error'))
-                .always(() => {
-                    button.prop('disabled', false);
-                    $('#transferBtnText').html('<i class="fa-solid fa-paper-plane"></i> تحويل النقاط');
+                    const info = $('<span class="user-info"></span>');
+                    $('<span class="user-name"></span>').text(user.userName || '').appendTo(info);
+                    if (user.fullName) $('<span class="user-fullname"></span>').text(user.fullName).appendTo(info);
+                    $('<span class="user-email"></span>').text(user.email || '').appendTo(info);
+                    item.append(avatar, info, $('<span class="user-check-icon">✓</span>'));
+                    item.on('click', () => selectUser(user));
+                    results.append(item);
                 });
-        }
+                results.show();
+            }
 
-        $('#redeemCodeForm').on('submit', function (event) {
-            event.preventDefault();
-            const code = $('#redeemCodeInput').val().trim();
-            if (!code) { showToast('يرجى إدخال كود الاسترداد', 'error'); return; }
+            function selectUser(user) {
+                selectedUser = user;
+                $('#toUserId').val(user.id);
+                $('#toUserName').val(user.userName || '');
+                $('#userSearchResults').hide().empty();
+                $('#clearSearchBtn').addClass('show');
 
-            const button = $(this).find('button[type="submit"]').prop('disabled', true);
-            $.post('/Balance/RedeemCode', { code })
-                .done(response => {
-                    if (response.success) {
-                        Swal.fire({ title: 'تم استرداد الكود بنجاح', text: response.message, icon: 'success', confirmButtonText: 'حسناً' })
-                            .then(() => location.reload());
-                    } else showToast(response.message || 'تعذر استرداد الكود', 'error');
-                })
-                .fail(xhr => showToast(xhr.responseJSON?.message || 'حدث خطأ في استرداد الكود', 'error'))
-                .always(() => button.prop('disabled', false));
+                const displayName = user.fullName || user.userName || '';
+                const avatar = $('#selectedUserAvatar').empty();
+                if (user.avatarUrl) $('<img>').attr({ src: user.avatarUrl, alt: displayName }).appendTo(avatar);
+                else avatar.text(displayName.charAt(0).toUpperCase() || '؟');
+
+                $('#selectedUserName').text(displayName);
+                $('#selectedUserEmail').text(user.email || '');
+                $('#selectedUserBadge').css('display', 'flex');
+                showToast('تم اختيار المستخدم المستلم');
+            }
+
+            $(document).on('click', function (event) {
+                if (!$(event.target).closest('.user-search-wrapper').length) $('#userSearchResults').hide();
+            });
+
+            $('#transferForm').on('submit', function (event) {
+                event.preventDefault();
+                const toUserId = $('#toUserId').val();
+                const amount = Number($('#amount').val());
+                const description = $('#description').val().trim();
+                const maxAmount = Number('@Model.CurrentBalance');
+
+                if (!toUserId) { showToast('يرجى اختيار المستخدم المستلم من نتائج البحث', 'error'); $('#toUserName').focus(); return; }
+                if (!Number.isInteger(amount) || amount <= 0) { showToast('أدخل عدداً صحيحاً من النقاط أكبر من صفر', 'error'); $('#amount').focus(); return; }
+                if (amount > maxAmount) { showToast('رصيدك الحالي لا يكفي لهذا التحويل', 'error'); $('#amount').focus(); return; }
+
+                const receiverName = selectedUser?.fullName || selectedUser?.userName || $('#toUserName').val();
+                Swal.fire({
+                    title: 'تأكيد تحويل النقاط',
+                    html: `<div dir="rtl" style="text-align:right"><p>هل تريد تحويل <b>${amount.toLocaleString('en-US')}</b> نقطة إلى <b>${$('<div>').text(receiverName).html()}</b>؟</p>${description ? `<p>${$('<div>').text(description).html()}</p>` : ''}</div>`,
+                    icon: 'question', showCancelButton: true,
+                    confirmButtonText: 'تأكيد التحويل', cancelButtonText: 'إلغاء',
+                    reverseButtons: true
+                }).then(result => { if (result.isConfirmed) performTransfer(toUserId, amount, description); });
+            });
+
+            function performTransfer(toUserId, amount, description) {
+                const button = $('#transferBtn').prop('disabled', true);
+                $('#transferBtnText').html('<span class="loading-spinner"></span> جارٍ التحويل...');
+                $.post('/Balance/TransferPoints', { toUserId, amount, description })
+                    .done(response => {
+                        if (response.success) {
+                            Swal.fire({ title: 'تم التحويل بنجاح', text: response.message, icon: 'success', confirmButtonText: 'حسناً' })
+                                .then(() => location.reload());
+                        } else showToast(response.message || 'تعذر تحويل النقاط', 'error');
+                    })
+                    .fail(xhr => showToast(xhr.responseJSON?.message || 'حدث خطأ في الاتصال بالخادم', 'error'))
+                    .always(() => {
+                        button.prop('disabled', false);
+                        $('#transferBtnText').html('<i class="fa-solid fa-paper-plane"></i> تحويل النقاط');
+                    });
+            }
+
+            $('#redeemCodeForm').on('submit', function (event) {
+                event.preventDefault();
+                const code = $('#redeemCodeInput').val().trim();
+                if (!code) { showToast('يرجى إدخال كود الاسترداد', 'error'); return; }
+
+                const button = $(this).find('button[type="submit"]').prop('disabled', true);
+                $.post('/Balance/RedeemCode', { code })
+                    .done(response => {
+                        if (response.success) {
+                            Swal.fire({ title: 'تم استرداد الكود بنجاح', text: response.message, icon: 'success', confirmButtonText: 'حسناً' })
+                                .then(() => location.reload());
+                        } else showToast(response.message || 'تعذر استرداد الكود', 'error');
+                    })
+                    .fail(xhr => showToast(xhr.responseJSON?.message || 'حدث خطأ في استرداد الكود', 'error'))
+                    .always(() => button.prop('disabled', false));
+            });
+
+            $('#redeemCodeInput').on('input', function () {
+                let value = $(this).val().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+                value = value.match(/.{1,4}/g)?.join('-') || '';
+                $(this).val(value);
+            });
+
+            $('#amount').on('input', function () {
+                if (Number(this.value) < 0) this.value = '';
+            });
+
+            window.scrollToTransfer = () => document.getElementById('transferSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            window.scrollToTransactions = () => document.getElementById('transactionsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
-
-        $('#redeemCodeInput').on('input', function () {
-            let value = $(this).val().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
-            value = value.match(/.{1,4}/g)?.join('-') || '';
-            $(this).val(value);
-        });
-
-        $('#amount').on('input', function () {
-            if (Number(this.value) < 0) this.value = '';
-        });
-
-        window.scrollToTransfer = () => document.getElementById('transferSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        window.scrollToTransactions = () => document.getElementById('transactionsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
     </script>
 }

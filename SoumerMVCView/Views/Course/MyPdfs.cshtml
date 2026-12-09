@@ -5,7 +5,7 @@
 
 <div class="student-pdfs-page" dir="rtl">
     <header class="student-pdfs-header">
-        <div class="student-pdfs-header-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+        <div class="student-pdfs-header-icon"><i class="fa-solid fa-book-open"></i></div>
         <h1>الملازم</h1>
         <span class="student-pdfs-header-spacer"></span>
     </header>
@@ -99,17 +99,15 @@
 </div>
 
 <style>
+    /* ==========================================
+           الملازم - متوافقة مع الوضعين
+           ========================================== */
     .student-pdfs-page {
-        --pdf-blue: #123f9e;
-        --pdf-blue-dark: #0d327f;
-        --pdf-gold: #e8b638;
-        --pdf-ink: #20344f;
-        --pdf-muted: #788397;
         max-width: 1100px;
         margin: 0 auto;
         padding: 10px 8px 36px;
-        color: var(--pdf-ink);
-        font-family: 'Tajawal','Cairo',sans-serif;
+        color: var(--somer-text);
+        font-family: 'Tajawal', 'Cairo', sans-serif;
     }
 
     .student-pdfs-header {
@@ -123,14 +121,14 @@
 
         .student-pdfs-header h1 {
             margin: 0;
-            color: #21488f;
+            color: var(--somer-primary);
             font-size: 2rem;
             font-weight: 900;
         }
 
     .student-pdfs-header-icon {
         font-size: 43px;
-        color: var(--pdf-blue);
+        color: var(--somer-primary);
         position: relative;
     }
 
@@ -139,28 +137,29 @@
             position: absolute;
             width: 18px;
             height: 18px;
-            background: var(--pdf-gold);
+            background: var(--somer-gold);
             border-radius: 50%;
             top: 1px;
             right: 9px;
         }
 
+    /* ---------- البحث ---------- */
     .student-pdfs-search {
         height: 62px;
         display: flex;
         align-items: center;
         gap: 14px;
         padding: 0 20px;
-        border: 1px solid #e1e5ec;
+        border: 1px solid var(--somer-border);
         border-radius: 22px;
-        background: #fff;
-        box-shadow: 0 4px 13px #152b4c08;
+        background: var(--somer-surface);
+        box-shadow: 0 4px 13px var(--somer-shadow);
         margin-bottom: 18px;
     }
 
         .student-pdfs-search > i {
             font-size: 22px;
-            color: #526174;
+            color: var(--somer-text-muted);
         }
 
         .student-pdfs-search input {
@@ -172,21 +171,22 @@
             font: inherit;
             font-size: 1rem;
             font-weight: 700;
-            color: var(--pdf-ink);
+            color: var(--somer-text);
         }
 
             .student-pdfs-search input::placeholder {
-                color: #999;
+                color: var(--somer-text-muted);
                 font-weight: 700;
             }
 
         .student-pdfs-search button {
             border: 0;
             background: transparent;
-            color: #8993a2;
+            color: var(--somer-text-muted);
             font-size: 17px;
         }
 
+    /* ---------- الإحصائيات ---------- */
     .student-pdfs-stats {
         display: flex;
         gap: 12px;
@@ -199,10 +199,10 @@
         align-items: center;
         gap: 12px;
         padding: 13px 16px;
-        border: 1px solid #e9edf3;
+        border: 1px solid var(--somer-border);
         border-radius: 17px;
-        background: #fff;
-        box-shadow: 0 3px 12px #17243b07;
+        background: var(--somer-surface);
+        box-shadow: 0 3px 12px var(--somer-shadow);
     }
 
     .student-pdfs-stat-icon {
@@ -211,14 +211,14 @@
         border-radius: 13px;
         display: grid;
         place-items: center;
-        background: #edf2ff;
-        color: var(--pdf-blue);
+        background: var(--somer-primary-light);
+        color: var(--somer-primary);
         font-size: 19px;
     }
 
         .student-pdfs-stat-icon.gold {
-            background: #fff5d9;
-            color: #c28d18;
+            background: rgba(232, 181, 62, 0.15);
+            color: var(--somer-gold);
         }
 
     .student-pdfs-stat div {
@@ -230,13 +230,15 @@
     .student-pdfs-stat strong {
         font-size: 1.15rem;
         font-weight: 900;
+        color: var(--somer-text);
     }
 
     .student-pdfs-stat small {
         font-size: .76rem;
-        color: var(--pdf-muted);
+        color: var(--somer-text-muted);
     }
 
+    /* ---------- الفلاتر ---------- */
     .student-pdfs-filter {
         display: flex;
         gap: 9px;
@@ -255,24 +257,25 @@
         align-items: center;
         gap: 8px;
         padding: 11px 17px;
-        border: 1px solid #e6eaf0;
+        border: 1px solid var(--somer-border);
         border-radius: 25px;
-        background: #fff;
-        color: #35445a;
+        background: var(--somer-surface);
+        color: var(--somer-text);
         font: inherit;
         font-size: .86rem;
         font-weight: 800;
         white-space: nowrap;
         cursor: pointer;
+        transition: all .2s;
     }
 
         .student-pdfs-filter-chip i {
-            color: #c39a36;
+            color: var(--somer-gold);
         }
 
         .student-pdfs-filter-chip.active {
-            background: var(--pdf-blue);
-            border-color: var(--pdf-blue);
+            background: var(--somer-primary);
+            border-color: var(--somer-primary);
             color: #fff;
         }
 
@@ -280,27 +283,29 @@
                 color: #fff;
             }
 
+    /* ---------- الشبكة ---------- */
     .student-pdfs-grid {
         display: grid;
-        grid-template-columns: repeat(2,minmax(0,1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 16px;
     }
 
     .student-pdf-card {
         min-width: 0;
         overflow: hidden;
-        border: 1px solid #e5e9ef;
+        border: 1px solid var(--somer-border);
         border-radius: 23px;
-        background: #fff;
-        box-shadow: 0 4px 15px #17243b0a;
-        transition: transform .18s,box-shadow .18s;
+        background: var(--somer-surface);
+        box-shadow: 0 4px 15px var(--somer-shadow);
+        transition: transform .18s, box-shadow .18s;
     }
 
         .student-pdf-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 22px #17243b12;
+            box-shadow: 0 8px 22px var(--somer-shadow-lg);
         }
 
+    /* ---------- الغلاف ---------- */
     .student-pdf-cover {
         position: relative;
         min-height: 230px;
@@ -308,7 +313,11 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: linear-gradient(145deg,#f8f9fb,#eef1f6);
+        background: var(--somer-surface-2);
+    }
+
+    [data-theme="dark"] .student-pdf-cover {
+        background: linear-gradient(145deg, #1a212b, #232b38);
     }
 
     .student-pdf-type {
@@ -325,7 +334,7 @@
     }
 
     .student-pdf-cover-art {
-        width: min(72%,235px);
+        width: min(72%, 235px);
         height: 205px;
         padding: 22px 14px;
         display: flex;
@@ -335,9 +344,9 @@
         gap: 12px;
         text-align: center;
         border-radius: 5px 12px 12px 5px;
-        border-right: 9px solid #d5d9df;
-        background: linear-gradient(145deg,#fff 0%,#f8f4e8 70%,#e9edf5 100%);
-        box-shadow: 5px 7px 12px #182b4820,inset -4px 0 6px #00000008;
+        border-right: 9px solid var(--somer-border);
+        background: linear-gradient(145deg, var(--somer-surface) 0%, var(--somer-surface-2) 70%, var(--somer-primary-light) 100%);
+        box-shadow: 5px 7px 12px var(--somer-shadow-lg), inset -4px 0 6px rgba(0, 0, 0, .03);
     }
 
         .student-pdf-cover-art > i {
@@ -348,16 +357,17 @@
         .student-pdf-cover-art strong {
             font-size: 1.05rem;
             font-weight: 900;
-            color: #213b61;
+            color: var(--somer-text);
             line-height: 1.5;
         }
 
         .student-pdf-cover-art small {
             font-size: .78rem;
-            color: #64748b;
+            color: var(--somer-text-muted);
             font-weight: 800;
         }
 
+    /* ---------- جسم البطاقة ---------- */
     .student-pdf-card-body {
         padding: 15px 17px 17px;
         text-align: center;
@@ -368,8 +378,8 @@
         margin-bottom: 7px;
         padding: 4px 10px;
         border-radius: 15px;
-        background: #eef3ff;
-        color: var(--pdf-blue);
+        background: var(--somer-primary-light);
+        color: var(--somer-primary);
         font-size: .72rem;
         font-weight: 900;
     }
@@ -379,12 +389,12 @@
         font-size: 1rem;
         line-height: 1.5;
         font-weight: 900;
-        color: #263b55;
+        color: var(--somer-text);
     }
 
     .student-pdf-description {
         margin: 0 0 9px;
-        color: var(--pdf-muted);
+        color: var(--somer-text-muted);
         font-size: .78rem;
         display: -webkit-box;
         -webkit-line-clamp: 2;
@@ -397,13 +407,13 @@
         justify-content: center;
         flex-wrap: wrap;
         gap: 12px;
-        color: #778398;
+        color: var(--somer-text-muted);
         font-size: .72rem;
         margin: 10px 0 14px;
     }
 
         .student-pdf-meta i {
-            color: #c49b37;
+            color: var(--somer-gold);
             margin-left: 4px;
         }
 
@@ -415,7 +425,7 @@
         justify-content: center;
         gap: 10px;
         border-radius: 25px;
-        background: var(--pdf-blue);
+        background: var(--somer-primary);
         color: #fff;
         text-decoration: none;
         font-size: .94rem;
@@ -424,27 +434,29 @@
     }
 
         .student-pdf-download i {
-            color: var(--pdf-gold);
+            color: var(--somer-gold);
             font-size: 1.05rem;
         }
 
         .student-pdf-download:hover {
-            background: var(--pdf-blue-dark);
+            background: var(--somer-primary-dark);
             color: #fff;
         }
 
-    .student-pdfs-empty, .student-pdfs-no-results {
+    /* ---------- الحالات الفارغة ---------- */
+    .student-pdfs-empty,
+    .student-pdfs-no-results {
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: 10px;
         padding: 45px 20px;
-        border: 1px solid #e7ebf1;
+        border: 1px solid var(--somer-border);
         border-radius: 22px;
-        background: #fff;
+        background: var(--somer-surface);
         text-align: center;
-        color: var(--pdf-muted);
+        color: var(--somer-text-muted);
     }
 
         .student-pdfs-empty > span {
@@ -453,14 +465,14 @@
             display: grid;
             place-items: center;
             border-radius: 22px;
-            background: #edf2ff;
-            color: var(--pdf-blue);
+            background: var(--somer-primary-light);
+            color: var(--somer-primary);
             font-size: 32px;
         }
 
         .student-pdfs-empty h2 {
             margin: 4px 0 0;
-            color: var(--pdf-ink);
+            color: var(--somer-text);
             font-size: 1.15rem;
             font-weight: 900;
         }
@@ -474,7 +486,7 @@
             margin-top: 8px;
             padding: 11px 18px;
             border-radius: 13px;
-            background: var(--pdf-blue);
+            background: var(--somer-primary);
             color: #fff;
             text-decoration: none;
             font-weight: 800;
@@ -482,18 +494,19 @@
 
         .student-pdfs-no-results i {
             font-size: 32px;
-            color: #d4a638;
+            color: var(--somer-gold);
         }
 
         .student-pdfs-no-results strong {
-            color: var(--pdf-ink);
+            color: var(--somer-text);
         }
 
     [hidden] {
         display: none !important;
     }
 
-    @@media(max-width:600px) {
+    /* ---------- استجابة ---------- */
+    @@media (max-width: 600px) {
         .student-pdfs-page {
             padding: 4px 2px 30px;
         }
@@ -532,116 +545,68 @@
             font-size: 16px;
         }
 
-        .student-pdfs-stat strong {
-            font-size: 1rem;
-        }
-
-        .student-pdfs-stat small {
-            font-size: .68rem;
-        }
-
-        .student-pdfs-grid {
-            gap: 10px;
-        }
-
         .student-pdf-cover {
-            min-height: 175px;
-            padding: 9px;
+            min-height: 200px;
         }
 
         .student-pdf-cover-art {
-            width: 78%;
-            height: 150px;
-            padding: 12px 8px;
-            gap: 8px;
-            border-right-width: 6px;
+            height: 180px;
         }
-
-            .student-pdf-cover-art > i {
-                font-size: 34px;
-            }
 
             .student-pdf-cover-art strong {
-                font-size: .85rem;
+                font-size: .92rem;
             }
-
-            .student-pdf-cover-art small {
-                font-size: .67rem;
-            }
-
-        .student-pdf-type {
-            top: 9px;
-            right: 9px;
-            padding: 4px 10px;
-            font-size: .65rem;
-        }
-
-        .student-pdf-card-body {
-            padding: 11px 10px 12px;
-        }
-
-            .student-pdf-card-body h2 {
-                font-size: .83rem;
-            }
-
-        .student-pdf-meta {
-            gap: 7px;
-            font-size: .65rem;
-        }
-
-        .student-pdf-download {
-            min-height: 41px;
-            font-size: .8rem;
-        }
     }
 
-    @@media(max-width:370px) {
+    @@media (max-width: 380px) {
         .student-pdfs-grid {
             grid-template-columns: 1fr;
-        }
-
-        .student-pdf-cover {
-            min-height: 205px;
-        }
-
-        .student-pdf-cover-art {
-            height: 175px;
-            width: 65%;
         }
     }
 </style>
 
 @section Scripts {
     <script>
-        (() => {
-            const search = document.getElementById('pdfSearch');
-            const clear = document.getElementById('clearPdfSearch');
-            const cards = [...document.querySelectorAll('.student-pdf-card')];
-            const chips = [...document.querySelectorAll('.student-pdfs-filter-chip')];
+        (function () {
+            const searchInput = document.getElementById('pdfSearch');
+            const clearBtn = document.getElementById('clearPdfSearch');
+            const cards = Array.from(document.querySelectorAll('.student-pdf-card'));
+            const chips = Array.from(document.querySelectorAll('.student-pdfs-filter-chip'));
             const noResults = document.getElementById('pdfNoResults');
-            if (!search) return;
-            let selectedCourse = 'all';
+            let activeFilter = 'all';
 
             function applyFilters() {
-                const query = search.value.trim().toLocaleLowerCase();
+                const term = (searchInput?.value || '').trim().toLowerCase();
                 let visible = 0;
+
                 cards.forEach(card => {
-                    const matchesCourse = selectedCourse === 'all' || card.dataset.courseId === selectedCourse;
-                    const matchesSearch = !query || (card.dataset.search || '').includes(query);
-                    const show = matchesCourse && matchesSearch;
+                    const matchFilter = activeFilter === 'all' || card.dataset.courseId === activeFilter;
+                    const matchSearch = !term || (card.dataset.search || '').includes(term);
+                    const show = matchFilter && matchSearch;
                     card.hidden = !show;
                     if (show) visible++;
                 });
-                if (noResults) noResults.hidden = visible > 0;
+
+                if (noResults) noResults.hidden = visible !== 0;
             }
 
+            searchInput?.addEventListener('input', () => {
+                if (clearBtn) clearBtn.style.display = searchInput.value ? 'block' : 'none';
+                applyFilters();
+            });
+
+            clearBtn?.addEventListener('click', () => {
+                searchInput.value = '';
+                clearBtn.style.display = 'none';
+                applyFilters();
+                searchInput.focus();
+            });
+
             chips.forEach(chip => chip.addEventListener('click', () => {
-                chips.forEach(item => item.classList.toggle('active', item === chip));
-                selectedCourse = chip.dataset.filter;
+                chips.forEach(c => c.classList.toggle('active', c === chip));
+                activeFilter = chip.dataset.filter;
                 applyFilters();
             }));
-            search.addEventListener('input', applyFilters);
-            clear?.addEventListener('click', () => { search.value = ''; applyFilters(); search.focus(); });
         })();
     </script>
 }

@@ -5,7 +5,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.EntityFrameworkCore;
+using SoumerMVCView.Hubs;
 using SoumerMVCView.Services.BalanceService;
+using SoumerMVCView.Services.Conversation;
 using SoumerMVCView.Services.CourseService;
 using SoumerMVCView.Services.Email;
 using SoumerMVCView.Services.ExamService;
@@ -72,6 +74,14 @@ namespace SoumerMVCView
             builder.Services.Configure<SmtpEmailOptions>(builder.Configuration.GetSection("Smtp"));
             builder.Services.AddTransient<IAppEmailSender, SmtpEmailSender>();
 
+            builder.Services.AddSignalR(options =>
+            {
+                options.EnableDetailedErrors = true;
+                options.MaximumReceiveMessageSize = 32 * 1024;
+            });
+
+            builder.Services.AddScoped<IChatService, ChatService>();
+
             var app = builder.Build();
 
             using (var context = new ApplicationDbContext())
@@ -110,6 +120,8 @@ namespace SoumerMVCView
                 pattern: "Account/{action=Login}/{id?}",
                 defaults: new { controller = "Account" })
                 .AllowAnonymous();
+
+            app.MapHub<ChatHub>("/hubs/chat");
 
             app.Run();
         }

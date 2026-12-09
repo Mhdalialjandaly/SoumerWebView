@@ -1,0 +1,222 @@
+﻿@model Models.ChatViewModel
+@{
+    ViewData["Title"] = "المحادثات";
+}
+
+<div class="chat-app" dir="rtl" data-current-user="@Model.CurrentUserId">
+    <!-- العمود الأيسر: قائمة المحادثات -->
+    <aside class="chat-sidebar" id="chatSidebar">
+        <header class="chat-sidebar-header">
+            <h2><i class="fa-solid fa-comments"></i> المحادثات</h2>
+            <button type="button" class="new-chat-btn" id="newChatBtn" title="محادثة جديدة">
+                <i class="fa-solid fa-plus"></i>
+            </button>
+        </header>
+
+        <div class="chat-search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" id="conversationSearch" placeholder="ابحث عن محادثة..." />
+        </div>
+
+        <div class="user-search-panel" id="userSearchPanel" hidden>
+            <div class="user-search-header">
+                <span>بدء محادثة جديدة</span>
+                <button type="button" id="closeUserSearch" aria-label="إغلاق">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="chat-search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="userSearchInput" placeholder="اسم، بريد، أو اسم مستخدم..." />
+            </div>
+            <div class="user-search-results" id="userSearchResults"></div>
+        </div>
+
+        <div class="conversations-list" id="conversationsList">
+            @foreach (var conv in Model.Conversations)
+            {
+                <a href="@Url.Action("Index", "Chat", new { conversationId = conv.Id })"
+                   class="conversation-item @(Model.ActiveConversation?.Id == conv.Id ? "active" : "")"
+                   data-conversation-id="@conv.Id"
+                   data-user-id="@conv.OtherUserId">
+                    <div class="conv-avatar">
+                        @if (!string.IsNullOrEmpty(conv.OtherUserAvatar))
+                        {
+                            <img src="@conv.OtherUserAvatar" alt="@conv.OtherUserName"
+                                 onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
+                            <span style="display:none">@conv.OtherUserInitial</span>
+                        }
+                        else
+                        {
+                            <span>@conv.OtherUserInitial</span>
+                        }
+                        <span class="conv-status-dot" data-user-id="@conv.OtherUserId"></span>
+                    </div>
+                    <div class="conv-info">
+                        <div class="conv-top">
+                            <strong class="conv-name">@conv.OtherUserName</strong>
+                            <small class="conv-time" data-time="@conv.LastMessageAt?.ToString("o")">
+                                @(conv.LastMessageAt?.ToString("HH:mm") ?? "")
+                            </small>
+                        </div>
+                        <div class="conv-bottom">
+                            <span class="conv-preview">
+                                @if (conv.LastMessageIsMine)
+                                {
+                                    <i class="fa-solid fa-check-double"></i>
+                                }
+                                @conv.LastMessage
+                            </span>
+                            @if (conv.UnreadCount > 0)
+                            {
+                                <span class="conv-unread">@conv.UnreadCount</span>
+                            }
+                        </div>
+                    </div>
+                </a>
+            }
+
+            @if (!Model.Conversations.Any())
+            {
+                <div class="empty-conversations">
+                    <i class="fa-regular fa-comments"></i>
+                    <p>لا توجد محادثات بعد</p>
+                    <small>ابدأ محادثة جديدة بالضغط على زر +</small>
+                </div>
+            }
+        </div>
+    </aside>
+
+    <!-- العمود الأيمن: المحادثة النشطة -->
+    <main class="chat-main" id="chatMain">
+        @if (Model.ActiveConversation != null)
+        {
+            <header class="chat-main-header">
+                <button type="button" class="chat-back-btn" id="chatBackBtn" aria-label="رجوع">
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <div class="chat-avatar-wrap">
+                    <div class="conv-avatar chat-main-avatar">
+                        @if (!string.IsNullOrEmpty(Model.ActiveConversation.OtherUserAvatar))
+                        {
+                            <img src="@Model.ActiveConversation.OtherUserAvatar" alt="@Model.ActiveConversation.OtherUserName"
+                                 onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
+                            <span style="display:none">@Model.ActiveConversation.OtherUserInitial</span>
+                        }
+                        else
+                        {
+                            <span>@Model.ActiveConversation.OtherUserInitial</span>
+                        }
+                        <span class="conv-status-dot" data-user-id="@Model.ActiveConversation.OtherUserId"></span>
+                    </div>
+                </div>
+                <div class="chat-main-info">
+                    <strong>@Model.ActiveConversation.OtherUserName</strong>
+                    <small class="chat-online-status" data-user-id="@Model.ActiveConversation.OtherUserId">
+                        <span class="status-dot-mini"></span>
+                        <span class="status-text">غير متصل</span>
+                    </small>
+                </div>
+            </header>
+            <div class="chat-messages" id="chatMessages" data-conversation-id="@Model.ActiveConversation.Id">
+                <div class="load-more-wrap" id="loadMoreWrap" hidden>
+                    <button type="button" id="loadMoreBtn">
+                        <i class="fa-solid fa-arrow-up"></i> تحميل رسائل أقدم
+                    </button>
+                </div>
+
+                @foreach (var msg in Model.Messages)
+                {
+                    <div class="message @(msg.IsMine ? "mine" : "theirs")" data-message-id="@msg.Id" data-time="@msg.SentAt.ToString("o")">
+                        @if (!msg.IsMine)
+                        {
+                            <div class="msg-avatar">
+                                @if (!string.IsNullOrEmpty(msg.SenderAvatar))
+                                {
+                                    <img src="@msg.SenderAvatar" alt="@msg.SenderName"
+                                         onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
+                                    <span style="display:none">@(msg.SenderName?.Substring(0, 1) ?? "؟")</span>
+                                }
+                                else
+                                {
+                                    <span>@(msg.SenderName?.Substring(0, 1) ?? "؟")</span>
+                                }
+                            </div>
+                        }
+                        <div class="msg-bubble">
+                            @if (msg.ReplyToMessageId.HasValue)
+                            {
+                                <div class="msg-reply">
+                                    <strong>@msg.ReplyToSenderName</strong>
+                                    <small>@msg.ReplyToContent</small>
+                                </div>
+                            }
+                            @if (msg.Type == MessageType.Image)
+                            {
+                                <a href="@msg.AttachmentUrl" target="_blank" class="msg-image">
+                                    <img src="@msg.AttachmentUrl" alt="@msg.AttachmentName" loading="lazy" />
+                                </a>
+                            }
+                            else if (msg.Type == MessageType.File)
+                            {
+                                <a href="@msg.AttachmentUrl" target="_blank" class="msg-file">
+                                    <i class="fa-solid fa-file"></i>
+                                    <span>@msg.AttachmentName</span>
+                                </a>
+                            }
+                            else
+                            {
+                                <p>@msg.Content</p>
+                            }
+                            <div class="msg-meta">
+                                <span class="msg-time">@msg.SentAt.ToString("HH:mm")</span>
+                                @if (msg.IsMine)
+                                {
+                                    <span class="msg-check @(msg.IsRead ? "read" : "")">
+                                        <i class="fa-solid @(msg.IsRead ? "fa-check-double" : "fa-check")"></i>
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="typing-indicator" id="typingIndicator" hidden>
+                <span></span><span></span><span></span>
+                <small>يكتب الآن...</small>
+            </div>
+
+            <footer class="chat-input-bar">
+                <button type="button" class="chat-icon-btn" id="attachBtn" title="مرفق">
+                    <i class="fa-solid fa-paperclip"></i>
+                </button>
+                <input type="file" id="fileInput" hidden accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.doc,.docx,.mp3,.mp4" />
+
+                <textarea id="messageInput" placeholder="اكتب رسالة..." rows="1" maxlength="4000"></textarea>
+
+                <button type="button" class="chat-send-btn" id="sendBtn" title="إرسال">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </footer>
+        }
+        else
+        {
+            <div class="chat-empty-state">
+                <div class="empty-icon"><i class="fa-solid fa-comments"></i></div>
+                <h2>مرحباً بك في المحادثات</h2>
+                <p>اختر محادثة من القائمة أو ابدأ محادثة جديدة</p>
+                <button type="button" class="btn-new-chat-main" id="newChatBtnMain">
+                    <i class="fa-solid fa-plus"></i> محادثة جديدة
+                </button>
+            </div>
+        }
+    </main>
+</div>
+
+<div class="chat-toast" id="chatToast" hidden></div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <script src="~/js/chat.js" asp-append-version="true"></script>
+}
