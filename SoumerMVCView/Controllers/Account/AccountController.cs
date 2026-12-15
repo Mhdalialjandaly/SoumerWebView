@@ -3,12 +3,14 @@ using DataAccess.IRepositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Models;
 using SoumerMVCView.Models;
 using SoumerMVCView.Services.Email;
-using Microsoft.Extensions.Caching.Memory;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace SoumerMVCView.Controllers.Account
 {
@@ -96,6 +98,12 @@ namespace SoumerMVCView.Controllers.Account
                     return View(model);
                 }
 
+                // ✅ منع الدخول إن لم يتم تأكيد البريد (بعد كل التحققات)
+                if (!user.EmailConfirmed)
+                {
+                    return RedirectToAction(nameof(VerifyEmail), new { email = model.Email });
+                }
+
                 // محاولة تسجيل الدخول
                 var result = await _signInManager.PasswordSignInAsync(
                     user.UserName,
@@ -123,6 +131,11 @@ namespace SoumerMVCView.Controllers.Account
                     return RedirectToAction("Index", "Home");
                 }
 
+                if (result.IsNotAllowed)
+                {
+                    return RedirectToAction(nameof(VerifyEmail), new { email = model.Email });
+                }
+
                 if (result.IsLockedOut)
                 {
                     ModelState.AddModelError(string.Empty, "الحساب مقفل. يرجى المحاولة لاحقاً");
@@ -140,9 +153,11 @@ namespace SoumerMVCView.Controllers.Account
             }
         }
 
+
         // ==========================================
         // GET: /Account/Register
         // ==========================================
+
         [AllowAnonymous]
 
         [HttpGet]
@@ -157,11 +172,7 @@ namespace SoumerMVCView.Controllers.Account
             return View(new RegisterViewModel());
         }
 
-        // ==========================================
-        // POST: /Account/Register
-        // ==========================================
         [AllowAnonymous]
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model, string returnUrl = null)
@@ -170,34 +181,39 @@ namespace SoumerMVCView.Controllers.Account
                model?.Email, ModelState.IsValid);
 
             if (!model.AcceptTerms)
-            {
                 ModelState.AddModelError(nameof(model.AcceptTerms), "يجب الموافقة على الشروط والأحكام");
-            }
 
             ViewData["ReturnUrl"] = returnUrl;
 
             if (!ModelState.IsValid)
-            {
                 return View(model);
-            }
 
             try
             {
-                // التحقق من عدم وجود البريد الإلكتروني مسبقاً
+                // 1) تحقق من البريد
                 if (await _userRepository.IsEmailExist(model.Email))
                 {
                     ModelState.AddModelError(nameof(model.Email), "البريد الإلكتروني مستخدم بالفعل");
                     return View(model);
                 }
 
-                // التحقق من عدم وجود اسم المستخدم مسبقاً
+                // 2) تحقق من اسم المستخدم
                 if (await _userRepository.IsUserNameExist(model.UserName))
                 {
                     ModelState.AddModelError(nameof(model.UserName), "اسم المستخدم مستخدم بالفعل");
                     return View(model);
                 }
 
-                // إنشاء المستخدم باستخدام الـ Repository
+                // 3) تحقق من رقم الهاتف (منع التكرار)
+                var normalizedPhone = model.PhoneNumber?.Trim();
+                if (!string.IsNullOrWhiteSpace(normalizedPhone) &&
+                    await _userManager.Users.AnyAsync(u => u.PhoneNumber == normalizedPhone))
+                {
+                    ModelState.AddModelError(nameof(model.PhoneNumber), "رقم الهاتف مستخدم بالفعل");
+                    return View(model);
+                }
+
+                // 4) إنشاء المستخدم
                 var createUserDto = new CreateUserDto
                 {
                     UserName = model.UserName.Trim(),
@@ -205,7 +221,7 @@ namespace SoumerMVCView.Controllers.Account
                     Email = model.Email.Trim(),
                     Password = model.Password,
                     Description = model.Description,
-                    PhoneNumber = model.PhoneNumber,
+                    PhoneNumber = normalizedPhone,
                     IsActive = true,
                     AvatarUrl = null
                 };
@@ -218,7 +234,7 @@ namespace SoumerMVCView.Controllers.Account
                     return View(model);
                 }
 
-                // إسناد الدور الافتراضي (Student)
+                // 5) إسناد الدور الافتراضي (Student)
                 try
                 {
                     await _userRepository.AssignToRole(createdUser.Id, "Student");
@@ -226,26 +242,26 @@ namespace SoumerMVCView.Controllers.Account
                 catch (Exception roleEx)
                 {
                     _logger.LogWarning(roleEx, "Failed to assign default role for user {Email}", model.Email);
-                    // لا نوقف العملية إذا فشل إسناد الدور
                 }
 
-                _logger.LogInformation("New user registered: {Email}", model.Email);
+                // 6) توليد كود التحقق وتخزينه في الكاش
+                var (code, cacheKey) = GenerateAndStoreVerificationCode(createdUser.Id);
 
-                // تسجيل الدخول تلقائياً بعد التسجيل
-                var user = await _userManager.FindByEmailAsync(model.Email);
-                if (user != null)
+                // 7) إرسال البريد
+                var sent = await SendVerificationEmailAsync(
+                    createdUser.Email,
+                    createdUser.FullName ?? createdUser.UserName,
+                    code);
+
+                if (!sent)
                 {
-                    await _signInManager.SignInAsync(user, isPersistent: false);
-
-                    if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-                    {
-                        return Redirect(returnUrl);
-                    }
-
-                    return RedirectToAction("Index", "Home");
+                    TempData["VerifyError"] = "تم إنشاء حسابك لكن تعذر إرسال رمز التحقق. يمكنك طلب رمز جديد من الصفحة التالية.";
                 }
 
-                return RedirectToAction(nameof(Login));
+                _logger.LogInformation("New user registered (pending verification): {Email}", model.Email);
+
+                // ⚠️ لا نسجّل الدخول تلقائياً — نوجّه لصفحة التحقق
+                return RedirectToAction(nameof(VerifyEmail), new { email = createdUser.Email });
             }
             catch (Exception ex)
             {
@@ -254,7 +270,7 @@ namespace SoumerMVCView.Controllers.Account
                 return View(model);
             }
         }
-
+       
         // ==========================================
         // استعادة كلمة المرور عبر رمز بريد إلكتروني
         // ==========================================
@@ -417,13 +433,226 @@ namespace SoumerMVCView.Controllers.Account
             return RedirectToAction(nameof(Login));
         }
 
+        [AllowAnonymous]
+        [HttpGet]
+        public async Task<IActionResult> IsPhoneAvailable(string phoneNumber)
+        {
+            if (string.IsNullOrWhiteSpace(phoneNumber))
+                return Json(true);   // نترك [Required] يتعامل مع الفارغ
+
+            var normalized = phoneNumber.Trim();
+            var exists = await _userManager.Users.AnyAsync(u => u.PhoneNumber == normalized);
+            return Json(!exists);
+        }
+
+
+        private (string Code, string CacheKey) GenerateAndStoreVerificationCode(string userId)
+        {
+            var code = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
+            var codeHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(code)));
+            var cacheKey = $"EmailVerifyCode:{userId}";
+
+            _memoryCache.Set(cacheKey, new EmailVerifyCodeEntry
+            {
+                CodeHash = codeHash,
+                ExpiresAtUtc = DateTime.UtcNow.AddMinutes(15),
+                Attempts = 0
+            }, TimeSpan.FromMinutes(15));
+
+            return (code, cacheKey);
+        }
+
+        private async Task<bool> SendVerificationEmailAsync(string toEmail, string displayName, string code)
+        {
+            try
+            {
+                var safeName = System.Net.WebUtility.HtmlEncode(displayName ?? "مستخدم سومر");
+                var html = $@"
+            <div dir='rtl' style='font-family:Arial,sans-serif;line-height:1.9;color:#263238'>
+                <h2 style='color:#210057'>تأكيد البريد الإلكتروني - منصة سومر</h2>
+                <p>مرحباً {safeName}،</p>
+                <p>شكراً لتسجيلك في منصة سومر. لإكمال إنشاء حسابك، أدخل رمز التحقق التالي:</p>
+                <div style='font-size:30px;font-weight:bold;letter-spacing:8px;color:#210057;background:#f3efff;padding:14px;text-align:center;border-radius:10px'>{code}</div>
+                <p>الرمز صالح لمدة 15 دقيقة، ولا تشاركه مع أي شخص.</p>
+                <p>إذا لم تقم بالتسجيل، يمكنك تجاهل هذه الرسالة.</p>
+                <hr><small>منصة سومر التعليمية</small>
+            </div>";
+                await _emailSender.SendAsync(toEmail, "رمز تأكيد البريد الإلكتروني - منصة سومر", html);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to send verification email to {Email}", toEmail);
+                return false;
+            }
+        }
+
+        // ==========================================
+        // GET: /Account/VerifyEmail
+        // ==========================================
+        [AllowAnonymous]
+        [HttpGet]
+        public async Task<IActionResult> VerifyEmail(string email = null)
+        {
+            if (User.Identity?.IsAuthenticated == true)
+                return RedirectToAction("Index", "Home");
+
+            if (string.IsNullOrWhiteSpace(email))
+                return RedirectToAction(nameof(Login));
+
+            // لو البريد مؤكد بالفعل، وجّهه لتسجيل الدخول
+            var user = await _userManager.FindByEmailAsync(email.Trim());
+            if (user != null && user.EmailConfirmed)
+            {
+                TempData["ResetMessage"] = "بريدك مؤكد بالفعل. يمكنك تسجيل الدخول.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            ViewData["Email"] = email.Trim();
+            return View();
+        }
+
+        // ==========================================
+        // POST: /Account/VerifyEmail
+        // ==========================================
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> VerifyEmail(string email, string code)
+        {
+            ViewData["Email"] = email;
+
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                ModelState.AddModelError(string.Empty, "البريد الإلكتروني مطلوب");
+                return View();
+            }
+
+            if (string.IsNullOrWhiteSpace(code) || !Regex.IsMatch(code.Trim(), @"^\d{6}$"))
+            {
+                ModelState.AddModelError(string.Empty, "رمز التحقق يجب أن يتكون من 6 أرقام");
+                return View();
+            }
+
+            var user = await _userManager.FindByEmailAsync(email.Trim());
+            if (user == null)
+            {
+                ModelState.AddModelError(string.Empty, "رمز التحقق غير صحيح أو منتهي الصلاحية");
+                return View();
+            }
+
+            if (user.EmailConfirmed)
+            {
+                await _signInManager.SignInAsync(user, isPersistent: false);
+                return RedirectToAction("Index", "Home");
+            }
+
+            var cacheKey = $"EmailVerifyCode:{user.Id}";
+            if (!_memoryCache.TryGetValue<EmailVerifyCodeEntry>(cacheKey, out var entry) ||
+                entry == null || entry.ExpiresAtUtc <= DateTime.UtcNow)
+            {
+                _memoryCache.Remove(cacheKey);
+                ModelState.AddModelError(string.Empty, "انتهت صلاحية رمز التحقق. اطلب رمزاً جديداً.");
+                return View();
+            }
+
+            if (entry.Attempts >= 5)
+            {
+                _memoryCache.Remove(cacheKey);
+                ModelState.AddModelError(string.Empty, "تجاوزت عدد المحاولات المسموح. اطلب رمزاً جديداً.");
+                return View();
+            }
+
+            entry.Attempts++;
+            var suppliedHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(code.Trim())));
+            var expectedBytes = Convert.FromHexString(entry.CodeHash);
+            var suppliedBytes = Convert.FromHexString(suppliedHash);
+
+            if (!CryptographicOperations.FixedTimeEquals(expectedBytes, suppliedBytes))
+            {
+                _memoryCache.Set(cacheKey, entry, entry.ExpiresAtUtc - DateTime.UtcNow);
+                ModelState.AddModelError(string.Empty, "رمز التحقق غير صحيح");
+                return View();
+            }
+
+            // ✅ تأكيد البريد
+            user.EmailConfirmed = true;
+            user.ModifiedAt = DateTime.Now;
+            await _userManager.UpdateAsync(user);
+
+            _memoryCache.Remove(cacheKey);
+
+            // ✅ تسجيل الدخول
+            await _signInManager.SignInAsync(user, isPersistent: false);
+            _logger.LogInformation("User {Email} verified email and signed in", user.Email);
+
+            if (await _userManager.IsInRoleAsync(user, "Admin"))
+                return RedirectToAction("Index", "Admin");
+
+            return RedirectToAction("Index", "Home");
+        }
+
+        // ==========================================
+        // POST: /Account/ResendVerificationCode
+        // ==========================================
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResendVerificationCode(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                TempData["VerifyError"] = "البريد الإلكتروني مطلوب";
+                return RedirectToAction(nameof(VerifyEmail));
+            }
+
+            var normalizedEmail = email.Trim().ToUpperInvariant();
+            var cooldownKey = $"EmailVerifyCooldown:{normalizedEmail}";
+
+            if (_memoryCache.TryGetValue(cooldownKey, out _))
+            {
+                TempData["VerifyError"] = "يرجى الانتظار دقيقة قبل طلب رمز جديد";
+                return RedirectToAction(nameof(VerifyEmail), new { email });
+            }
+
+            var user = await _userManager.FindByEmailAsync(email.Trim());
+            if (user == null)
+            {
+                TempData["VerifyMessage"] = "إذا كان البريد مسجلاً وغير مؤكد، فسيصلك رمز خلال دقائق";
+                return RedirectToAction(nameof(VerifyEmail), new { email });
+            }
+
+            if (user.EmailConfirmed)
+            {
+                TempData["ResetMessage"] = "البريد مؤكد بالفعل. يمكنك تسجيل الدخول";
+                return RedirectToAction(nameof(Login));
+            }
+
+            var (code, cacheKey) = GenerateAndStoreVerificationCode(user.Id);
+            _memoryCache.Set(cooldownKey, true, TimeSpan.FromMinutes(1));
+
+            var sent = await SendVerificationEmailAsync(user.Email, user.FullName ?? user.UserName, code);
+            if (!sent)
+            {
+                TempData["VerifyError"] = "تعذر إرسال البريد حالياً. حاول لاحقاً";
+                return RedirectToAction(nameof(VerifyEmail), new { email });
+            }
+
+            TempData["VerifyMessage"] = "تم إرسال رمز التحقق إلى بريدك الإلكتروني";
+            return RedirectToAction(nameof(VerifyEmail), new { email });
+        }
         private sealed class PasswordResetCodeEntry
         {
             public string CodeHash { get; set; }
             public DateTime ExpiresAtUtc { get; set; }
             public int Attempts { get; set; }
         }
-
+        private sealed class EmailVerifyCodeEntry
+        {
+            public string CodeHash { get; set; }
+            public DateTime ExpiresAtUtc { get; set; }
+            public int Attempts { get; set; }
+        }
         [HttpGet]
         public IActionResult Profile()
         {

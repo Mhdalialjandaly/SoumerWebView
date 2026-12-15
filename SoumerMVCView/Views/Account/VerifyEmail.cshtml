@@ -1,0 +1,287 @@
+﻿@{
+    ViewData["Title"] = "تأكيد البريد الإلكتروني";
+    Layout = null;
+    var email = ViewData["Email"] as string;
+}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#210057" />
+    <title>@ViewData["Title"] - سومر</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        :root {
+            --primary-color: #210057;
+            --primary-dark: #180040;
+            --icon-color: #9496a5;
+            --text-color: #333;
+            --white: #fff;
+            --light-bg: #f8f9fc;
+            --border-color: #e8eaf0;
+            --safe-area-top: env(safe-area-inset-top, 0px);
+            --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            width: 100%; min-height: 100dvh;
+            font-family: 'Tajawal', 'Cairo', sans-serif;
+            background: var(--primary-color);
+            overflow-x: hidden;
+        }
+        body { display: flex; flex-direction: column; }
+
+        .verify-header {
+            position: relative; width: 100%; height: 30vh; min-height: 200px;
+            display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, #210057 0%, #3a1a7a 100%);
+            padding: 20px;
+        }
+        .verify-header-content { text-align: center; position: relative; z-index: 2; }
+        .verify-header .app-icon {
+            width: 70px; height: 70px; margin: 0 auto 14px;
+            background: rgba(255,255,255,0.2); border-radius: 22px;
+            display: flex; align-items: center; justify-content: center;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        .verify-header .app-icon i { font-size: 34px; color: #fff; }
+        .verify-header h1 { color: #fff; font-size: 1.6rem; font-weight: 900; margin-bottom: 6px; }
+        .verify-header p { color: rgba(255,255,255,0.9); font-size: 0.9rem; }
+
+        .back-btn {
+            position: absolute; top: calc(16px + var(--safe-area-top)); right: 16px;
+            z-index: 10; width: 42px; height: 42px; border-radius: 50%;
+            background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);
+            color: #fff; display: flex; align-items: center; justify-content: center;
+            text-decoration: none; transition: all 0.3s;
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.25); }
+
+        .verify-body {
+            flex: 1; background: var(--light-bg);
+            border-radius: 30px 30px 0 0; margin-top: -30px;
+            padding: 28px 20px calc(30px + var(--safe-area-bottom));
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.15);
+        }
+        .verify-form-wrapper { max-width: 440px; margin: 0 auto; }
+
+        .form-title { text-align: center; margin-bottom: 20px; }
+        .form-title h2 { color: var(--text-color); font-size: 1.25rem; font-weight: 800; margin-bottom: 4px; }
+        .form-title span { color: var(--icon-color); font-size: 0.85rem; }
+
+        .email-chip {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 12px 16px; margin-bottom: 20px;
+            background: #f0ebf8; border-radius: 14px;
+            color: var(--primary-color); font-weight: 700; font-size: 0.9rem;
+            direction: ltr; word-break: break-all;
+        }
+        .email-chip i { color: var(--primary-color); }
+
+        .code-input {
+            width: 100%; padding: 16px;
+            font-size: 2rem; font-weight: 900;
+            text-align: center; letter-spacing: 14px;
+            direction: ltr;
+            font-family: 'Tajawal', monospace;
+            border: 2px solid var(--border-color); border-radius: 16px;
+            background: #fff; color: var(--text-color);
+            -webkit-user-select: text; user-select: text;
+            transition: all 0.3s;
+        }
+        .code-input:focus {
+            outline: none; border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(33,0,87,0.1);
+        }
+        .code-input::placeholder { letter-spacing: 6px; color: #b0b3c0; }
+
+        .btn-submit {
+            width: 100%; padding: 15px; margin-top: 20px;
+            background: var(--primary-color); color: #fff;
+            border: none; border-radius: 14px;
+            font-size: 1rem; font-weight: 700;
+            font-family: 'Tajawal', sans-serif;
+            cursor: pointer; transition: all 0.3s;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            box-shadow: 0 4px 14px rgba(33,0,87,0.25);
+        }
+        .btn-submit:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn-submit:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+        .btn-resend {
+            width: 100%; padding: 12px; margin-top: 12px;
+            background: transparent; color: var(--primary-color);
+            border: 2px solid var(--primary-color); border-radius: 14px;
+            font-size: 0.9rem; font-weight: 700;
+            font-family: 'Tajawal', sans-serif;
+            cursor: pointer; transition: all 0.3s;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-resend:hover { background: #f0ebf8; }
+        .btn-resend:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .alert-danger {
+            background-color: #fee2e2; border: 1px solid #fecaca;
+            color: #dc2626; padding: 12px 16px;
+            border-radius: 12px; font-size: 0.875rem;
+            margin-bottom: 16px; display: flex; align-items: flex-start; gap: 10px;
+        }
+        .alert-success {
+            background-color: #ecfdf5; border: 1px solid #a7f3d0;
+            color: #047857; padding: 12px 16px;
+            border-radius: 12px; font-size: 0.875rem;
+            margin-bottom: 16px; display: flex; align-items: flex-start; gap: 10px;
+        }
+
+        .login-link { text-align: center; margin-top: 18px; font-size: 0.9rem; color: var(--icon-color); }
+        .login-link a { color: var(--primary-color); font-weight: 700; text-decoration: none; }
+        .login-link a:hover { text-decoration: underline; }
+
+        .resend-timer { font-size: 0.75rem; color: var(--icon-color); text-align: center; margin-top: 6px; }
+    </style>
+</head>
+<body>
+    <div class="verify-header">
+        <a asp-action="Login" class="back-btn" title="العودة لتسجيل الدخول">
+            <i class="fas fa-arrow-right"></i>
+        </a>
+        <div class="verify-header-content">
+            <div class="app-icon"><i class="fas fa-envelope-open-text"></i></div>
+            <h1>تأكيد البريد الإلكتروني</h1>
+            <p>خطوة أخيرة لتفعيل حسابك</p>
+        </div>
+    </div>
+
+    <div class="verify-body">
+        <div class="verify-form-wrapper">
+            <div class="form-title">
+                <h2>أدخل رمز التحقق</h2>
+                <span>أرسلنا رمزاً مكوناً من 6 أرقام إلى بريدك</span>
+            </div>
+
+            <div class="email-chip">
+                <i class="fas fa-envelope"></i>
+                <span>@email</span>
+            </div>
+
+            @if (TempData["VerifyError"] != null)
+            {
+                <div class="alert-danger">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>@TempData["VerifyError"]</span>
+                </div>
+            }
+
+            @if (TempData["VerifyMessage"] != null)
+            {
+                <div class="alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <span>@TempData["VerifyMessage"]</span>
+                </div>
+            }
+
+            @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+            {
+                <div class="alert-danger">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>@ViewData.ModelState[string.Empty].Errors.First().ErrorMessage</span>
+                </div>
+            }
+
+            <form asp-action="VerifyEmail" method="post" id="verifyForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="email" value="@email" />
+
+                <input type="text"
+                       name="code"
+                       class="code-input"
+                       id="codeInput"
+                       maxlength="6"
+                       inputmode="numeric"
+                       pattern="\d{6}"
+                       placeholder="000000"
+                       autocomplete="one-time-code"
+                       required />
+
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <i class="fas fa-check-circle"></i>
+                    <span>تأكيد البريد</span>
+                </button>
+            </form>
+
+            <form asp-action="ResendVerificationCode" method="post" id="resendForm" style="margin-top:12px;">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="email" value="@email" />
+                <button type="submit" class="btn-resend" id="resendBtn">
+                    <i class="fas fa-redo"></i>
+                    <span>إعادة إرسال الرمز</span>
+                </button>
+                <div class="resend-timer" id="resendTimer"></div>
+            </form>
+
+            <div class="login-link">
+                تذكرت حسابك؟
+                <a asp-action="Login">تسجيل الدخول</a>
+            </div>
+        </div>
+    </div>
+    <script>
+        // فلترة الإدخال ليقبل أرقاماً فقط
+        const codeInput = document.getElementById('codeInput');
+        if (codeInput) {
+            codeInput.addEventListener('input', function () {
+                this.value = this.value.replace(/\D/g, '').slice(0, 6);
+            });
+        }
+
+        // منع الإرسال المزدوج
+        const verifyForm = document.getElementById('verifyForm');
+        const submitBtn = document.getElementById('submitBtn');
+        if (verifyForm && submitBtn) {
+            verifyForm.addEventListener('submit', function (e) {
+                const val = codeInput.value.trim();
+                if (!/^\d{6}$/.test(val)) {
+                    e.preventDefault();
+                    codeInput.focus();
+                    return;
+                }
+                setTimeout(function () {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>جارٍ التأكيد...</span>';
+                }, 0);
+            });
+        }
+
+        window.addEventListener('pageshow', function () {
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-check-circle"></i><span>تأكيد البريد</span>';
+            }
+        });
+
+        // عداد إعادة الإرسال (60 ثانية) — نمرر الحالة عبر متغير عادي
+        const showResendTimer = @(TempData["VerifyMessage"] != null ? "true" : "false");
+        const resendBtn = document.getElementById('resendBtn');
+        const resendTimer = document.getElementById('resendTimer');
+
+        if (showResendTimer && resendBtn) {
+            let seconds = 60;
+            resendBtn.disabled = true;
+            resendTimer.textContent = 'يمكنك إعادة الإرسال بعد ' + seconds + ' ثانية';
+            const t = setInterval(function () {
+                seconds--;
+                if (seconds <= 0) {
+                    clearInterval(t);
+                    resendBtn.disabled = false;
+                    resendTimer.textContent = '';
+                } else {
+                    resendTimer.textContent = 'يمكنك إعادة الإرسال بعد ' + seconds + ' ثانية';
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
