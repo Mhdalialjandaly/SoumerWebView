@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 
 namespace SoumerMVCView.Models
 {
@@ -37,8 +38,10 @@ namespace SoumerMVCView.Models
         public string Description { get; set; }
 
         [Display(Name = "رقم الهاتف")]
-        [Required(ErrorMessage ="رقم الهاتف مطلوب")]
+        [Required(ErrorMessage = "رقم الهاتف مطلوب")]
         [Phone(ErrorMessage = "رقم الهاتف غير صحيح")]
+        [Remote(action: "IsPhoneAvailable", controller: "Account",
+               ErrorMessage = "رقم الهاتف مستخدم بالفعل")]
         public string PhoneNumber { get; set; }
 
         //[Display(Name = "أوافق على الشروط والأحكام")]
