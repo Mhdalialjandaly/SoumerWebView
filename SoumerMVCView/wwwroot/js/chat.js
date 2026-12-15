@@ -1,4 +1,87 @@
-﻿(function () {
+﻿/* ============================================
+   Chat Full-Screen Layout Adapter
+   يحسب ارتفاع الهيدر وشريط التنقل تلقائياً
+ /* ============================================
+   Chat Full-Screen Layout Adapter
+   يحسب ارتفاع الهيدر وشريط التنقل الفعليين
+   ============================================ */
+(function setupChatFullScreen() {
+    const chatApp = document.querySelector('.chat-app');
+    if (!chatApp) return;
+
+    document.body.classList.add('chat-page-mode');
+
+    function updateChatHeights() {
+        const header = document.querySelector('.somer-app-header');
+        const bottomNav = document.querySelector('.somer-bottom-navigation');
+        const vh = window.visualViewport?.height || window.innerHeight;
+
+        // --- ارتفاع الهيدر ---
+        let headerH = 88;
+        if (header) {
+            const r = header.getBoundingClientRect();
+            if (r.height > 0) headerH = Math.ceil(r.height);
+        }
+
+        // --- المسافة من أعلى الشريط العائم إلى أسفل الشاشة (بما فيها هامش فاصل) ---
+        let navFootprint = 100; // fallback آمن
+        if (bottomNav) {
+            const r = bottomNav.getBoundingClientRect();
+            // تحقق أن الشريط فعلاً مقعّد في أسفل الشاشة
+            if (r.height > 0 && r.top > 0 && r.top < vh) {
+                const fromBottom = vh - r.top;
+                // نضيف 10px هامشًا مرئيًا بين الحقل والشريط
+                navFootprint = Math.ceil(fromBottom) + 10;
+            }
+        }
+
+        // حدود أمان
+        if (navFootprint < 60) navFootprint = 60;
+        if (navFootprint > 160) navFootprint = 160;
+
+        document.documentElement.style.setProperty('--chat-header-h', headerH + 'px');
+        document.documentElement.style.setProperty('--chat-nav-h', navFootprint + 'px');
+    }
+
+    // تطبيق أولي (فوراً وبعد الرسم)
+    updateChatHeights();
+    requestAnimationFrame(updateChatHeights);
+    setTimeout(updateChatHeights, 150);
+    setTimeout(updateChatHeights, 400);
+
+    // أحداث تغيير الحجم
+    window.addEventListener('resize', updateChatHeights);
+    window.addEventListener('orientationchange', () => setTimeout(updateChatHeights, 250));
+    window.addEventListener('load', updateChatHeights);
+
+    // معالجة تغيّر viewport (شريط عنوان المتصفح / لوحة المفاتيح)
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', updateChatHeights);
+        window.visualViewport.addEventListener('scroll', updateChatHeights);
+    }
+
+    // مراقبة تغيّر أحجام الهيدر/الشريط (ResizeObserver)
+    if (window.ResizeObserver) {
+        const ro = new ResizeObserver(updateChatHeights);
+        const header = document.querySelector('.somer-app-header');
+        const bottomNav = document.querySelector('.somer-bottom-navigation');
+        if (header) ro.observe(header);
+        if (bottomNav) ro.observe(bottomNav);
+    }
+
+    // فحص دوري خفيف لالتقاط أي تغيير مفاجئ
+    let lastH = 0;
+    setInterval(() => {
+        const cur = window.innerHeight;
+        if (lastH && Math.abs(cur - lastH) > 20) {
+            lastH = cur;
+            updateChatHeights();
+        } else if (!lastH) {
+            lastH = cur;
+        }
+    }, 500);
+})();
+(function () {
     'use strict';
 
     const root = document.querySelector('.chat-app');
@@ -528,3 +611,24 @@
         }
     });
 })();
+
+/* Mobile back button */
+const chatBackBtn = document.getElementById('chatBackBtn');
+chatBackBtn?.addEventListener('click', () => {
+    root.classList.remove('chat-open');
+    // إخفاء المؤشر عند الرجوع
+    const typing = document.getElementById('typingIndicator');
+    if (typing) typing.hidden = true;
+});
+
+// عند فتح صفحة بها محادثة نشطة على الجوال — افتح لوحة المحادثة
+if (conversationId && window.innerWidth <= 900) {
+    root.classList.add('chat-open');
+}
+
+// عند تغيير حجم الشاشة — صمّم من جديد
+window.addEventListener('resize', () => {
+    if (window.innerWidth > 900) {
+        root.classList.remove('chat-open');
+    }
+});
