@@ -724,8 +724,6 @@
             @RenderBody()
         </div>
     </main>
-
-    <!-- Scripts -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
@@ -735,33 +733,120 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script>
+        // ==========================================
+        // 1) تهيئة آمنة لـ DataTables — تمنع التهيئة المزدوجة
+        // ==========================================
+        window.soumerInitDataTables = function (root) {
+            if (!window.jQuery || !$.fn.DataTable) return;
+
+            const $scope = root ? $(root) : $(document);
+            const $tables = $scope.find('table.datatable, table[data-datatable]');
+
+            $tables.each(function () {
+                const $t = $(this);
+
+                // منع التهيئة المزدوجة
+                if ($.fn.DataTable.isDataTable(this)) return;
+
+                // فحص بنية الجدول قبل التهيئة (يمنع خطأ mData)
+                const headerCols = $t.find('thead tr').first().children('th, td').length;
+                const firstRowCols = $t.find('tbody tr').first().children('td, th').length;
+                const hasColspanInHead = $t.find('thead [colspan], thead [rowspan]').length > 0;
+
+                if (headerCols === 0) {
+                    console.warn('[DataTables] تم تخطي جدول بدون <thead>:', this.id || this);
+                    return;
+                }
+
+                if (firstRowCols > 0 && headerCols !== firstRowCols && !hasColspanInHead) {
+                    console.warn(
+                        `[DataTables] عدم تطابق أعمدة في الجدول "${this.id || '(بدون id)'}": ` +
+                        `thead=${headerCols}, tbody=${firstRowCols}. تم تخطي التهيئة.`
+                    );
+                    return;
+                }
+
+                // خيارات افتراضية موحّدة
+                const options = {
+                    language: {
+                        url: '//cdn.datatables.net/plug-ins/1.11.5/i18n/ar.json',
+                        emptyTable: 'لا توجد بيانات',
+                        zeroRecords: 'لا توجد نتائج مطابقة'
+                    },
+                    pageLength: 10,
+                    lengthMenu: [[10, 25, 50, -1], [10, 25, 50, 'الكل']],
+                    responsive: {
+                        details: {
+                            display: DataTable.Responsive.display.childRowImmediate,
+                            type: 'none'
+                        }
+                    },
+                    order: [],
+                    autoWidth: false,
+                    stateSave: false
+                };
+
+                // قراءة خيارات مخصصة من data-attributes
+                const dataOrder = $t.data('order');
+                if (dataOrder) {
+                    try {
+                        // مثال: data-order='[[0,"asc"]]'
+                        options.order = JSON.parse(dataOrder);
+                    } catch { }
+                }
+
+                const dataPageLength = $t.data('page-length');
+                if (dataPageLength) {
+                    options.pageLength = parseInt(dataPageLength, 10) || 10;
+                }
+
+                const dataNoSort = $t.data('no-sort');
+                if (dataNoSort) {
+                    const idxs = String(dataNoSort).split(',').map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n));
+                    if (idxs.length) {
+                        options.columnDefs = [{ targets: idxs, orderable: false }];
+                    }
+                }
+
+                try {
+                    $t.DataTable(options);
+                } catch (err) {
+                    console.error('[DataTables] فشل التهيئة للجدول:', this, err);
+                }
+            });
+        };
+
+        // ==========================================
+        // 2) تهيئة Select2 آمنة
+        // ==========================================
+        window.soumerInitSelect2 = function (root) {
+            if (!window.jQuery || !$.fn.select2) return;
+            const $scope = root ? $(root) : $(document);
+            $scope.find('.select2').each(function () {
+                if ($(this).data('select2')) return; // مُهيأ مسبقاً
+                try {
+                    $(this).select2({ theme: 'bootstrap-5', language: 'ar', dir: 'rtl' });
+                } catch (err) {
+                    console.error('[Select2] فشل التهيئة:', this, err);
+                }
+            });
+        };
+
+        // ==========================================
+        // 3) تهيئة كل شيء عند تحميل الصفحة
+        // ==========================================
+        $(document).ready(function () {
+            window.soumerInitDataTables();
+            window.soumerInitSelect2();
+        });
+
+        // ==========================================
+        // 4) أدوات مساعدة
+        // ==========================================
         function toggleSidebar() {
             document.getElementById('adminSidebar').classList.toggle('mobile-open');
         }
 
-        // Initialize DataTables
-        $(document).ready(function() {
-            if ($.fn.dataTable) {
-                $('.datatable').DataTable({
-                    language: {
-                        url: '//cdn.datatables.net/plug-ins/1.11.5/i18n/ar.json'
-                    },
-                    pageLength: 10,
-                    responsive: true
-                });
-            }
-
-            // Initialize Select2
-            if ($.fn.select2) {
-                $('.select2').select2({
-                    theme: 'bootstrap-5',
-                    language: 'ar',
-                    dir: 'rtl'
-                });
-            }
-        });
-
-        // Confirm Delete Function
         function confirmDelete(id, type) {
             Swal.fire({
                 title: 'هل أنت متأكد؟',
@@ -774,17 +859,16 @@
                 cancelButtonText: 'إلغاء'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    document.getElementById(`deleteForm-${id}`).submit();
+                    document.getElementById(`deleteForm-${id}`)?.submit();
                 }
             });
         }
-               
+
         function toggleUserMenu(e) {
             e.stopPropagation();
             document.getElementById('adminUserMenu')?.classList.toggle('show');
         }
 
-        // إغلاق القائمة عند النقر خارجها
         document.addEventListener('click', function (e) {
             const menu = document.getElementById('adminUserMenu');
             const chip = document.getElementById('adminUserChip');
@@ -793,6 +877,25 @@
                 menu.classList.remove('show');
             }
         });
+
+        // ==========================================
+        // 5) تشخيص: طباعة أي جدول غير سليم في الـ Console
+        // ==========================================
+        window.soumerDiagnoseTables = function () {
+            const tables = document.querySelectorAll('table.datatable, table[data-datatable]');
+            console.group('[DataTables Diagnostics] عدد الجداول:', tables.length);
+            tables.forEach((t, i) => {
+                const theadCols = t.querySelectorAll('thead tr:first-child th, thead tr:first-child td').length;
+                const firstRow = t.querySelector('tbody tr');
+                const tbodyCols = firstRow ? firstRow.querySelectorAll('td, th').length : 0;
+                const hasColspan = t.querySelectorAll('thead [colspan], thead [rowspan], tbody [colspan]').length;
+                const status = (theadCols > 0 && (tbodyCols === 0 || theadCols === tbodyCols)) ? '✅' : '❌';
+                console.log(
+                    `${status} #${i} "${t.id || '(no id)'}" | thead=${theadCols} | tbody=${tbodyCols} | colspan/rowspan=${hasColspan}`
+                );
+            });
+            console.groupEnd();
+        };
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)

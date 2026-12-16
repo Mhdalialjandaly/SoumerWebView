@@ -49,7 +49,7 @@ namespace SoumerMVCView.Controllers.Account
         [HttpGet]
         public IActionResult Login(string returnUrl = null)
         {
-            // إذا كان المستخدم مسجل دخول بالفعل، أعده إلى الصفحة الرئيسية
+
             if (User.Identity?.IsAuthenticated == true)
             {
                 return RedirectToAction("Index", "Home");
