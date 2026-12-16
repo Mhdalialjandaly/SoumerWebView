@@ -46,8 +46,6 @@ namespace SoumerMVCView.Controllers.Account
         }
 
         [AllowAnonymous]
-
-
         [HttpGet]
         public IActionResult Login(string returnUrl = null)
         {
@@ -62,8 +60,6 @@ namespace SoumerMVCView.Controllers.Account
         }
 
         [AllowAnonymous]
-
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model)
