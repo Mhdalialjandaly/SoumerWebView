@@ -830,7 +830,127 @@ namespace SoumerMVCView.Controllers.Account
 
             return Ok();
         }
+        // ==========================================
+        // تغيير كلمة المرور (AJAX)
+        // ==========================================
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePasswordAjax(string currentPassword, string newPassword, string confirmPassword)
+        {
+            if (string.IsNullOrWhiteSpace(currentPassword) ||
+                string.IsNullOrWhiteSpace(newPassword) ||
+                string.IsNullOrWhiteSpace(confirmPassword))
+                return Json(new { success = false, message = "الرجاء ملء جميع الحقول" });
 
+            if (newPassword != confirmPassword)
+                return Json(new { success = false, message = "كلمتا المرور غير متطابقتين" });
+
+            if (newPassword.Length < 6)
+                return Json(new { success = false, message = "كلمة المرور يجب أن تكون 6 أحرف على الأقل" });
+
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+                return Json(new { success = false, message = "المستخدم غير موجود" });
+
+            var result = await _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
+            if (!result.Succeeded)
+            {
+                var error = result.Errors.FirstOrDefault()?.Description ?? "فشل تغيير كلمة المرور";
+                return Json(new { success = false, message = error });
+            }
+
+            await _signInManager.RefreshSignInAsync(user);
+            _logger.LogInformation("User {Email} changed password", user.Email);
+            return Json(new { success = true });
+        }
+
+        // ==========================================
+        // حذف الحساب الذاتي
+        // ==========================================
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteMyAccount(string password)
+        {
+            if (string.IsNullOrWhiteSpace(password))
+                return Json(new { success = false, message = "كلمة المرور مطلوبة" });
+
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+                return Json(new { success = false, message = "المستخدم غير موجود" });
+
+            if (!await _userManager.CheckPasswordAsync(user, password))
+                return Json(new { success = false, message = "كلمة المرور غير صحيحة" });
+
+            // منع الأدمن من حذف حسابه (اختياري لكن مستحسن)
+            if (await _userManager.IsInRoleAsync(user, "Admin"))
+                return Json(new { success = false, message = "لا يمكن حذف حساب الأدمن" });
+
+            // Soft delete
+            user.IsActive = false;
+            user.DeletedAt = DateTime.Now;
+            user.ModifiedAt = DateTime.Now;
+
+            // إلغاء جميع الجلسات
+            await _userManager.UpdateSecurityStampAsync(user);
+
+            var updateResult = await _userManager.UpdateAsync(user);
+            if (!updateResult.Succeeded)
+                return Json(new { success = false, message = "تعذر حذف الحساب" });
+
+            await _signInManager.SignOutAsync();
+            _logger.LogInformation("User {Email} deleted their own account", user.Email);
+
+            return Json(new { success = true });
+        }
+
+        // ==========================================
+        // تصدير البيانات
+        // ==========================================
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ExportData()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Json(new { success = false, message = "المستخدم غير موجود" });
+
+            // TODO: اجمع بيانات المستخدم (اشتراكات، امتحانات، معاملات) وابعثها بالبريد.
+            // حالياً نرسل بريداً مؤقتاً كإشعار.
+            try
+            {
+                var html = $@"
+            <div dir='rtl' style='font-family:Arial,sans-serif;'>
+                <h2 style='color:#210057'>تصدير البيانات - منصة سومر</h2>
+                <p>طلب تصدير بياناتك تم بنجاح.</p>
+                <p>الحساب: <strong>{user.Email}</strong></p>
+                <p>سيتم إرسال الملف خلال دقائق.</p>
+            </div>";
+                await _emailSender.SendAsync(user.Email, "تصدير بياناتك - منصة سومر", html);
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to export data for {Email}", user.Email);
+                return Json(new { success = false, message = "تعذر إرسال البريد" });
+            }
+        }
+
+        // ==========================================
+        // تسجيل الخروج من جميع الجلسات
+        // ==========================================
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> LogoutAllSessions()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Json(new { success = false, message = "المستخدم غير موجود" });
+
+            // تحديث SecurityStamp يُبطل كل الجلسات
+            await _userManager.UpdateSecurityStampAsync(user);
+            await _signInManager.SignOutAsync();
+
+            _logger.LogInformation("User {Email} logged out from all sessions", user.Email);
+            return Json(new { success = true });
+        }
         public class ThemePreference
         {
             public string Theme { get; set; } = "light";

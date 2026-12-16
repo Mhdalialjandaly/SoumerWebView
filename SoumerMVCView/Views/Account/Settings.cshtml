@@ -1437,27 +1437,9 @@
             'use strict';
 
             const html = document.documentElement;
+            const N = window.SoumerNotify;
 
-            /* ===============================
-               Toast
-               =============================== */
-            function showToast(message, type = 'success') {
-                document.querySelector('.settings-toast')?.remove();
-                const toast = document.createElement('div');
-                toast.className = 'settings-toast';
-                toast.style.background = type === 'error' ? '#dc2626' : '#10b981';
-                toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${message}</span>`;
-                document.body.appendChild(toast);
-                setTimeout(() => {
-                    toast.style.opacity = '0';
-                    toast.style.transition = 'opacity .3s';
-                    setTimeout(() => toast.remove(), 300);
-                }, 2800);
-            }
-
-            /* ===============================
-               مزامنة الثيم مع الوضع الليلي
-               =============================== */
+            /* ============ الثيم ============ */
             const darkToggle = document.getElementById('darkModeToggle');
             if (darkToggle) {
                 darkToggle.checked = html.getAttribute('data-theme') === 'dark';
@@ -1467,68 +1449,50 @@
                         window.toggleTheme();
                     } else {
                         html.setAttribute('data-theme', next);
-                        try { localStorage.setItem('somer-theme', next); } catch (e) {}
+                        try { localStorage.setItem('somer-theme', next); } catch (e) { }
                     }
                 });
             }
 
-            /* ===============================
-               الألوان
-               =============================== */
+            /* ============ الألوان ============ */
             const savedColor = localStorage.getItem('somer-color') || 'blue';
             document.querySelectorAll('.color-theme').forEach(el => {
-                if (el.getAttribute('data-color') === savedColor) {
-                    el.classList.add('selected');
-                }
+                if (el.getAttribute('data-color') === savedColor) el.classList.add('selected');
                 el.addEventListener('click', () => {
                     document.querySelectorAll('.color-theme').forEach(t => t.classList.remove('selected'));
                     el.classList.add('selected');
-                    const colorKey = el.getAttribute('data-color');
-                    if (typeof window.applyColorTheme === 'function') {
-                        window.applyColorTheme(colorKey);
-                    }
-                    showToast('تم تغيير لون الثيم');
+                    const key = el.getAttribute('data-color');
+                    if (typeof window.applyColorTheme === 'function') window.applyColorTheme(key);
+                    N.success('تم تغيير لون الثيم');
                 });
             });
 
-            /* ===============================
-               حجم الخط
-               =============================== */
+            /* ============ حجم الخط ============ */
             const savedSize = localStorage.getItem('somer-fontsize') || 'medium';
             const fontSizeMap = { small: '14px', medium: '16px', large: '18px', xlarge: '20px' };
+            document.querySelectorAll('.font-size-option').forEach(o => {
+                if (o.getAttribute('data-size') === savedSize) o.classList.add('active');
+                o.addEventListener('click', () => {
+                    document.querySelectorAll('.font-size-option').forEach(x => x.classList.remove('active'));
+                    o.classList.add('active');
+                    const s = o.getAttribute('data-size');
+                    document.body.style.fontSize = fontSizeMap[s] || '16px';
+                    localStorage.setItem('somer-fontsize', s);
+                    N.success('تم تغيير حجم الخط');
+                });
+            });
+            if (fontSizeMap[savedSize]) document.body.style.fontSize = fontSizeMap[savedSize];
 
-            document.querySelectorAll('.font-size-option').forEach(option => {
-                if (option.getAttribute('data-size') === savedSize) {
-                    option.classList.add('active');
-                }
-                option.addEventListener('click', () => {
-                    document.querySelectorAll('.font-size-option').forEach(o => o.classList.remove('active'));
-                    option.classList.add('active');
-                    const size = option.getAttribute('data-size');
-                    document.body.style.fontSize = fontSizeMap[size] || '16px';
-                    localStorage.setItem('somer-fontsize', size);
-                    showToast('تم تغيير حجم الخط');
+            /* ============ اللغة ============ */
+            document.querySelectorAll('.language-option').forEach(o => {
+                o.addEventListener('click', () => {
+                    document.querySelectorAll('.language-option').forEach(x => x.classList.remove('active'));
+                    o.classList.add('active');
+                    N.success('تم تغيير اللغة');
                 });
             });
 
-            if (fontSizeMap[savedSize]) {
-                document.body.style.fontSize = fontSizeMap[savedSize];
-            }
-
-            /* ===============================
-               اللغة
-               =============================== */
-            document.querySelectorAll('.language-option').forEach(option => {
-                option.addEventListener('click', () => {
-                    document.querySelectorAll('.language-option').forEach(o => o.classList.remove('active'));
-                    option.classList.add('active');
-                    showToast('تم تغيير اللغة');
-                });
-            });
-
-            /* ===============================
-               حفظ / إعادة تعيين
-               =============================== */
+            /* ============ حفظ / إعادة تعيين ============ */
             window.saveAllSettings = function () {
                 const settings = {
                     darkMode: document.getElementById('darkModeToggle')?.checked,
@@ -1546,82 +1510,156 @@
                     showAchievements: document.getElementById('showAchievementsToggle')?.checked,
                     language: document.querySelector('.language-option.active')?.dataset.lang
                 };
-
-                try { localStorage.setItem('somer-settings', JSON.stringify(settings)); } catch (e) {}
-
-                showToast('✅ تم حفظ جميع الإعدادات بنجاح');
+                try { localStorage.setItem('somer-settings', JSON.stringify(settings)); } catch (e) { }
+                N.success('✅ تم حفظ جميع الإعدادات بنجاح');
             };
 
-            window.resetSettings = function () {
-                if (!confirm('هل أنت متأكد من إعادة تعيين جميع الإعدادات إلى الوضع الافتراضي؟')) return;
+            window.resetSettings = async function () {
+                const ok = await N.confirm({
+                    title: 'إعادة تعيين الإعدادات؟',
+                    html: 'سيتم مسح كل التفضيلات المحفوظة على هذا الجهاز.',
+                    icon: 'warning',
+                    confirmText: 'نعم، إعادة تعيين',
+                    confirmColor: '#dc2626'
+                });
+                if (!ok) return;
 
                 ['somer-theme', 'somer-color', 'somer-fontsize', 'somer-settings'].forEach(k => {
-                    try { localStorage.removeItem(k); } catch (e) {}
+                    try { localStorage.removeItem(k); } catch (e) { }
                 });
-
                 document.body.style.fontSize = '';
-                location.reload();
+                N.success('تمت إعادة التعيين، جارٍ إعادة التحميل...');
+                setTimeout(() => location.reload(), 700);
             };
 
-            /* ===============================
-               كلمة المرور
-               =============================== */
-            window.changePassword = function () {
+            /* ============ تغيير كلمة المرور (فعلي عبر API) ============ */
+            window.changePassword = async function () {
                 const current = document.getElementById('currentPassword')?.value;
                 const newPass = document.getElementById('newPassword')?.value;
                 const confirm = document.getElementById('confirmPassword')?.value;
 
-                if (!current || !newPass || !confirm) {
-                    showToast('الرجاء ملء جميع الحقول', 'error');
-                    return;
-                }
-                if (newPass !== confirm) {
-                    showToast('كلمة المرور الجديدة وتأكيدها غير متطابقين', 'error');
-                    return;
-                }
-                if (newPass.length < 6) {
-                    showToast('كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'error');
-                    return;
-                }
+                if (!current || !newPass || !confirm) return N.error('الرجاء ملء جميع الحقول');
+                if (newPass !== confirm) return N.error('كلمتا المرور غير متطابقتين');
+                if (newPass.length < 6) return N.error('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
 
-                showToast('✅ تم تغيير كلمة المرور بنجاح');
-                ['currentPassword', 'newPassword', 'confirmPassword'].forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el) el.value = '';
+                const ok = await N.confirm({
+                    title: 'تأكيد تغيير كلمة المرور',
+                    html: 'سيتم تحديث كلمة مرورك على الفور.',
+                    icon: 'question',
+                    confirmText: 'نعم، تغيير',
+                    cancelText: 'إلغاء'
+                });
+                if (!ok) return;
+
+                const result = await N.request('/Account/ChangePasswordAjax', {
+                    method: 'POST',
+                    body: { currentPassword: current, newPassword: newPass, confirmPassword: confirm },
+                    successMessage: '✅ تم تغيير كلمة المرور بنجاح'
+                });
+
+                if (result && result.success) {
+                    ['currentPassword', 'newPassword', 'confirmPassword'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.value = '';
+                    });
+                }
+            };
+
+            /* ============ حذف الحساب — بمودال آمن متعدد الخطوات ============ */
+            window.deleteAccount = async function () {
+                const proceed = await N.dangerConfirm({
+                    title: '⚠️ حذف الحساب نهائياً',
+                    html: `
+                        <div style="text-align:right; line-height:1.8;">
+                            <p>سيتم <strong style="color:#dc2626">تعطيل حسابك</strong> وحذف بياناتك الشخصية.</p>
+                            <ul style="margin:10px 0; padding-right:20px;">
+                                <li>لن تتمكن من الدخول مجدداً.</li>
+                                <li>سيتم إلغاء اشتراكاتك.</li>
+                                <li>لا يمكن التراجع عن هذا الإجراء.</li>
+                            </ul>
+                        </div>
+                    `,
+                    requireTyping: 'DELETE'
+                });
+                if (!proceed) return;
+
+                // طلب كلمة المرور للتأكيد النهائي
+                const { value: password } = await Swal.fire({
+                    title: 'التأكيد النهائي',
+                    html: 'أدخل كلمة مرورك لتأكيد الحذف',
+                    input: 'password',
+                    inputPlaceholder: 'كلمة المرور',
+                    showCancelButton: true,
+                    confirmButtonText: 'حذف الحساب نهائياً',
+                    cancelButtonText: 'إلغاء',
+                    confirmButtonColor: '#dc2626',
+                    cancelButtonColor: '#64748b',
+                    reverseButtons: true,
+                    inputValidator: (v) => (!v || v.length < 6) ? 'كلمة المرور مطلوبة' : null
+                });
+                if (!password) return;
+
+                const result = await N.request('/Account/DeleteMyAccount', {
+                    method: 'POST',
+                    body: { password },
+                    successMessage: 'تم حذف حسابك. جارٍ تحويلك...',
+                    errorMessage: 'تعذر حذف الحساب'
+                });
+
+                if (result && result.success) {
+                    setTimeout(() => { window.location.href = '/Account/Login'; }, 1500);
+                }
+            };
+
+            /* ============ تصدير البيانات ============ */
+            window.exportData = async function () {
+                const ok = await N.confirm({
+                    title: 'تصدير بياناتك',
+                    html: 'سيتم إنشاء ملف JSON ويُرسل إلى بريدك الإلكتروني.',
+                    icon: 'info',
+                    confirmText: 'تصدير الآن',
+                    cancelText: 'إلغاء'
+                });
+                if (!ok) return;
+
+                const r = await N.request('/Account/ExportData', {
+                    method: 'POST',
+                    successMessage: 'سيتم إرسال ملف البيانات إلى بريدك خلال دقائق'
                 });
             };
 
-            /* ===============================
-               تصدير / حذف / جلسات
-               =============================== */
-            window.exportData = function () {
-                showToast('سيتم إعداد ملف تصدير بياناتك قريباً');
-            };
-
-            window.deleteAccount = function () {
-                if (!confirm('تحذير: هذا الإجراء لا يمكن التراجع عنه. هل أنت متأكد من حذف حسابك؟')) return;
-                if (!confirm('الرجاء التأكيد مرة أخيرة: سيتم حذف حسابك وجميع بياناتك نهائياً')) return;
-                showToast('تم حذف الحساب بنجاح');
-                setTimeout(() => { window.location.href = '/Account/Logout'; }, 1500);
-            };
-
-            window.logoutSession = function (btn) {
+            /* ============ الجلسات ============ */
+            window.logoutSession = async function (btn) {
+                const ok = await N.confirm({
+                    title: 'تسجيل خروج من هذا الجهاز؟',
+                    icon: 'question',
+                    confirmText: 'تسجيل الخروج',
+                    confirmColor: '#dc2626'
+                });
+                if (!ok) return;
                 const item = btn.closest('.session-item');
                 if (item) item.remove();
-                showToast('تم تسجيل الخروج من هذا الجهاز');
+                N.success('تم تسجيل الخروج من الجهاز');
             };
 
-            window.logoutAllSessions = function () {
-                if (!confirm('هل تريد تسجيل الخروج من جميع الأجهزة؟')) return;
-                document.querySelectorAll('.session-item').forEach((item, i) => {
-                    if (i > 0) item.remove();
+            window.logoutAllSessions = async function () {
+                const ok = await N.dangerConfirm({
+                    title: 'تسجيل الخروج من جميع الأجهزة؟',
+                    html: 'بما في ذلك الجهاز الحالي — ستحتاج لإعادة تسجيل الدخول.',
+                    confirmText: 'خروج من الكل'
                 });
-                showToast('تم تسجيل الخروج من جميع الأجهزة');
+                if (!ok) return;
+
+                const result = await N.request('/Account/LogoutAllSessions', {
+                    method: 'POST',
+                    successMessage: 'تم تسجيل الخروج من جميع الأجهزة'
+                });
+                if (result && result.success) {
+                    setTimeout(() => { window.location.href = '/Account/Login'; }, 1200);
+                }
             };
 
-            /* ===============================
-               استعادة الحالة المحفوظة
-               =============================== */
+            /* ============ استعادة الحالة المحفوظة ============ */
             document.addEventListener('DOMContentLoaded', () => {
                 try {
                     const saved = JSON.parse(localStorage.getItem('somer-settings') || '{}');
@@ -1631,7 +1669,7 @@
                             if (el && el.type === 'checkbox') el.checked = saved[key];
                         }
                     });
-                } catch (e) {}
+                } catch (e) { }
             });
         })();
     </script>
